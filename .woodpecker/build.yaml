@@ -41,7 +41,6 @@ steps:
       - export RADICLE_VERSION=$(cat ../git-facts/version)
       - export SOURCE_DATE_EPOCH=$(cat ../git-facts/source_date)
       - echo "building version $RADICLE_VERSION , from $SOURCE_DATE_EPOCH"
-      - cd heartwood
       - buildah build --build-arg RADICLE_VERSION=$RADICLE_VERSION --build-arg SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH --build-arg LC_ALL=C --build-arg TZ=UTC0 --tag quay.io/radicle_in_containers/heartwood:latest -f heartwood/build/Dockerfile heartwood/
       - buildah push quay.io/radicle_in_containers/heartwood:latest
 
