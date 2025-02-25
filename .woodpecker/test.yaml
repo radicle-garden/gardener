@@ -13,10 +13,9 @@ steps:
     image: quay.io/gsaslis/rust-git-builder
     directory: heartwood
     commands:
-      -
       - git --version
       - . "$HOME/.cargo/env"
       - cargo --version
 
-      - # run tests
+      # run tests
       - RUST_BACKTRACE=1 cargo test --all | tee output.txt
