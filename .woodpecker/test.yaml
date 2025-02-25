@@ -6,7 +6,6 @@ clone:
  - name: git
    image: woodpeckerci/plugin-git
    settings:
-    depth: 500
     submodule-partial: false
 
 

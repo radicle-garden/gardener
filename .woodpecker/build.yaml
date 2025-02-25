@@ -1,0 +1,50 @@
+
+when:
+  branch: main
+  event:
+    - push
+
+variables:
+  - &file heartwood/build/Dockerfile
+  - &repo quay.io/radicle_in_containers/heartwood
+
+steps:
+
+  - name: vars
+    image: quay.io/gsaslis/rust-git-builder
+    directory: heartwood
+    commands:
+      - git --version
+      - . "$HOME/.cargo/env"
+
+      - git fetch origin 'refs/namespaces/z6MksFqXN3Yhqk8pTJdUGLwATkRfQvwZXPqR2qMEhbS9wzpT/refs/tags/*:refs/tags/*'
+      # git fetch --all --tags
+
+      ## rev
+      # Set source date. This is honored by `asciidoctor` and other tools.
+      - echo "$(git log -1 --pretty=%ct)" | tr -d '\n' > ../git-facts/source_date
+
+      - echo "$(git rev-parse --short HEAD)" | tr -d '\n' > ../git-facts/git_head
+      - version=`./build/version`
+      - echo "$version" | tr -d '\n' > ../git-facts/version
+      - ls -alh ../git-facts/
+      - pwd
+
+  - name: build-image
+    image: quay.io/buildah/stable:latest
+    pull: true
+#    privileged: true
+    commands:
+      - echo $QUAY_PASSWORD | buildah login -u $QUAY_USERNAME --password-stdin quay.io
+      - export RADICLE_VERSION=$(cat ../git-facts/version)
+      - export SOURCE_DATE_EPOCH=$(cat ../git-facts/source_date)
+      - echo "building version $RADICLE_VERSION , from $SOURCE_DATE_EPOCH"
+      - cd heartwood
+      - buildah build --build-arg RADICLE_VERSION=$RADICLE_VERSION --build-arg SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH --build-arg LC_ALL=C --build-arg TZ=UTC0 --tag quay.io/radicle_in_containers/heartwood:latest -f heartwood/build/Dockerfile heartwood/
+      - buildah push quay.io/radicle_in_containers/heartwood:latest
+
+    environment:
+      QUAY_USERNAME:
+          from_secret: quay_username
+      QUAY_PASSWORD:
+          from_secret: quay_password
