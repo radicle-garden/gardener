@@ -27,6 +27,7 @@ steps:
 
       - echo "$(git rev-parse --short HEAD)" | tr -d '\n' > ../git-facts/git_head
       - version=`./build/version`
+      - mkdir -p ../git-facts
       - echo "$version" | tr -d '\n' > ../git-facts/version
       - ls -alh ../git-facts/
       - pwd
