@@ -1,0 +1,22 @@
+when:
+  - event: push
+  - event: manual
+
+clone:
+ - name: git
+   image: woodpeckerci/plugin-git
+   settings:
+    recursive: true
+
+steps:
+  - name: Test
+    image: quay.io/gsaslis/rust-git-builder
+    directory: heartwood
+    commands:
+      -
+      - git --version
+      - . "$HOME/.cargo/env"
+      - cargo --version
+
+      - # run tests
+      - RUST_BACKTRACE=1 cargo test --all | tee output.txt
