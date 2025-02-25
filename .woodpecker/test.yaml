@@ -2,18 +2,18 @@ when:
   - event: push
   - event: manual
 
-clone:
- - name: git
-   image: woodpeckerci/plugin-git
-   settings:
-    recursive: true
 
 steps:
+  - name: Clone submodule
+    image: quay.io/gsaslis/rust-git-builder
+    commands:
+      - git --version
+      - git submodule sync
+
   - name: Test
     image: quay.io/gsaslis/rust-git-builder
     directory: heartwood
     commands:
-      - git --version
       - . "$HOME/.cargo/env"
       - cargo --version
 
