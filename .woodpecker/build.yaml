@@ -3,6 +3,11 @@ when:
   event:
     - push
 
+clone:
+ - name: git
+   image: woodpeckerci/plugin-git
+   settings:
+    submodule-partial: false
 
 steps:
 
