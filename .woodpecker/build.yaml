@@ -31,24 +31,25 @@ steps:
       - echo "$version" | tr -d '\n' > ../git-facts/version
       - ls -alh ../git-facts/
       - pwd
-
-  - name: build-image
-    image: quay.io/buildah/stable:latest
-    pull: true
-#    privileged: true
-    commands:
-      - echo $QUAY_PASSWORD | buildah login -u $QUAY_USERNAME --password-stdin quay.io
       - export RADICLE_VERSION=$(cat ../git-facts/version)
       - export SOURCE_DATE_EPOCH=$(cat ../git-facts/source_date)
-      - echo "building version $RADICLE_VERSION , from $SOURCE_DATE_EPOCH"
-      - buildah build --build-arg RADICLE_VERSION=$RADICLE_VERSION --build-arg SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH --build-arg LC_ALL=C --build-arg TZ=UTC0 --tag quay.io/radicle_in_containers/heartwood:latest -f heartwood/build/Dockerfile heartwood/
-      - buildah push quay.io/radicle_in_containers/heartwood:latest
 
-    environment:
-      QUAY_USERNAME:
-          from_secret: quay_username
-      QUAY_PASSWORD:
-          from_secret: quay_password
-    volumes:
-      - /dev/fuse:/dev/fuse
 
+  - name: build-image
+    image: woodpeckerci/plugin-docker-buildx
+    settings:
+#      platforms: linux/386,linux/amd64,linux/arm/v6,linux/arm64/v8,linux/ppc64le,linux/riscv64,linux/s390x
+      platforms: linux/amd64
+      repo: quay.io/radicle_in_containers/heartwood
+      registry: quay.io
+      tags: latest
+      context: heartwood
+      dockerfile: heartwood/build/Dockerfile
+      build_args: LC_ALL=C,TZ=UTC0
+      build_args_from_env:
+        - RADICLE_VERSION
+        - SOURCE_DATE_EPOCH
+      username:
+        from_secret: quay_username
+      password:
+        from_secret: quay_password
