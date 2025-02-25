@@ -49,3 +49,6 @@ steps:
           from_secret: quay_username
       QUAY_PASSWORD:
           from_secret: quay_password
+    volumes:
+      - /dev/fuse:/dev/fuse
+
