@@ -2,14 +2,14 @@ when:
   - event: push
   - event: manual
 
+clone:
+ - name: git
+   image: woodpeckerci/plugin-git
+   settings:
+    depth: 500
+
 
 steps:
-  - name: Clone submodule
-    image: quay.io/gsaslis/rust-git-builder
-    commands:
-      - git --version
-      - git submodule sync
-
   - name: Test
     image: quay.io/gsaslis/rust-git-builder
     directory: heartwood
