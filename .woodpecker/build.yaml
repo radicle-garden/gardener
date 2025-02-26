@@ -1,7 +1,7 @@
 
 when:
-  event:
-    - push
+  - event: push
+  - event: manual
 
 clone:
  - name: git
