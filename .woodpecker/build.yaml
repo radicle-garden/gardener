@@ -33,6 +33,7 @@ steps:
       - pwd
       - export RADICLE_VERSION=$(cat ../git-facts/version)
       - export SOURCE_DATE_EPOCH=$(cat ../git-facts/source_date)
+      - echo "version $RADICLE_VERSION , date $SOURCE_DATE_EPOCH"
 
 
   - name: build-image
