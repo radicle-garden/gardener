@@ -1,6 +1,7 @@
 when:
   - event: push
   - event: manual
+  - event: pull_request
 
 clone:
  - name: git
