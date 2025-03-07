@@ -9,8 +9,17 @@ clone:
     submodule-partial: false
 
 steps:
+  - name: Test
+    image: quay.io/gsaslis/rust-git-builder
+    directory: heartwood
+    commands:
+      - . "$HOME/.cargo/env"
+      - cargo --version
 
-  - name: vars
+      # run tests
+#      - RUST_BACKTRACE=1 cargo test --all | tee output.txt
+
+  - name: extract-version
     image: quay.io/gsaslis/rust-git-builder
     directory: heartwood
     commands:
