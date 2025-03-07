@@ -43,7 +43,7 @@ steps:
       platforms: linux/amd64
       repo: quay.io/radicle_in_containers/heartwood
       registry: quay.io
-      tags: latest
+      tags_file: git-facts/version
       context: heartwood
       dockerfile: heartwood/build/Dockerfile
       build_args: LC_ALL=C,TZ=UTC0
