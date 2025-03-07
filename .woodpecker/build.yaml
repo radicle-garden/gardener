@@ -1,7 +1,6 @@
 
 when:
-  - event: push
-  - event: manual
+  - event: [pull_request, push, manual]
 
 clone:
  - name: git
@@ -36,8 +35,29 @@ steps:
         export SOURCE_DATE_EPOCH=$(cat ../git-facts/source_date)
         echo "version $RADICLE_VERSION , date $SOURCE_DATE_EPOCH"
 
-
   - name: build-image
+    image: woodpeckerci/plugin-docker-buildx:5.2.1
+    settings:
+#      platforms: linux/386,linux/amd64,linux/arm/v6,linux/arm64/v8,linux/ppc64le,linux/riscv64,linux/s390x
+      platforms: linux/amd64
+      repo: quay.io/radicle_in_containers/heartwood
+      registry: quay.io
+      dry-run: true
+      tags_file: git-facts/version
+      context: heartwood
+      dockerfile: heartwood/build/Dockerfile
+      build_args: LC_ALL=C,TZ=UTC0
+      build_args_from_env:
+        - RADICLE_VERSION
+        - SOURCE_DATE_EPOCH
+      username:
+        from_secret: quay_username
+      password:
+        from_secret: quay_password
+    when:
+      - event: pull_request
+
+  - name: build-and-upload-image
     image: woodpeckerci/plugin-docker-buildx:5.2.1
     settings:
 #      platforms: linux/386,linux/amd64,linux/arm/v6,linux/arm64/v8,linux/ppc64le,linux/riscv64,linux/s390x
@@ -55,3 +75,7 @@ steps:
         from_secret: quay_username
       password:
         from_secret: quay_password
+    when:
+      - branch: main
+        event: push
+      - event: manual
