@@ -15,25 +15,26 @@ steps:
     image: quay.io/gsaslis/rust-git-builder
     directory: heartwood
     commands:
-      - git --version
-      - . "$HOME/.cargo/env"
-
-      - git fetch origin 'refs/namespaces/z6MksFqXN3Yhqk8pTJdUGLwATkRfQvwZXPqR2qMEhbS9wzpT/refs/tags/*:refs/tags/*'
-      # git fetch --all --tags
-      - mkdir -p ../git-facts
-
-      ## rev
-      # Set source date. This is honored by `asciidoctor` and other tools.
-      - echo "$(git log -1 --pretty=%ct)" | tr -d '\n' > ../git-facts/source_date
-
-      - echo "$(git rev-parse --short HEAD)" | tr -d '\n' > ../git-facts/git_head
-      - version=`./build/version`
-      - echo "$version" | tr -d '\n' > ../git-facts/version
-      - ls -alh ../git-facts/
-      - pwd
-      - export RADICLE_VERSION=$(cat ../git-facts/version)
-      - export SOURCE_DATE_EPOCH=$(cat ../git-facts/source_date)
-      - echo "version $RADICLE_VERSION , date $SOURCE_DATE_EPOCH"
+      - |
+        git --version
+        . "$HOME/.cargo/env"
+        
+        git fetch origin 'refs/namespaces/z6MksFqXN3Yhqk8pTJdUGLwATkRfQvwZXPqR2qMEhbS9wzpT/refs/tags/*:refs/tags/*'
+        # git fetch --all --tags
+        mkdir -p ../git-facts
+        
+        ## rev
+        # Set source date. This is honored by `asciidoctor` and other tools.
+        echo "$(git log -1 --pretty=%ct)" | tr -d '\n' > ../git-facts/source_date
+        
+        echo "$(git rev-parse --short HEAD)" | tr -d '\n' > ../git-facts/git_head
+        version=`./build/version`
+        echo "$version" | tr -d '\n' > ../git-facts/version
+        ls -alh ../git-facts/
+        pwd
+        export RADICLE_VERSION=$(cat ../git-facts/version)
+        export SOURCE_DATE_EPOCH=$(cat ../git-facts/source_date)
+        echo "version $RADICLE_VERSION , date $SOURCE_DATE_EPOCH"
 
 
   - name: build-image
