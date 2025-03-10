@@ -13,11 +13,12 @@ steps:
     image: quay.io/gsaslis/rust-git-builder
     directory: heartwood
     commands:
-      - . "$HOME/.cargo/env"
-      - cargo --version
+      - | 
+        . "$HOME/.cargo/env"
+        cargo --version
 
-      # run tests
-#      - RUST_BACKTRACE=1 cargo test --all | tee output.txt
+        # run tests
+        # RUST_BACKTRACE=1 cargo test --all | tee output.txt
 
   - name: extract-version
     image: quay.io/gsaslis/rust-git-builder
@@ -40,6 +41,7 @@ steps:
         echo "$version" | tr -d '\n' > ../git-facts/version
         ls -alh ../git-facts/
         pwd
+        
         export RADICLE_VERSION=$(cat ../git-facts/version)
         export SOURCE_DATE_EPOCH=$(cat ../git-facts/source_date)
         echo "version $RADICLE_VERSION , date $SOURCE_DATE_EPOCH"
