@@ -1,3 +1,4 @@
 [submodule "heartwood"]
 	path = heartwood
 	url = https://seed.radicle.xyz/z3gqcJUoA1n9HaHKufZs5FCSGazv5.git
+	branch = master
