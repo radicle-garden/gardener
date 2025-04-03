@@ -18,6 +18,9 @@ RUN mv radicle-$RADICLE_VERSION-$PLATFORM/bin/rad /usr/local/bin/ && \
 
 RUN rm -rf radicle-$RADICLE_VERSION-$PLATFORM/
 
+ADD https://minio-api.radworks.garden/radworks-releases/radicle-healthcheck/v0.1.0/radicle-healthcheck_v0.1.0_x86_64-unknown-linux-musl /usr/local/bin/radicle-healthcheck
+RUN chmod +x /usr/local/bin/radicle-healthcheck
+
 # Create a non-root user
 RUN addgroup -S radicle -g $RADICLE_GROUP_ID  && adduser -S radicle -G radicle -u $RADICLE_USER_ID
 
