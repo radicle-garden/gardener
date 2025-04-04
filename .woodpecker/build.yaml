@@ -30,21 +30,19 @@ steps:
         
         git fetch origin 'refs/namespaces/z6MksFqXN3Yhqk8pTJdUGLwATkRfQvwZXPqR2qMEhbS9wzpT/refs/tags/*:refs/tags/*'
         # git fetch --all --tags
-        mkdir -p ../git-facts
         
         ## rev
         # Set source date. This is honored by `asciidoctor` and other tools.
-        echo "$(git log -1 --pretty=%ct)" | tr -d '\n' > ../git-facts/source_date
+        echo 'export SOURCE_DATE_EPOCH='"$(git log -1 --pretty=%ct)" >> .env        
+        echo 'export RADICLE_VERSION='"$(./build/version)" >> .env
+        echo 'export GIT_HEAD='"$(git rev-parse --short HEAD)" >> .env
+        cat .env
         
-        echo "$(git rev-parse --short HEAD)" | tr -d '\n' > ../git-facts/git_head
-        version=`./build/version`
-        echo "$version" | tr -d '\n' > ../git-facts/version
-        ls -alh ../git-facts/
-        pwd
-        
-        export RADICLE_VERSION=$(cat ../git-facts/version)
-        export SOURCE_DATE_EPOCH=$(cat ../git-facts/source_date)
-        echo "version $RADICLE_VERSION , date $SOURCE_DATE_EPOCH"
+        . "./.env" 
+        echo "version: $RADICLE_VERSION, date: $SOURCE_DATE_EPOCH, git head: $GIT_HEAD"
+        echo "$RADICLE_VERSION" > .tags
+        cat .tags
+        cat .env
 
   - name: build-heartwood-binaries-image
     image: woodpeckerci/plugin-docker-buildx:5.2.1
@@ -54,13 +52,15 @@ steps:
       repo: quay.io/radicle_in_containers/heartwood
       registry: quay.io
       dry-run: true
-      tags_file: git-facts/version
+      tags_file: .tags
       context: heartwood
       dockerfile: heartwood/build/Dockerfile
       build_args: LC_ALL=C,TZ=UTC0
       build_args_from_env:
         - RADICLE_VERSION
         - SOURCE_DATE_EPOCH
+      env_file:
+        - .env
     when:
       - event: pull_request
 
@@ -72,11 +72,13 @@ steps:
       repo: quay.io/radicle_in_containers/radicle-node
       registry: quay.io
       dry-run: true
-      tags_file: git-facts/version
+      tags_file: .tags
       dockerfile: Containerfile
       build_args: LC_ALL=C,TZ=UTC0,PLATFORM=x86_64-unknown-linux-musl
       build_args_from_env:
         - RADICLE_VERSION
+      env_file:
+        - .env
     when:
       - event: pull_request
 
@@ -87,13 +89,15 @@ steps:
       platforms: linux/amd64
       repo: quay.io/radicle_in_containers/heartwood
       registry: quay.io
-      tags_file: git-facts/version
+      tags_file: .tags
       context: heartwood
       dockerfile: heartwood/build/Dockerfile
       build_args: LC_ALL=C,TZ=UTC0
       build_args_from_env:
         - RADICLE_VERSION
         - SOURCE_DATE_EPOCH
+      env_file:
+        - .env
       username:
         from_secret: quay_username
       password:
@@ -110,11 +114,14 @@ steps:
       platforms: linux/amd64
       repo: quay.io/radicle_in_containers/radicle-node
       registry: quay.io
-      tags_file: git-facts/version
+      tags_file: .tags
       dockerfile: Containerfile
       build_args: LC_ALL=C,TZ=UTC0,PLATFORM=x86_64-unknown-linux-musl
       build_args_from_env:
         - RADICLE_VERSION
+      env_file:
+        - .env
+
       username:
         from_secret: quay_username
       password:
