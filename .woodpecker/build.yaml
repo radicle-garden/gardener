@@ -18,7 +18,7 @@ steps:
         cargo --version
 
         # run tests
-        # RUST_BACKTRACE=1 cargo test --all --no-fail-fast
+        RUST_BACKTRACE=1 cargo test --all --no-fail-fast
 
   - name: extract-version
     image: quay.io/gsaslis/rust-git-builder:rust-1.80
