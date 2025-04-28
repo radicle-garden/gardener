@@ -1,16 +1,19 @@
 {
   "name": "mirroring-app",
   "version": "1.0.0",
+  "description": "",
   "main": "index.js",
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "server": "node app.js"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
-  "description": "",
+  "license": "Apache-2.0",
   "dependencies": {
     "dotenv": "^16.5.0",
-    "octokit": "^4.1.3"
+    "octokit": "^4.1.3",
+    "sqlite3": "^5.1.7"
   }
 }

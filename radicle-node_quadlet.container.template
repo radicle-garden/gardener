@@ -1,0 +1,31 @@
+[Container]
+PublishPort=${rad_port}:8776
+Volume=${rad_home}:/radicle
+
+Annotation=org.systemd.property.KillMode='none'
+ContainerName=radicle-node
+Environment=RUST_LOG=debug
+Environment=RUST_BACKTRACE=1
+Environment=GIT_TRACE=1
+Environment=GIT_TRACE_PACKET=1
+Environment=RAD_HOME=/radicle
+Exec=--log debug --listen 0.0.0.0:8776
+Image=quay.io/radicle_in_containers/radicle-node:1.1.0
+LogDriver=journald
+Network=radicle.network
+Secret=rad_passphrase,type=env,target=RAD_PASSPHRASE
+UserNS=keep-id:uid=11011,gid=11011
+PodmanArgs=--restart on-failure
+AutoUpdate=local
+
+[Unit]
+After=podman-user-wait-network-online.service
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Install]
+WantedBy=default.target
+
+[Service]
+RestartSec=5
+Restart=always

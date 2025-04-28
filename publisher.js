@@ -1,0 +1,75 @@
+import dotenv from "dotenv";
+import fs from "fs";
+import http from "http";
+import sqlite3 from 'sqlite3';
+import { exec } from "child_process";
+import util from "util";
+import path from "path";
+const execAsync = util.promisify(exec);
+
+// This reads your `.env` file and adds the variables from that file to the `process.env` object in Node.js.
+dotenv.config();
+
+const profileStoragePath = process.env.PROFILE_STORAGE_PATH;
+const databaseStoragePath = process.env.DATABASE_STORAGE_PATH;
+
+const db = new sqlite3.Database(databaseStoragePath, sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE);
+
+const query = `SELECT * FROM repositories`;
+
+db.all(query, async (err, rows) => {
+  if (err) {
+    console.error("Error querying repositories:", err);
+    return;
+  }
+
+  for (const repo of rows) {
+    try {
+      // Replace this with your desired CLI command.
+      // You can use any of the repo's properties like repo.github_name, repo.github_html_url, etc.
+      console.log(`Processing repository ${repo.github_name} owned by ${repo.github_owner_login}`);
+
+      // Construct a temporary directory path for this repo
+      const workDir = path.join(profileStoragePath, `radicle_${repo.github_owner_login}`, 'working_copies' );
+
+      // Ensure the directory exists
+      if (!fs.existsSync(workDir)) {
+        fs.mkdirSync(workDir, { recursive: true });
+      }
+
+      //clone
+      const cloneCommand = `git clone ${repo.github_html_url}`
+      const { stdout: clone_stdout, stderr: clone_stderr } = await execAsync(cloneCommand, { cwd: workDir });
+
+      if (clone_stdout) console.log(`Clone Output:\n${clone_stdout}`);
+      if (clone_stderr) console.error(`Clone Error:\n${clone_stderr}`);
+
+      // rad init
+      const env = {
+        ...process.env,
+        RAD_PASSPHRASE: "",
+        RAD_HOME: profileStoragePath + `/radicle_${repo.github_owner_login}`
+      };
+
+      const repoDir = path.join(workDir, repo.github_name);
+
+
+      const initCommand = `rad init --name ${repo.github_name} --description "${repo.github_description}. ||| Official mirror of ${repo.github_html_url} |||" --default-branch ${repo.github_default_branch} --${repo.github_visibility}`;
+      const { stdout: init_stdout, stderr: init_stderr } = await execAsync(initCommand, { cwd: repoDir, env: env });
+
+      if (init_stdout) console.log(`Rad Init Output:\n${init_stdout}`);
+      if (init_stderr) console.error(`Rad Init Error:\n${init_stderr}`);
+
+    } catch (execErr) {
+      console.error(`Failed to execute command for repo ${repo.github_name}:`, execErr);
+    }
+  }
+
+  db.close((closeErr) => {
+    if (closeErr) {
+      console.error("Error closing database:", closeErr);
+    } else {
+      console.log("Database connection closed.");
+    }
+  });
+});
