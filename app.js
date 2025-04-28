@@ -21,6 +21,7 @@ const webhookSecret = process.env.WEBHOOK_SECRET;
 const privateKeyPath = process.env.PRIVATE_KEY_PATH;
 const profileStoragePath = process.env.PROFILE_STORAGE_PATH;
 const databaseStoragePath = process.env.DATABASE_STORAGE_PATH;
+const systemdUnitsPath = process.env.SYSTEMD_UNITS_PATH;
 
 
 // This reads the contents of your private key file.
@@ -186,7 +187,7 @@ async function handleInstallationCreated({payload}) {
 
 
                   // create radicle-node config file
-                  writeTemplateToFile('./radicle-node_quadlet.container.template', `~/.config/containers/systemd/${acc.login}.container`, {
+                  writeTemplateToFile('./radicle-node_quadlet.container.template', systemdUnitsPath + `/${acc.login}.container`, {
                     rad_home: rad_home,
                     rad_port: 7000 + Number(this.lastID)
                   });
