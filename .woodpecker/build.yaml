@@ -33,22 +33,16 @@ steps:
         
         ## rev
         # Set source date. This is honored by `asciidoctor` and other tools.
-        echo 'export SOURCE_DATE_EPOCH='"$(git log -1 --pretty=%ct)" >> .env        
-        echo 'export RADICLE_VERSION='"$(./build/version)" >> .env
-        echo 'export GIT_HEAD='"$(git rev-parse --short HEAD)" >> .env
-        cat .env
+        echo 'export SOURCE_DATE_EPOCH='"$(git log -1 --pretty=%ct)" >> ../.env        
+        echo 'export RADICLE_VERSION='"$(./build/version)" >> ../.env
+        echo 'export GIT_HEAD='"$(git rev-parse --short HEAD)" >> ../.env
+        cat ../.env
         
-        . "./.env" 
+        . "../.env" 
         echo "version: $RADICLE_VERSION, date: $SOURCE_DATE_EPOCH, git head: $GIT_HEAD"
-        echo "$RADICLE_VERSION" > tags
+        echo "$RADICLE_VERSION" > ../tags
         echo "tags:"
-        cat tags
-        
-        pwd
-        echo "workspace:"
-        echo "${CI_WORKSPACE}"
-        
-        cp tags heartwood/
+        cat ../tags
 
   - name: build-heartwood-binaries-image
     image: woodpeckerci/plugin-docker-buildx:5.2.1
@@ -58,7 +52,7 @@ steps:
       repo: quay.io/radicle_in_containers/heartwood
       registry: quay.io
       dry-run: true
-      tags_file: ${CI_WORKSPACE}/tags
+      tags_file: tags
       context: heartwood
       dockerfile: heartwood/build/Dockerfile
       build_args: LC_ALL=C,TZ=UTC0
@@ -78,7 +72,7 @@ steps:
       repo: quay.io/radicle_in_containers/radicle-node
       registry: quay.io
       dry-run: true
-      tags_file: ${CI_WORKSPACE}/tags
+      tags_file: tags
       dockerfile: Containerfile
       build_args: LC_ALL=C,TZ=UTC0,PLATFORM=x86_64-unknown-linux-musl
       build_args_from_env:
@@ -95,7 +89,7 @@ steps:
       platforms: linux/amd64
       repo: quay.io/radicle_in_containers/heartwood
       registry: quay.io
-      tags_file: ${CI_WORKSPACE}/tags
+      tags_file: tags
       context: heartwood
       dockerfile: heartwood/build/Dockerfile
       build_args: LC_ALL=C,TZ=UTC0
@@ -120,7 +114,7 @@ steps:
       platforms: linux/amd64
       repo: quay.io/radicle_in_containers/radicle-node
       registry: quay.io
-      tags_file: ${CI_WORKSPACE}/tags
+      tags_file: tags
       dockerfile: Containerfile
       build_args: LC_ALL=C,TZ=UTC0,PLATFORM=x86_64-unknown-linux-musl
       build_args_from_env:
