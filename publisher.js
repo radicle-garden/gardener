@@ -15,7 +15,7 @@ const databaseStoragePath = process.env.DATABASE_STORAGE_PATH;
 
 const db = new sqlite3.Database(databaseStoragePath, sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE);
 
-const query = `SELECT * FROM repositories`;
+const query = `SELECT * FROM repositories where is_stale = 1`;
 
 db.all(query, async (err, rows) => {
   if (err) {
@@ -57,8 +57,15 @@ db.all(query, async (err, rows) => {
       const initCommand = `rad init --name ${repo.github_name} --description "${repo.github_description}. ||| Official mirror of ${repo.github_html_url} |||" --default-branch ${repo.github_default_branch} --${repo.github_visibility}`;
       const { stdout: init_stdout, stderr: init_stderr } = await execAsync(initCommand, { cwd: repoDir, env: env });
 
-      if (init_stdout) console.log(`Rad Init Output:\n${init_stdout}`);
+      if (init_stdout) {
+        console.info(`Successfully initialized: ${repo.github_owner_login}/${repo.github_name}`);
+        console.debug(`Rad Init Output:\n${init_stdout}`);
+      }
       if (init_stderr) console.error(`Rad Init Error:\n${init_stderr}`);
+
+      const { stdout: rid } = await execAsync(`rad .`, { env });
+
+      db.run(`UPDATE repositories set radicle_repository_id = "${rid}", last_updated_at = datetime('now') where id = ${repo.id}`)
 
     } catch (execErr) {
       console.error(`Failed to execute command for repo ${repo.github_name}:`, execErr);
