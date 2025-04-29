@@ -1,7 +1,10 @@
 [Container]
 PublishPort=${rad_port}:8776
 Volume=${rad_home}:/radicle
-
+HealthCmd=CMD-SHELL /usr/local/bin/radicle-healthcheck
+HealthInterval=10s
+HealthRetries=10
+HealthTimeout=5s
 Annotation=org.systemd.property.KillMode='none'
 ContainerName=radicle-node
 Environment=RUST_LOG=debug
@@ -10,7 +13,7 @@ Environment=GIT_TRACE=1
 Environment=GIT_TRACE_PACKET=1
 Environment=RAD_HOME=/radicle
 Exec=--log debug --listen 0.0.0.0:8776
-Image=quay.io/radicle_in_containers/radicle-node:1.1.0
+Image=quay.io/radicle_in_containers/radicle-node:1.1.0-33-gffc86f8a
 LogDriver=journald
 Network=radicle.network
 Secret=rad_passphrase,type=env,target=RAD_PASSPHRASE
