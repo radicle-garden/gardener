@@ -6,7 +6,7 @@ HealthInterval=10s
 HealthRetries=10
 HealthTimeout=5s
 Annotation=org.systemd.property.KillMode='none'
-ContainerName=radicle-node
+ContainerName=${rad_user}-node
 Environment=RUST_LOG=debug
 Environment=RUST_BACKTRACE=1
 Environment=GIT_TRACE=1

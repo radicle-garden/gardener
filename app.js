@@ -182,13 +182,14 @@ async function handleInstallationCreated({payload}) {
                     console.error("Identity insert error:", identityErr.message);
                     return;
                   }
-                  console.log(`Linked radicle identity to github account =${account_id}`);
+                  console.info(`Linked radicle identity to github account =${account_id}`);
                   const radicle_identity = this.lastID;
 
 
                   // create radicle-node config file
                   writeTemplateToFile('./radicle-node_quadlet.container.template', systemdUnitsPath + `/${acc.login}.container`, {
                     rad_home: rad_home,
+                    rad_user: acc.login,
                     rad_port: 7000 + Number(this.lastID)
                   });
 
