@@ -40,9 +40,9 @@ steps:
         
         . "./.env" 
         echo "version: $RADICLE_VERSION, date: $SOURCE_DATE_EPOCH, git head: $GIT_HEAD"
-        echo "$RADICLE_VERSION" > .tags
-        cat .tags
-        cat .env
+        echo "$RADICLE_VERSION" > tags
+        echo "tags:"
+        cat tags
 
   - name: build-heartwood-binaries-image
     image: woodpeckerci/plugin-docker-buildx:5.2.1
@@ -52,7 +52,7 @@ steps:
       repo: quay.io/radicle_in_containers/heartwood
       registry: quay.io
       dry-run: true
-      tags_file: .tags
+      tags_file: tags
       context: heartwood
       dockerfile: heartwood/build/Dockerfile
       build_args: LC_ALL=C,TZ=UTC0
@@ -72,7 +72,7 @@ steps:
       repo: quay.io/radicle_in_containers/radicle-node
       registry: quay.io
       dry-run: true
-      tags_file: .tags
+      tags_file: tags
       dockerfile: Containerfile
       build_args: LC_ALL=C,TZ=UTC0,PLATFORM=x86_64-unknown-linux-musl
       build_args_from_env:
@@ -89,7 +89,7 @@ steps:
       platforms: linux/amd64
       repo: quay.io/radicle_in_containers/heartwood
       registry: quay.io
-      tags_file: ../.tags
+      tags_file: tags
       context: heartwood
       dockerfile: heartwood/build/Dockerfile
       build_args: LC_ALL=C,TZ=UTC0
@@ -114,7 +114,7 @@ steps:
       platforms: linux/amd64
       repo: quay.io/radicle_in_containers/radicle-node
       registry: quay.io
-      tags_file: ../.tags
+      tags_file: tags
       dockerfile: Containerfile
       build_args: LC_ALL=C,TZ=UTC0,PLATFORM=x86_64-unknown-linux-musl
       build_args_from_env:
