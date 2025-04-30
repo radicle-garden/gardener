@@ -63,7 +63,7 @@ db.all(query, async (err, rows) => {
       }
       if (init_stderr) console.error(`Rad Init Error:\n${init_stderr}`);
 
-      const { stdout: rid } = await execAsync(`rad .`, { env });
+      const { stdout: rid } = await execAsync(`rad . | tr -d '\\n'`, { env });
 
       db.run(`UPDATE repositories set radicle_repository_id = "${rid}", last_updated_at = datetime('now') where id = ${repo.id}`)
 
