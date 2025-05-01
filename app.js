@@ -1,12 +1,8 @@
 // These are the dependencies for this file.
-//
-// You installed the `dotenv` and `octokit` modules earlier. The `@octokit/webhooks` is a dependency of the `octokit` module, so you don't need to install it separately. The `fs` and `http` dependencies are built-in Node.js modules.
 import dotenv from "dotenv";
 import {App} from "octokit";
 import {createNodeMiddleware} from "@octokit/webhooks";
 import fs from "fs";
-import http from "http";
-import sqlite3 from 'sqlite3';
 import { open } from 'sqlite';
 import { exec } from "child_process";
 import util from "util";
@@ -19,6 +15,7 @@ import fetch from "node-fetch";  // If you don't have it, install it: npm instal
 
 import session from 'express-session';
 import SQLiteStore from 'connect-sqlite3';
+import sqlite3 from "sqlite3";
 
 const SQLiteStoreSession = SQLiteStore(session);
 
@@ -80,196 +77,189 @@ async function handleInstallationCreated({payload}) {
 
   const acc = installation.account
 
-
-  const upsertAccount = `
-    INSERT INTO github_accounts (
-      login, id, node_id, avatar_url, gravatar_id, url, html_url,
-      followers_url, following_url, gists_url, starred_url, subscriptions_url,
-      organizations_url, repos_url, events_url, received_events_url, type,
-      user_view_type, site_admin
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(id) DO UPDATE SET
-      login = excluded.login,
-      node_id = excluded.node_id,
-      avatar_url = excluded.avatar_url,
-      gravatar_id = excluded.gravatar_id,
-      url = excluded.url,
-      html_url = excluded.html_url,
-      followers_url = excluded.followers_url,
-      following_url = excluded.following_url,
-      gists_url = excluded.gists_url,
-      starred_url = excluded.starred_url,
-      subscriptions_url = excluded.subscriptions_url,
-      organizations_url = excluded.organizations_url,
-      repos_url = excluded.repos_url,
-      events_url = excluded.events_url,
-      received_events_url = excluded.received_events_url,
-      type = excluded.type,
-      user_view_type = excluded.user_view_type,
-      site_admin = excluded.site_admin
+  try {
+    const upsertAccount = `
+        INSERT INTO github_accounts (
+            login, id, node_id, avatar_url, gravatar_id, url, html_url,
+            followers_url, following_url, gists_url, starred_url, subscriptions_url,
+            organizations_url, repos_url, events_url, received_events_url, type,
+            user_view_type, site_admin
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+                                      login = excluded.login,
+                                      node_id = excluded.node_id,
+                                      avatar_url = excluded.avatar_url,
+                                      gravatar_id = excluded.gravatar_id,
+                                      url = excluded.url,
+                                      html_url = excluded.html_url,
+                                      followers_url = excluded.followers_url,
+                                      following_url = excluded.following_url,
+                                      gists_url = excluded.gists_url,
+                                      starred_url = excluded.starred_url,
+                                      subscriptions_url = excluded.subscriptions_url,
+                                      organizations_url = excluded.organizations_url,
+                                      repos_url = excluded.repos_url,
+                                      events_url = excluded.events_url,
+                                      received_events_url = excluded.received_events_url,
+                                      type = excluded.type,
+                                      user_view_type = excluded.user_view_type,
+                                      site_admin = excluded.site_admin
     `;
 
-    await db.run(upsertAccount,
-        [
-          acc.login,
-          acc.id,
-          acc.node_id,
-          acc.avatar_url,
-          acc.gravatar_id,
-          acc.url,
-          acc.html_url,
-          acc.followers_url,
-          acc.following_url,
-          acc.gists_url,
-          acc.starred_url,
-          acc.subscriptions_url,
-          acc.organizations_url,
-          acc.repos_url,
-          acc.events_url,
-          acc.received_events_url,
-          acc.type,
-          acc.user_view_type,
-          acc.site_admin ? 1 : 0
+    const upsert = await db.run(upsertAccount,
+      [
+        acc.login,
+        acc.id,
+        acc.node_id,
+        acc.avatar_url,
+        acc.gravatar_id,
+        acc.url,
+        acc.html_url,
+        acc.followers_url,
+        acc.following_url,
+        acc.gists_url,
+        acc.starred_url,
+        acc.subscriptions_url,
+        acc.organizations_url,
+        acc.repos_url,
+        acc.events_url,
+        acc.received_events_url,
+        acc.type,
+        acc.user_view_type,
+        acc.site_admin ? 1 : 0
 
-      ],
-      async function (accountErr) {
-        if (accountErr) {
-          console.error("GitHub account insert error:", accountErr.message);
-          return;
-        }
+      ]);
 
-        console.log(`Stored account for ${acc.login}, rowid=${this.lastID}`);
-        const account_id = this.lastID
+    const account_id = upsert.lastID
+    console.log(`Stored account for ${acc.login}, rowid=${account_id}`);
 
 
-        // Insert installation row
-        const insertInstallation = `
+    try{
+      // Insert installation row
+      const insertInstallation = `
           INSERT INTO github_app_installations (
-            id, app_id, client_id, account_id, raw_json
+              id, app_id, client_id, account_id, raw_json
           ) VALUES (?, ?, ?, ?, ?)
-        `;
+      `;
 
-        await db.run(insertInstallation,
+      await db.run(
+        insertInstallation,
         [
           installation.id,
           installation.app_id,
           installation.client_id,
           account_id,
           JSON.stringify(acc)
+        ]
+      );
 
-        ],async function (instErr) {
-            if (instErr) {
-              console.error("Installation insert error:", instErr.message);
-              return;
-            }
-
-            console.log(`Stored installation for account: ${acc.login} (id=${installation.id})`);
-            const installationId = installation.id;
+      console.log(`Stored installation for account: ${acc.login} (id=${installation.id})`);
+      const installationId = installation.id;
 
 
-            const rad_home = profileStoragePath + `/radicle_${acc.login}`;
-            const env = {
-              ...process.env,
-              RAD_PASSPHRASE: "",
-              RAD_HOME: rad_home
-            };
+      const rad_home = profileStoragePath + `/radicle_${acc.login}`;
+      const env = {
+        ...process.env,
+        RAD_PASSPHRASE: "",
+        RAD_HOME: rad_home
+      };
 
-            try {
+      try {
 
-              console.log(`Creating radicle identity for ${acc.login}`);
+        console.log(`Creating radicle identity for ${acc.login}`);
 
-              // Step 1: Create profile
-              await execAsync(`rad auth --alias ${acc.login}`, { env });
+        // Step 1: Create profile
+        await execAsync(`rad auth --alias ${acc.login}`, { env });
 
-              // Step 2: Read profile properties
-              const { stdout: did } = await execAsync(`rad self --did`, { env });
-              const { stdout: nid } = await execAsync(`rad self --nid`, { env });
-              const { stdout: sshPublicKey } = await execAsync(`rad self --ssh-key`, { env });
+        // Step 2: Read profile properties
+        const { stdout: did } = await execAsync(`rad self --did`, { env });
+        const { stdout: nid } = await execAsync(`rad self --nid`, { env });
+        const { stdout: sshPublicKey } = await execAsync(`rad self --ssh-key`, { env });
 
-              console.log(`Read profile attributes: ${did}, ${sshPublicKey}, ${nid} , for ${installationId}`);
+        console.log(`Read profile attributes: ${did}, ${sshPublicKey}, ${nid} , for ${installationId}`);
 
 
-              // Step 3: Save profile in database identity
+        try {
+          const identity = await db.run(
+            `INSERT INTO radicle_identities
+                 (did, nid, ssh_public_key, github_account_id)
+             VALUES
+                 (?, ?, ?, ?)`,
+            [did.trim(), nid.trim(), sshPublicKey.trim(), account_id]);
+
+
+          const radicle_identity = identity.lastID;
+          console.info(`Linked radicle identity to github account =${account_id}`);
+
+
+          // create radicle-node config file
+          await writeTemplateToFile('./radicle-node_quadlet.container.template', systemdUnitsPath + `/${acc.login}.container`, {
+            rad_home: rad_home,
+            rad_user: acc.login,
+            rad_port: 7000 + Number(identity.lastID)
+          });
+
+
+          // get repositories
+          await githubApp.eachRepository({ installationId }, async ({repository }) => {
+            console.log("Repository details:");
+            console.log(JSON.stringify(repository, null, 2));
+
+            try{
               await db.run(
-                `INSERT INTO radicle_identities (did, nid, ssh_public_key, github_account_id)
-                 VALUES (?, ?, ?, ?)`,
-                [did.trim(), nid.trim(), sshPublicKey.trim(), account_id],
-                function (identityErr) {
-                  if (identityErr) {
-                    console.error("Identity insert error:", identityErr.message);
-                    return;
-                  }
-                  console.info(`Linked radicle identity to github account =${account_id}`);
-                  const radicle_identity = this.lastID;
+                `INSERT INTO repositories (
+                    github_id,
+                    github_name,
+                    github_owner_login,
+                    github_owner_id,
+                    github_html_url,
+                    github_git_url,
+                    github_ssh_url,
+                    github_default_branch,
+                    github_description,
+                    github_visibility,
+                    is_stale,
+                    radicle_mirroring_identity_id
+                )
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                [
+                  repository.id,
+                  repository.name,
+                  repository.owner.login,
+                  repository.owner.id,
+                  repository.html_url,
+                  repository.git_url,
+                  repository.ssh_url,
+                  repository.default_branch,
+                  repository.description,
+                  repository.visibility,
+                  true,
+                  radicle_identity
+                ]);
 
+              console.info(`Linked github repository ${repository.owner.login}/${repository.name} to radicle identity: ${radicle_identity}`);
 
-                  // create radicle-node config file
-                  writeTemplateToFile('./radicle-node_quadlet.container.template', systemdUnitsPath + `/${acc.login}.container`, {
-                    rad_home: rad_home,
-                    rad_user: acc.login,
-                    rad_port: 7000 + Number(this.lastID)
-                  });
-
-
-                  // get repositories
-                  githubApp.eachRepository({ installationId }, async ({ octokit, repository }) => {
-                    console.log("Repository details:");
-                    console.log(JSON.stringify(repository, null, 2));
-
-                    db.run(
-                      `INSERT INTO repositories (
-                          github_id,
-                          github_name,
-                          github_owner_login,
-                          github_owner_id,
-                          github_html_url,
-                          github_git_url,
-                          github_ssh_url,
-                          github_default_branch,
-                          github_description,
-                          github_visibility,
-                          is_stale,
-                          radicle_mirroring_identity_id
-                      )
-                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-                      [
-                        repository.id,
-                        repository.name,
-                        repository.owner.login,
-                        repository.owner.id,
-                        repository.html_url,
-                        repository.git_url,
-                        repository.ssh_url,
-                        repository.default_branch,
-                        repository.description,
-                        repository.visibility,
-                        true,
-                        radicle_identity
-                      ],
-                      function (identityErr) {
-                        if (identityErr) {
-                          console.error("Repository insert error:", identityErr.message);
-                          return;
-                        }
-                        console.log(`Linked github repository ${repository.owner.login}/${repository.name} to radicle identity: ${radicle_identity}`);
-
-                      });
-
-                  });
-
-
-
-
-
-
-
-                }
-              );
-            } catch (cliError) {
-              console.error("Error during CLI steps:", cliError.message || cliError);
+            } catch (repositoryInsertError) {
+              console.error("Repository insert error:", repositoryInsertError.message);
             }
-        });
-      });
+
+
+          });
+
+        } catch (identityErr) {
+          console.error("Identity insert error:", identityErr.message);
+        }
+      } catch (cliError) {
+        console.error("Error during CLI steps:", cliError.message || cliError);
+      }
+
+    } catch (instErr) {
+      console.error("Installation insert error:", instErr.message);
+    }
+  } catch (upsertError) {
+    console.error("GitHub Account upsert error:", upsertError.message);
+  }
+
 }
 
 githubApp.webhooks.on("installation.created", handleInstallationCreated);
@@ -286,7 +276,6 @@ githubApp.webhooks.onError((error) => {
 const port = process.env.PORT || 3000;
 const host = '0.0.0.0';
 const webhookPath = "/api/webhook";
-const localWebhookUrl = `http://${host}:${port}${webhookPath}`;
 
 // const db = new sqlite3.Database(databaseStoragePath + "github_app.sqlite", sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE);
 const db = await open({
@@ -296,71 +285,71 @@ const db = await open({
 });
 await db.run("PRAGMA foreign_keys = ON");
 await db.run(`
-      CREATE TABLE IF NOT EXISTS github_app_installations (
+    CREATE TABLE IF NOT EXISTS github_app_installations (
+                                                            id INTEGER PRIMARY KEY,
+                                                            app_id INTEGER,
+                                                            client_id INTEGER,
+                                                            account_id INTEGER,
+                                                            raw_json TEXT,
+                                                            FOREIGN KEY (account_id) REFERENCES github_accounts(id)
+    )
+`);
+
+await db.run(`
+    CREATE TABLE IF NOT EXISTS github_accounts (
+                                                   login TEXT,
                                                    id INTEGER PRIMARY KEY,
-                                                   app_id INTEGER, 
-                                                   client_id INTEGER, 
-                                                   account_id INTEGER,
-                                                   raw_json TEXT,
-                                                   FOREIGN KEY (account_id) REFERENCES github_accounts(id)
-      )
+                                                   node_id TEXT,
+                                                   avatar_url TEXT,
+                                                   gravatar_id TEXT,
+                                                   url TEXT,
+                                                   html_url TEXT,
+                                                   followers_url TEXT,
+                                                   following_url TEXT,
+                                                   gists_url TEXT,
+                                                   starred_url TEXT,
+                                                   subscriptions_url TEXT,
+                                                   organizations_url TEXT,
+                                                   repos_url TEXT,
+                                                   events_url TEXT,
+                                                   received_events_url TEXT,
+                                                   type TEXT,
+                                                   user_view_type TEXT,
+                                                   site_admin BOOLEAN,
+                                                   radicle_identity_id INTEGER,
+                                                   radicle_identity_verified BOOLEAN
+    )
+`);
+await db.run(`
+    CREATE TABLE IF NOT EXISTS radicle_identities (
+                                                      id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                                      did TEXT,
+                                                      nid TEXT,
+                                                      ssh_public_key TEXT,
+                                                      github_account_id INTEGER,
+                                                      FOREIGN KEY (github_account_id) REFERENCES github_accounts(id)
+    )
 `);
 
 await db.run(`
-      CREATE TABLE IF NOT EXISTS github_accounts (
-                                                     login TEXT,
-                                                     id INTEGER PRIMARY KEY,
-                                                     node_id TEXT,
-                                                     avatar_url TEXT,
-                                                     gravatar_id TEXT,
-                                                     url TEXT,
-                                                     html_url TEXT,
-                                                     followers_url TEXT,
-                                                     following_url TEXT,
-                                                     gists_url TEXT,
-                                                     starred_url TEXT,
-                                                     subscriptions_url TEXT,
-                                                     organizations_url TEXT,
-                                                     repos_url TEXT,
-                                                     events_url TEXT,
-                                                     received_events_url TEXT,
-                                                     type TEXT,
-                                                     user_view_type TEXT,
-                                                     site_admin BOOLEAN,
-                                                     radicle_identity_id INTEGER,
-                                                     radicle_identity_verified BOOLEAN
-      )
-`);
-await db.run(`
-      CREATE TABLE IF NOT EXISTS radicle_identities (
-                                                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                                                        did TEXT,
-                                                        nid TEXT,
-                                                        ssh_public_key TEXT,
-                                                        github_account_id INTEGER,
-                                                        FOREIGN KEY (github_account_id) REFERENCES github_accounts(id)
-          )
-`);
-
-await db.run(`
-      CREATE TABLE IF NOT EXISTS repositories (
-                                                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                                                        github_id INTEGER,
-                                                        github_name TEXT,
-                                                        github_owner_login TEXT,
-                                                        github_owner_id INTEGER,
-                                                        github_html_url TEXT,
-                                                        github_git_url TEXT,
-                                                        github_ssh_url TEXT,
-                                                        github_default_branch TEXT,
-                                                        github_description TEXT,
-                                                        github_visibility TEXT,
-                                                        radicle_repository_id TEXT,
-                                                        radicle_mirroring_identity_id INTEGER,
-                                                        is_stale BOOLEAN,
-                                                        last_updated_at TIMESTAMP,
-                                                        FOREIGN KEY (radicle_mirroring_identity_id) REFERENCES radicle_identities(id)
-      )
+    CREATE TABLE IF NOT EXISTS repositories (
+                                                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                                github_id INTEGER,
+                                                github_name TEXT,
+                                                github_owner_login TEXT,
+                                                github_owner_id INTEGER,
+                                                github_html_url TEXT,
+                                                github_git_url TEXT,
+                                                github_ssh_url TEXT,
+                                                github_default_branch TEXT,
+                                                github_description TEXT,
+                                                github_visibility TEXT,
+                                                radicle_repository_id TEXT,
+                                                radicle_mirroring_identity_id INTEGER,
+                                                is_stale BOOLEAN,
+                                                last_updated_at TIMESTAMP,
+                                                FOREIGN KEY (radicle_mirroring_identity_id) REFERENCES radicle_identities(id)
+    )
 `);
 
 
@@ -414,8 +403,8 @@ app.get("/auth/callback", async (req, res) => {
   const tokenResponse = await fetch("https://github.com/login/oauth/access_token", {
     method: "POST",
     headers: {
-        "Accept": "application/json",
-        "Content-Type": "application/json"
+      "Accept": "application/json",
+      "Content-Type": "application/json"
     },
     body: JSON.stringify({
       client_id: clientId,
@@ -439,12 +428,42 @@ app.get("/auth/callback", async (req, res) => {
     }
   });
   if (!installationsResponse.ok) {
-    throw new Error(`Failed to fetch installations: ${installationsRes.status}`);
+    throw new Error(`Failed to fetch installations: ${installationsResponse.status}`);
   }
 
   const installations = await installationsResponse.json();
 
   console.debug(JSON.stringify(installations));
+
+  const userUrl = 'https://api.github.com/user';
+
+  // Send a GET request to GitHub to retrieve the user's info
+  const userResponse = await fetch(userUrl, {
+    method: 'GET',
+    headers: {
+      'Authorization': `Bearer ${accessToken}`,  // Authenticate with the access token
+      'Accept': 'application/json',  // Ensure the response is in JSON format
+    },
+  });
+
+  // Parse the user data from the response
+  const userData = await userResponse.json();
+
+  // Check if the user data was successfully retrieved
+  if (userData.message === 'Bad credentials') {
+    return res.status(401).send('Invalid access token');
+  }
+
+  // Extract user information (you can save this in your session or database)
+  const { id: githubAccountId, login, name, email } = userData;
+
+  // Save the user's GitHub information to the session (or a database, if necessary)
+  req.session.githubAccountId = githubAccountId;
+  req.session.githubLogin = login;
+  req.session.githubName = name;
+  req.session.githubEmail = email;
+
+
 
   // Step 3: Redirect user to installation page if not installed
   if (installations.total_count === 0) {
@@ -452,34 +471,6 @@ app.get("/auth/callback", async (req, res) => {
   } else {
 
     // Step 2: Use the access token to get the user's GitHub account information
-    const userUrl = 'https://api.github.com/user';
-
-    // Send a GET request to GitHub to retrieve the user's info
-    const userResponse = await fetch(userUrl, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${accessToken}`,  // Authenticate with the access token
-        'Accept': 'application/json',  // Ensure the response is in JSON format
-      },
-    });
-
-    // Parse the user data from the response
-    const userData = await userResponse.json();
-
-    // Check if the user data was successfully retrieved
-    if (userData.message === 'Bad credentials') {
-      return res.status(401).send('Invalid access token');
-    }
-
-    // Extract user information (you can save this in your session or database)
-    const { id: githubAccountId, login, name, email } = userData;
-
-    // Save the user's GitHub information to the session (or a database, if necessary)
-    req.session.githubAccountId = githubAccountId;
-    req.session.githubLogin = login;
-    req.session.githubName = name;
-    req.session.githubEmail = email;
-
     // You can now use the GitHub account ID (githubAccountId) and other user info
     console.log('GitHub Account ID:', githubAccountId);
 
@@ -496,9 +487,9 @@ app.get("/repositories", requireAuth, async (req, res) => {
 
     const repositories = await db.all(
       `
-      SELECT *
-      FROM repositories
-      WHERE github_owner_id = ?
+          SELECT *
+          FROM repositories
+          WHERE github_owner_id = ?
       `,
       [githubAccountId]
     );
@@ -521,12 +512,10 @@ app.get("/me", requireAuth, async (req, res) => {
       }
     });
 
-    if (!response.ok) {
-      throw new Error(`GitHub API error: ${response.status}`);
+    if (response.ok) {
+      const userData = await response.json();
+      res.json(userData);
     }
-
-    const userData = await response.json();
-    res.json(userData);
   } catch (err) {
     console.error("Failed to fetch GitHub user:", err);
     res.status(500).send("Failed to fetch GitHub user info.");
