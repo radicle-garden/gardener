@@ -1,0 +1,606 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Config",
+  "description": "Local radicle configuration.",
+  "type": "object",
+  "required": [
+    "node"
+  ],
+  "properties": {
+    "cli": {
+      "description": "CLI configuration.",
+      "default": {
+        "hints": true
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/Config2"
+        }
+      ]
+    },
+    "node": {
+      "description": "Node configuration.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/Config3"
+        }
+      ]
+    },
+    "preferredSeeds": {
+      "description": "Preferred seeds. These seeds will be used for explorer links and in other situations when a seed needs to be chosen.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "publicExplorer": {
+      "description": "Public explorer. This is used for generating links.",
+      "default": "https://app.radicle.xyz/nodes/$host/$rid$path",
+      "type": "string"
+    },
+    "web": {
+      "description": "Web configuration.",
+      "default": {
+        "pinned": {
+          "repositories": []
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/Config"
+        }
+      ]
+    }
+  },
+  "definitions": {
+    "Address": {
+      "description": "Peer public protocol address.",
+      "type": "string"
+    },
+    "AddressConfig": {
+      "description": "Proxy configuration.",
+      "oneOf": [
+        {
+          "description": "Proxy connections to this address type.",
+          "type": "object",
+          "required": [
+            "address",
+            "mode"
+          ],
+          "properties": {
+            "address": {
+              "description": "Proxy address.",
+              "type": "string"
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "proxy"
+              ]
+            }
+          }
+        },
+        {
+          "description": "Forward address to the next layer. Either this is the global proxy, or the operating system, via DNS.",
+          "type": "object",
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "forward"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Alias": {
+      "description": "Node alias.",
+      "type": "string"
+    },
+    "ByteSize": {
+      "description": "for JsonSchema https://graham.cool/schemars/examples/5-remote_derive/",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0.0
+    },
+    "Config": {
+      "description": "Web configuration.",
+      "type": "object",
+      "required": [
+        "pinned"
+      ],
+      "properties": {
+        "avatarUrl": {
+          "description": "URL pointing to an image used as the node avatar.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bannerUrl": {
+          "description": "URL pointing to an image used in the header of a node page.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "Node description.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pinned": {
+          "description": "Pinned content.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Pinned"
+            }
+          ]
+        }
+      }
+    },
+    "Config2": {
+      "description": "CLI configuration.",
+      "type": "object",
+      "properties": {
+        "hints": {
+          "description": "Whether to show hints or not in the CLI.",
+          "default": false,
+          "type": "boolean"
+        }
+      }
+    },
+    "Config3": {
+      "description": "Service configuration.",
+      "type": "object",
+      "required": [
+        "alias"
+      ],
+      "properties": {
+        "alias": {
+          "description": "Node alias.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Alias"
+            }
+          ]
+        },
+        "connect": {
+          "description": "Peers to connect to on startup. Connections to these peers will be maintained.",
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "externalAddresses": {
+          "description": "Specify the node's public addresses",
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Address"
+          }
+        },
+        "limits": {
+          "description": "Configured service limits.",
+          "default": {
+            "routingMaxSize": 1000,
+            "routingMaxAge": 604800,
+            "gossipMaxAge": 1209600,
+            "fetchConcurrency": 1,
+            "maxOpenFiles": 4096,
+            "rate": {
+              "inbound": {
+                "fillRate": 5.0,
+                "capacity": 1024
+              },
+              "outbound": {
+                "fillRate": 10.0,
+                "capacity": 2048
+              }
+            },
+            "connection": {
+              "inbound": 128,
+              "outbound": 16
+            },
+            "fetchPackReceive": "500.0 MiB"
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/Limits"
+            }
+          ]
+        },
+        "listen": {
+          "description": "Address to listen on.",
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "log": {
+          "description": "Log level.",
+          "default": "INFO",
+          "type": "string"
+        },
+        "network": {
+          "description": "Peer-to-peer network.",
+          "default": "main",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Network"
+            }
+          ]
+        },
+        "onion": {
+          "description": "Onion address config.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/AddressConfig"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "peers": {
+          "description": "Peer configuration.",
+          "default": {
+            "type": "dynamic"
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/PeerConfig"
+            }
+          ]
+        },
+        "proxy": {
+          "description": "Global proxy.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "relay": {
+          "description": "Whether or not our node should relay messages.",
+          "default": "auto",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Relay"
+            }
+          ]
+        },
+        "seedingPolicy": {
+          "description": "Default seeding policy.",
+          "default": {
+            "default": "block"
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/DefaultSeedingPolicy"
+            }
+          ]
+        },
+        "workers": {
+          "description": "Number of worker threads to spawn.",
+          "default": 8,
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": true
+    },
+    "ConnectionLimits": {
+      "description": "Connection limits.",
+      "type": "object",
+      "required": [
+        "inbound",
+        "outbound"
+      ],
+      "properties": {
+        "inbound": {
+          "description": "Max inbound connections.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "outbound": {
+          "description": "Max outbound connections. Note that this can be higher than the *target* number.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        }
+      }
+    },
+    "DefaultSeedingPolicy": {
+      "description": "Default seeding policy. Applies when no repository policies for the given repo are found.",
+      "oneOf": [
+        {
+          "description": "Allow seeding.",
+          "type": "object",
+          "required": [
+            "default"
+          ],
+          "properties": {
+            "default": {
+              "type": "string",
+              "enum": [
+                "allow"
+              ]
+            },
+            "scope": {
+              "description": "Seeding scope.",
+              "default": "all",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Scope"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "description": "Block seeding.",
+          "type": "object",
+          "required": [
+            "default"
+          ],
+          "properties": {
+            "default": {
+              "type": "string",
+              "enum": [
+                "block"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "FetchPackSizeLimit": {
+      "description": "Limiter for byte streams.\n\nDefault: 500MiB",
+      "type": "object",
+      "required": [
+        "limit"
+      ],
+      "properties": {
+        "limit": {
+          "$ref": "#/definitions/ByteSize"
+        }
+      }
+    },
+    "Limits": {
+      "description": "Configuration parameters defining attributes of minima and maxima.",
+      "type": "object",
+      "required": [
+        "fetchConcurrency",
+        "gossipMaxAge",
+        "maxOpenFiles",
+        "routingMaxAge",
+        "routingMaxSize"
+      ],
+      "properties": {
+        "connection": {
+          "description": "Connection limits.",
+          "default": {
+            "inbound": 128,
+            "outbound": 16
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/ConnectionLimits"
+            }
+          ]
+        },
+        "fetchConcurrency": {
+          "description": "Maximum number of concurrent fetches per peer connection.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "fetchPackReceive": {
+          "description": "Channel limits.",
+          "default": "500.0 MiB",
+          "allOf": [
+            {
+              "$ref": "#/definitions/FetchPackSizeLimit"
+            }
+          ]
+        },
+        "gossipMaxAge": {
+          "description": "How long to keep a gossip message entry before pruning it.",
+          "type": "string",
+          "format": "duration"
+        },
+        "maxOpenFiles": {
+          "description": "Maximum number of open files.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "rate": {
+          "description": "Rate limitter settings.",
+          "default": {
+            "inbound": {
+              "fillRate": 5.0,
+              "capacity": 1024
+            },
+            "outbound": {
+              "fillRate": 10.0,
+              "capacity": 2048
+            }
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/RateLimits"
+            }
+          ]
+        },
+        "routingMaxAge": {
+          "description": "How long to keep a routing table entry before being pruned.",
+          "type": "string",
+          "format": "duration"
+        },
+        "routingMaxSize": {
+          "description": "Number of routing table entries before we start pruning.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        }
+      }
+    },
+    "Network": {
+      "description": "Peer-to-peer network.",
+      "type": "string",
+      "enum": [
+        "main",
+        "test"
+      ]
+    },
+    "PeerConfig": {
+      "description": "Peer configuration.",
+      "oneOf": [
+        {
+          "description": "Static peer set. Connect to the configured peers and maintain the connections.",
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "static"
+              ]
+            }
+          }
+        },
+        {
+          "description": "Dynamic peer set.",
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "dynamic"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Pinned": {
+      "description": "Pinned content. This can be used to pin certain content when listing, e.g. pin repositories on a web client.",
+      "type": "object",
+      "required": [
+        "repositories"
+      ],
+      "properties": {
+        "repositories": {
+          "description": "Pinned repositories.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RepoId"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "RateLimit": {
+      "description": "Rate limts for a single connection.",
+      "type": "object",
+      "required": [
+        "capacity",
+        "fillRate"
+      ],
+      "properties": {
+        "capacity": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "fillRate": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "RateLimits": {
+      "description": "Rate limits for inbound and outbound connections.",
+      "type": "object",
+      "required": [
+        "inbound",
+        "outbound"
+      ],
+      "properties": {
+        "inbound": {
+          "$ref": "#/definitions/RateLimit"
+        },
+        "outbound": {
+          "$ref": "#/definitions/RateLimit"
+        }
+      }
+    },
+    "Relay": {
+      "description": "Relay configuration.",
+      "oneOf": [
+        {
+          "description": "Always relay messages.",
+          "type": "string",
+          "enum": [
+            "always"
+          ]
+        },
+        {
+          "description": "Never relay messages.",
+          "type": "string",
+          "enum": [
+            "never"
+          ]
+        },
+        {
+          "description": "Relay messages when applicable.",
+          "type": "string",
+          "enum": [
+            "auto"
+          ]
+        }
+      ]
+    },
+    "RepoId": {
+      "description": "A repository identifier.",
+      "type": "string"
+    },
+    "Scope": {
+      "description": "Follow scope of a seeded repository.",
+      "oneOf": [
+        {
+          "description": "Seed remotes that are explicitly followed.",
+          "type": "string",
+          "enum": [
+            "followed"
+          ]
+        },
+        {
+          "description": "Seed all remotes.",
+          "type": "string",
+          "enum": [
+            "all"
+          ]
+        }
+      ]
+    }
+  }
+}
