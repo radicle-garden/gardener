@@ -449,7 +449,7 @@
             }
 
         },
-        "/nodes/{nodeId}/follow/{followedNodeId}": {
+        "/nodes/{nodeId}/following/{followedNodeId}": {
             "parameters": [
                 {
                     "schema": {
