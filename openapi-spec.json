@@ -620,9 +620,8 @@
                 "title": "SeedingPolicy",
                 "type": "object",
                 "properties": {
-                    "repository_id": {
-                        "type": "string",
-                        "description": "The radicle repository that this seeding policy is for."
+                    "repository": {
+                        "$ref": "#/components/schemas/Repository"
                     },
                     "scope": {
                         "type": "string",
