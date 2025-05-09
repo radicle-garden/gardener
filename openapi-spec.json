@@ -30,17 +30,6 @@
                 "description": "Gets a list of all `User` entities."
             },
             "post": {
-                "requestBody": {
-                    "description": "A new `User` to be created.",
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/User"
-                            }
-                        }
-                    },
-                    "required": true
-                },
                 "parameters": [
                     {
                         "name": "email",
@@ -270,17 +259,17 @@
                 "description": "Gets a list of all `Node` entities."
             },
             "post": {
-                "requestBody": {
-                    "description": "A new `Node` to be created.",
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Node"
-                            }
-                        }
-                    },
-                    "required": true
-                },
+                "parameters": [
+                    {
+                        "name": "alias",
+                        "description": "",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "in": "query",
+                        "required": true
+                    }
+                ],
                 "responses": {
                     "201": {
                         "description": "Successful response."
