@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "outDir": "./dist",
+    "allowJs": true,
+    "target": "es2021",
+    "esModuleInterop": true,
+    "moduleResolution": "node16",
+    "resolveJsonModule": true,
+    "module": "Node16",
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["./src/**/*"]
+}

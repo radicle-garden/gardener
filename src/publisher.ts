@@ -1,6 +1,5 @@
 import dotenv from "dotenv";
 import fs from "fs";
-import http from "http";
 import sqlite3 from 'sqlite3';
 import { exec } from "child_process";
 import util from "util";
@@ -15,18 +14,26 @@ const databaseStoragePath = process.env.DATABASE_STORAGE_PATH;
 
 const db = new sqlite3.Database(databaseStoragePath, sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE);
 
-const query = `SELECT * FROM repositories where is_stale = 1`;
+const query = `SELECT * FROM github_repositories where is_stale = 1`;
 
-db.all(query, async (err, rows) => {
+interface GithubRepository {
+  id: number;
+  github_name: string;
+  github_owner_login: string;
+  github_html_url: string;
+  github_description: string;
+  github_default_branch: string;
+  github_visibility: string;
+}
+
+db.all(query, async (err, rows: GithubRepository[]) => {
   if (err) {
     console.error("Error querying repositories:", err);
     return;
   }
 
-  for (const repo of rows) {
+  for (const repo of rows as GithubRepository[]) {
     try {
-      // Replace this with your desired CLI command.
-      // You can use any of the repo's properties like repo.github_name, repo.github_html_url, etc.
       console.log(`Processing repository ${repo.github_name} owned by ${repo.github_owner_login}`);
 
       // Construct a temporary directory path for this repo
@@ -65,7 +72,7 @@ db.all(query, async (err, rows) => {
 
       const { stdout: rid } = await execAsync(`rad . | tr -d '\\n'`, { env });
 
-      db.run(`UPDATE repositories set radicle_repository_id = "${rid}", last_updated_at = datetime('now') where id = ${repo.id}`)
+      db.run(`UPDATE github_repositories set radicle_repository_id = "${rid}", last_updated_at = datetime('now') where id = ${repo.id}`)
 
     } catch (execErr) {
       console.error(`Failed to execute command for repo ${repo.github_name}:`, execErr);

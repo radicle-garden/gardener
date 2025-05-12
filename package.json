@@ -1,14 +1,15 @@
 {
-  "name": "radicle-github-gardener",
+  "name": "radicle-gardener",
   "version": "1.0.0",
   "description": "",
   "main": "dist/index.js",
   "type": "module",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon app.js",
-    "publisher": "node publisher.js",
-    "server": "node app.js"
+    "dev": "tsx watch src/app.ts",
+    "build": "tsc && cpx \"src/views/**/*\" dist/views",
+    "publisher": "node dist/publisher.js",
+    "server": "node dist/app.js"
   },
   "keywords": [],
   "author": "",
@@ -16,6 +17,7 @@
   "dependencies": {
     "@octokit/webhooks": "^13.8.2",
     "connect-sqlite3": "^0.9.15",
+    "cpx": "^1.5.0",
     "dotenv": "^16.5.0",
     "ejs": "^3.1.10",
     "express": "^4.21.2",
@@ -26,7 +28,10 @@
     "sqlite3": "^5.1.7"
   },
   "devDependencies": {
+    "@octokit/types": "^14.0.0",
     "@types/express-session": "^1.18.1",
-    "nodemon": "^3.1.10"
+    "nodemon": "^3.1.10",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
   }
 }

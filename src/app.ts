@@ -2,13 +2,13 @@
 import dotenv from "dotenv";
 import {App} from "octokit";
 import {createNodeMiddleware} from "@octokit/webhooks";
-import fs from "fs";
+import fs, { PathLike } from "fs";
 import { open } from 'sqlite';
 import { exec } from "child_process";
 import util from "util";
 const execAsync = util.promisify(exec);
 import { readFile, writeFile } from 'fs/promises';
-import express from "express";
+import express, {NextFunction, Request, Response} from "express";
 import { fileURLToPath } from "url";
 import path from "path";
 import fetch from "node-fetch";  // If you don't have it, install it: npm install node-fetch
@@ -43,15 +43,15 @@ const githubApp = new App({
   },
 });
 
-function requireAuth(req, res, next) {
+function requireAuth(req: Request, res: Response, next: NextFunction) {
   if (req.session && req.session.token) {
     next(); // user is authenticated, proceed to the route
   } else {
-    res.redirect("/"); // or show an error, or redirect to login
+    res.redirect("/");
   }
 }
 
-async function writeTemplateToFile(templatePath, outputPath, data) {
+async function writeTemplateToFile(templatePath: PathLike, outputPath: PathLike, data: { [x: string]: string;}) {
   try {
     let template = await readFile(templatePath, 'utf8');
 
@@ -158,6 +158,9 @@ async function handleInstallationCreated({payload}) {
       console.log(`Stored installation for account: ${acc.login} (id=${installation.id})`);
       const installationId = installation.id;
 
+
+      const radicle_identity = ''; //FIXME: need to find this.
+
       try {
 
         // get repositories
@@ -194,7 +197,7 @@ async function handleInstallationCreated({payload}) {
                 repository.description,
                 repository.visibility,
                 true,
-                radicle_identity //FIXME: need to find this.
+                radicle_identity
               ]);
 
             console.info(`Linked github repository ${repository.owner.login}/${repository.name} to radicle identity: ${radicle_identity}`);
@@ -223,14 +226,10 @@ githubApp.webhooks.on("installation.created", handleInstallationCreated);
 
 // This logs any errors that occur.
 githubApp.webhooks.onError((error) => {
-  if (error.name === "AggregateError") {
-    console.error(`Error processing request: ${error.event}`);
-  } else {
     console.error(error);
-  }
 });
 
-const port = process.env.PORT || 3000;
+const port : string = process.env.PORT || "3000";
 const host = '0.0.0.0';
 const webhookPath = "/api/webhook";
 
@@ -328,29 +327,29 @@ const __dirname = path.dirname(__filename);
 const app = express();
 
 // Set EJS as the view engine
-app.set("view engine", "ejs");
-app.set("views", path.join(__dirname, "views"));
+// app.set("view engine", "ejs");
+// app.set("views", path.join(__dirname, "views"));
 
 app.use(session({
   store: new SQLiteStoreSession({
     db: 'github_app_sessions.sqlite',
     dir: databaseStoragePath,
-  }),
+  }) as session.Store,
   secret: process.env.SESSION_SECRET || 'default_secret_change_me',
   resave: false,
   saveUninitialized: false,
 }));
 
 // Serve index.ejs at root route
-app.get("/", (req, res) => {
-  res.render("index");
-});
+// app.get("/", (_req, res) => {
+//   res.render("index");
+// });
 
-app.get("/dashboard", requireAuth, (req, res) => {
+app.get("/dashboard", requireAuth, (_req: Request, res: Response) => {
   res.send("Welcome to your dashboard. You're logged in!");
 });
 
-app.get("/auth/github", (req, res) => {
+app.get("/auth/github", (_req: Request, res: Response) => {
   const clientId = process.env.CLIENT_ID;
   const redirectUri = "https://f94a-109-178-188-252.ngrok-free.app/auth/callback";
   const oauthUrl = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=read:user`;
@@ -359,7 +358,7 @@ app.get("/auth/github", (req, res) => {
 });
 
 
-app.get("/auth/callback", async (req, res) => {
+app.get("/auth/callback", async (req: Request, res: Response): Promise<void> => {
   const code = req.query.code;
   const clientId = process.env.CLIENT_ID;
   const clientSecret = process.env.CLIENT_SECRET;
@@ -419,7 +418,7 @@ app.get("/auth/callback", async (req, res) => {
 
   // Check if the user data was successfully retrieved
   if (userData.message === 'Bad credentials') {
-    return res.status(401).send('Invalid access token');
+    res.status(401).send('Invalid access token');
   }
 
   // Extract user information (you can save this in your session or database)
@@ -501,7 +500,7 @@ app.get("/logout", (req, res) => {
 });
 
 
-async function createIdentity(alias, user_id) {
+async function createIdentity(alias: string, user_id: number,) {
   const rad_home = profileStoragePath + `/radicle_${alias}`;
   const env = {
     ...process.env,
@@ -511,12 +510,10 @@ async function createIdentity(alias, user_id) {
 
   try {
 
-    console.log(`Creating radicle identity for ${alias}`);
+    console.debug(`Creating radicle identity for ${alias}`);
 
-    // Step 1: Create profile
     await execAsync(`rad auth --alias ${alias}`, {env});
 
-    // Step 2: Read profile properties
     const {stdout: did} = await execAsync(`rad self --did`, {env});
     const {stdout: nid} = await execAsync(`rad self --nid`, {env});
     const {stdout: sshPublicKey} = await execAsync(`rad self --ssh-key`, {env});
@@ -535,7 +532,7 @@ async function createIdentity(alias, user_id) {
 
 
       const radicle_identity = identity.lastID;
-      const rad_port = 7000 + Number(radicle_identity)
+      const rad_port = String(7000 + Number(radicle_identity))
 
 
       // create radicle-node config file
@@ -570,7 +567,7 @@ async function createIdentity(alias, user_id) {
   }
 }
 
-async function createUser(email, password_hash) {
+async function createUser(email: string, password_hash: string) {
 
   try {
 
@@ -600,30 +597,34 @@ async function createUser(email, password_hash) {
 
 }
 
-app.post("/users", async (req, res) => {
-  const userResult = await createUser(req.query.email, req.query.password);
+app.post("/users", async (req: Request, res: Response): Promise<void> => {
+  const userResult = await createUser(String(req.query.email), String(req.query.password));
   if (!userResult.success){
-    return userResult;
+    res.status(500).send(userResult);
   }
-  req.session.user_id = userResult.user_id;
-  return res.status(200).json(userResult);
+  req.session.userId = userResult.user_id;
+  res.status(200).json(userResult);
 });
 
-app.post("/nodes", async (req, res) => {
-  const identityResult = await createIdentity(req.query.alias, req.session.user_id);
+app.post("/nodes", async (req: Request, res: Response) => {
+  const identityResult = await createIdentity(String(req.query.alias), Number(req.session.userId));
   if (!identityResult.success){
-    return identityResult;
+      res.status(500).send(identityResult);
   }
-  return res.status(200).json(identityResult);
+  res.status(200).json(identityResult);
 });
 
 // Mount GitHub webhook middleware
 const webhookMiddleware = createNodeMiddleware(githubApp.webhooks, { path: webhookPath });
 
-app.post(webhookPath, webhookMiddleware);
+app.use(webhookPath, (req: Request, res: Response, next) => {
+  (webhookMiddleware(req, res, next) as Promise<boolean>)
+    .then(() => {})
+    .catch(next);
+});
 
 // Start server
-app.listen(port, host, () => {
+app.listen(Number(port), host, () => {
   console.log(`Server is listening at http://${host}:${port}`);
   console.log(`Webhook endpoint available at http://${host}:${port}${webhookPath}`);
 });
