@@ -9,8 +9,8 @@ import util from "util";
 const execAsync = util.promisify(exec);
 import { readFile, writeFile } from 'fs/promises';
 import express, {NextFunction, Request, Response} from "express";
-import { fileURLToPath } from "url";
-import path from "path";
+// import { fileURLToPath } from "url";
+// import path from "path";
 import fetch from "node-fetch";  // If you don't have it, install it: npm install node-fetch
 
 import session from 'express-session';
@@ -25,23 +25,45 @@ dotenv.config();
 // This assigns the values of your environment variables to local variables.
 const appId = process.env.APP_ID;
 const webhookSecret = process.env.WEBHOOK_SECRET;
-const privateKeyPath = process.env.PRIVATE_KEY_PATH;
 const profileStoragePath = process.env.PROFILE_STORAGE_PATH;
 const databaseStoragePath = process.env.DATABASE_STORAGE_PATH;
 const systemdUnitsPath = process.env.SYSTEMD_UNITS_PATH;
 
+let githubApp: App;
 
 // This reads the contents of your private key file.
-const privateKey = fs.readFileSync(privateKeyPath, "utf8");
+async function setUpGitHubApp() {
 
-// This creates a new instance of the Octokit App class.
-const githubApp = new App({
-  appId: appId,
-  privateKey: privateKey,
-  webhooks: {
-    secret: webhookSecret
-  },
-});
+    const privateKeyPath = process.env.PRIVATE_KEY_PATH;
+    const privateKey = fs.readFileSync(privateKeyPath, "utf8");
+
+    const githubApp = new App({
+        appId: appId,
+        privateKey: privateKey,
+        webhooks: {
+            secret: webhookSecret
+        },
+    });
+    githubApp.webhooks.on("installation.created", handleInstallationCreated);
+
+    // This logs any errors that occur.
+    githubApp.webhooks.onError((error) => {
+        console.error(error);
+    });
+
+    // Mount GitHub webhook middleware
+    const webhookMiddleware = createNodeMiddleware(githubApp.webhooks, { path: webhookPath });
+
+    app.use(webhookPath, (req: Request, res: Response, next) => {
+        (webhookMiddleware(req, res, next) as Promise<boolean>)
+            .then(() => {})
+            .catch(next);
+    });
+
+
+    return githubApp;
+}
+
 
 function requireAuth(req: Request, res: Response, next: NextFunction) {
   if (req.session && req.session.token) {
@@ -222,12 +244,6 @@ async function handleInstallationCreated({payload}) {
 
 }
 
-githubApp.webhooks.on("installation.created", handleInstallationCreated);
-
-// This logs any errors that occur.
-githubApp.webhooks.onError((error) => {
-    console.error(error);
-});
 
 const port : string = process.env.PORT || "3000";
 const host = '0.0.0.0';
@@ -320,13 +336,13 @@ await db.run(`
 `);
 
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 // Express app
 const app = express();
 
 // Set EJS as the view engine
+// const __filename = fileURLToPath(import.meta.url);
+// const __dirname = path.dirname(__filename);
 // app.set("view engine", "ejs");
 // app.set("views", path.join(__dirname, "views"));
 
@@ -614,14 +630,6 @@ app.post("/nodes", async (req: Request, res: Response) => {
   res.status(200).json(identityResult);
 });
 
-// Mount GitHub webhook middleware
-const webhookMiddleware = createNodeMiddleware(githubApp.webhooks, { path: webhookPath });
-
-app.use(webhookPath, (req: Request, res: Response, next) => {
-  (webhookMiddleware(req, res, next) as Promise<boolean>)
-    .then(() => {})
-    .catch(next);
-});
 
 // Start server
 app.listen(Number(port), host, () => {
