@@ -1,14 +1,18 @@
+#!/usr/bin/ts-node
+
 // These are the dependencies for this file.
 import dotenv from "dotenv";
 import {App} from "octokit";
 import {createNodeMiddleware} from "@octokit/webhooks";
-import fs, { PathLike } from "fs";
+import fs from "fs";
 import { open } from 'sqlite';
 import { exec } from "child_process";
 import util from "util";
 const execAsync = util.promisify(exec);
 import { readFile, writeFile } from 'fs/promises';
-import express, {NextFunction, Request, Response} from "express";
+// import express, {NextFunction, Request, Response} from "express";
+import express from 'express';
+
 // import { fileURLToPath } from "url";
 // import path from "path";
 import fetch from "node-fetch";  // If you don't have it, install it: npm install node-fetch
@@ -54,7 +58,7 @@ async function setUpGitHubApp() {
     // Mount GitHub webhook middleware
     const webhookMiddleware = createNodeMiddleware(githubApp.webhooks, { path: webhookPath });
 
-    app.use(webhookPath, (req: Request, res: Response, next) => {
+    app.use(webhookPath, (req: express.Request, res: express.Response, next) => {
         (webhookMiddleware(req, res, next) as Promise<boolean>)
             .then(() => {})
             .catch(next);
@@ -65,7 +69,7 @@ async function setUpGitHubApp() {
 }
 
 
-function requireAuth(req: Request, res: Response, next: NextFunction) {
+function requireAuth(req: express.Request, res: express.Response, next: express.NextFunction) {
   if (req.session && req.session.token) {
     next(); // user is authenticated, proceed to the route
   } else {
@@ -73,7 +77,7 @@ function requireAuth(req: Request, res: Response, next: NextFunction) {
   }
 }
 
-async function writeTemplateToFile(templatePath: PathLike, outputPath: PathLike, data: { [x: string]: string;}) {
+async function writeTemplateToFile(templatePath: fs.PathLike, outputPath: fs.PathLike, data: { [x: string]: string;}) {
   try {
     let template = await readFile(templatePath, 'utf8');
 
@@ -361,11 +365,11 @@ app.use(session({
 //   res.render("index");
 // });
 
-app.get("/dashboard", requireAuth, (_req: Request, res: Response) => {
+app.get("/dashboard", requireAuth, (_req: express.Request, res: express.Response) => {
   res.send("Welcome to your dashboard. You're logged in!");
 });
 
-app.get("/auth/github", (_req: Request, res: Response) => {
+app.get("/auth/github", (_req: express.Request, res: express.Response) => {
   const clientId = process.env.CLIENT_ID;
   const redirectUri = "https://f94a-109-178-188-252.ngrok-free.app/auth/callback";
   const oauthUrl = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=read:user`;
@@ -374,7 +378,7 @@ app.get("/auth/github", (_req: Request, res: Response) => {
 });
 
 
-app.get("/auth/callback", async (req: Request, res: Response): Promise<void> => {
+app.get("/auth/callback", async (req: express.Request, res: express.Response): Promise<void> => {
   const code = req.query.code;
   const clientId = process.env.CLIENT_ID;
   const clientSecret = process.env.CLIENT_SECRET;
@@ -613,7 +617,7 @@ async function createUser(email: string, password_hash: string) {
 
 }
 
-app.post("/users", async (req: Request, res: Response): Promise<void> => {
+app.post("/users", async (req: express.Request, res: express.Response): Promise<void> => {
   const userResult = await createUser(String(req.query.email), String(req.query.password));
   if (!userResult.success){
     res.status(500).send(userResult);
@@ -622,7 +626,7 @@ app.post("/users", async (req: Request, res: Response): Promise<void> => {
   res.status(200).json(userResult);
 });
 
-app.post("/nodes", async (req: Request, res: Response) => {
+app.post("/nodes", async (req: express.Request, res: express.Response) => {
   const identityResult = await createIdentity(String(req.query.alias), Number(req.session.userId));
   if (!identityResult.success){
       res.status(500).send(identityResult);
