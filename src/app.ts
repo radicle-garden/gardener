@@ -522,7 +522,9 @@ app.get("/logout", (req, res) => {
 
 async function createIdentity(alias: string, user_id: number,) {
   const rad_home = profileStoragePath + `/radicle_${alias}`;
-  const env = {
+    const rad_binary = process.env.RAD_BINARY_PATH || 'rad';
+
+    const env = {
     ...process.env,
     RAD_PASSPHRASE: "",
     RAD_HOME: rad_home
@@ -532,11 +534,11 @@ async function createIdentity(alias: string, user_id: number,) {
 
     console.debug(`Creating radicle identity for ${alias}`);
 
-    await execAsync(`rad auth --alias ${alias}`, {env});
+    await execAsync(`${rad_binary} auth --alias ${alias}`, {env});
 
-    const {stdout: did} = await execAsync(`rad self --did`, {env});
-    const {stdout: nid} = await execAsync(`rad self --nid`, {env});
-    const {stdout: sshPublicKey} = await execAsync(`rad self --ssh-key`, {env});
+    const {stdout: did} = await execAsync(`${rad_binary} self --did`, {env});
+    const {stdout: nid} = await execAsync(`${rad_binary} self --nid`, {env});
+    const {stdout: sshPublicKey} = await execAsync(`${rad_binary} self --ssh-key`, {env});
 
     console.info(`Created a new profile! DID: ${did}, Public Key: ${sshPublicKey}, Node ID: ${nid}`);
 
