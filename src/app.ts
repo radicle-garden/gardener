@@ -681,10 +681,9 @@ app.post("/nodes", async (req: express.Request, res: express.Response) => {
   res.status(200).json(nodeResult);
 });
 
-app.delete(`/nodes/:nid`, async (req: express.Request, res: express.Response) => {
+app.delete(`/nodes/:node_id`, async (req: express.Request, res: express.Response) => {
     
-    const node_id = req.params.nid;
-    const nodeResult = await deleteNode(node_id);
+    const nodeResult = await deleteNode(req.params.node_id);
     if (!nodeResult.success){
         res.status(nodeResult.statusCode).send(nodeResult);
     }
