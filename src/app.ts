@@ -301,7 +301,7 @@ await db.run(`
                                                       did TEXT,
                                                       node_id TEXT UNIQUE,
                                                       ssh_public_key TEXT,
-                                                      alias TEXT,
+                                                      alias TEXT UNIQUE,
                                                       user_id INTEGER,
                                                       deleted BOOLEAN,
                                                       FOREIGN KEY (user_id) REFERENCES users(id)
