@@ -253,9 +253,8 @@ const port : string = process.env.PORT || "3000";
 const host = '0.0.0.0';
 const webhookPath = "/api/webhook";
 
-// const db = new sqlite3.Database(databaseStoragePath + "github_app.sqlite", sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE);
 const db = await open({
-  filename: databaseStoragePath + "github_app.sqlite",
+  filename: databaseStoragePath + "/gardener_app.sqlite",
   driver: sqlite3.Database
 
 });
