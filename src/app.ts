@@ -304,6 +304,7 @@ await db.run(`
                                                       ssh_public_key TEXT,
                                                       alias TEXT,
                                                       user_id INTEGER,
+                                                      deleted BOOLEAN,
                                                       FOREIGN KEY (user_id) REFERENCES users(id)
     )
 `);
@@ -314,6 +315,7 @@ await db.run(`
                                          email TEXT,
                                          password_hash TEXT,
                                          github_account_id INTEGER,
+                                         deleted BOOLEAN,
                                          FOREIGN KEY (github_account_id) REFERENCES github_accounts(id)
     )
 `);
@@ -520,7 +522,7 @@ app.get("/logout", (req, res) => {
 });
 
 
-async function createIdentity(alias: string, user_id: number,) {
+async function createNode(alias: string, user_id: number,) {
   const rad_home = profileStoragePath + `/radicle_${alias}`;
     const rad_binary = process.env.RAD_BINARY_PATH || 'rad';
 
@@ -589,6 +591,49 @@ async function createIdentity(alias: string, user_id: number,) {
   }
 }
 
+async function deleteNode(nid: string) {
+    try {
+        const identity = await db.get(
+            `SELECT *
+             FROM radicle_identities
+             WHERE nid = ?`,
+            [nid]
+        );
+
+        if (!identity) {
+            return {success: false, error: `No node found with nid: ${nid}`, statusCode: 404};
+        }
+
+        // Delete systemd container file
+        const quadletFile = `${systemdUnitsPath}/${identity.alias}.container`;
+        try {
+            fs.unlinkSync(quadletFile);
+        } catch (err) {
+            console.warn(`Failed to delete quadlet file: ${quadletFile}`, err);
+            return {success: false, error: `Failed to stop radicle node ${nid}`, statusCode: 500};
+        }
+
+        // Update database
+        await db.run(
+            `UPDATE radicle_identities
+             SET deleted = true
+             WHERE nid = ?`,
+            [nid]
+        );
+        const message = `Successfully deleted node with nid: ${nid}`
+        console.info(message);
+
+        return {
+            success: true,
+            message: message
+        };
+
+    } catch (error) {
+        console.error("Error deleting node:", error);
+        return {success: false, error: `Internal Error deleting node: ${nid}`, statusCode: 500};
+    }
+}
+
 async function createUser(email: string, password_hash: string) {
 
   try {
@@ -629,11 +674,22 @@ app.post("/users", async (req: express.Request, res: express.Response): Promise<
 });
 
 app.post("/nodes", async (req: express.Request, res: express.Response) => {
-  const identityResult = await createIdentity(String(req.query.alias), Number(req.session.userId));
-  if (!identityResult.success){
-      res.status(500).send(identityResult);
+  const nodeResult = await createNode(String(req.query.alias), Number(req.session.userId));
+  if (!nodeResult.success){
+      res.status(500).send(nodeResult);
   }
-  res.status(200).json(identityResult);
+  res.status(200).json(nodeResult);
+});
+
+app.delete(`/nodes/:nid`, async (req: express.Request, res: express.Response) => {
+    
+    const node_id = req.params.nid;
+    const nodeResult = await deleteNode(node_id);
+    if (!nodeResult.success){
+        res.status(nodeResult.statusCode).send(nodeResult);
+    }
+    res.status(200).json(nodeResult);
+
 });
 
 

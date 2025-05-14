@@ -40,8 +40,8 @@
                     }
                 },
                 "operationId": "createUser",
-                "summary": "Create a User",
-                "description": "Creates a new instance of a `User`."
+                "summary": "Create a new User",
+                "description": "Creates a new user for the hosted service. Users can then have radicle identities created and assigned to them."
             }
         },
         "/users/{userId}": {
@@ -256,8 +256,8 @@
                     }
                 },
                 "operationId": "createNode",
-                "summary": "Create a Node",
-                "description": "Creates a new instance of a `Node`."
+                "summary": "Create a Hosted Node.",
+                "description": "Creates a new radicle identity AND starts a hosted radicle-node for that entity."
             }
         },
         "/nodes/{nodeId}": {
@@ -308,8 +308,8 @@
                     }
                 },
                 "operationId": "deleteNode",
-                "summary": "Delete a Node",
-                "description": "Deletes an existing `Node`."
+                "summary": "Stop a Node from running",
+                "description": "This API endpoint will stop the radicle-node and will update the identity as `deleted` in the database."
             },
             "parameters": [
                 {
