@@ -418,8 +418,8 @@
         },
         "gossipMaxAge": {
           "description": "How long to keep a gossip message entry before pruning it.",
-          "type": "string",
-          "format": "duration"
+          "type": "integer",
+          "format": "uint"
         },
         "maxOpenFiles": {
           "description": "Maximum number of open files.",
@@ -447,8 +447,8 @@
         },
         "routingMaxAge": {
           "description": "How long to keep a routing table entry before being pruned.",
-          "type": "string",
-          "format": "duration"
+          "type": "integer",
+          "format": "uint"
         },
         "routingMaxSize": {
           "description": "Number of routing table entries before we start pruning.",
