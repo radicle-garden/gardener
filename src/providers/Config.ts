@@ -19,6 +19,7 @@ class Config {
         const sessionStoreSecret = process.env.SESSION_SECRET || 'default_secret_change_me';
         const port = process.env.PORT || 3000;
         const apiPrefix = process.env.API_PREFIX || 'api';
+        const logLevel = process.env.LOG_LEVEL || 'info';
 
         // const appSecret = process.env.APP_SECRET || 'This is your responsibility!';
         // const mongooseUrl = process.env.MONGOOSE_URL;
@@ -52,7 +53,8 @@ class Config {
             profileStoragePath,
             radBinaryPath,
             sessionStoreSecret,
-            systemdUnitsPath
+            systemdUnitsPath,
+            logLevel
             // appSecret,
             // company,
             // copyright,
