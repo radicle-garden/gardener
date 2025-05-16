@@ -19,6 +19,8 @@ router.post("/logout", UsersController.logoutUser)
 
 router.post("/nodes", NodesController.createNode)
 router.delete(`/nodes/:nodeId`, NodesController.deleteNode);
+router.get(`/nodes/:nodeId/config`, NodesController.getNodeConfig);
+router.put(`/nodes/:nodeId/config`, NodesController.updateNodeConfig);
 
 router.post("/nodes/:nodeId/seeding/:repositoryId",NodesController.seedRepo);
 router.delete("/nodes/:nodeId/seeding/:repositoryId",NodesController.unseedRepo);

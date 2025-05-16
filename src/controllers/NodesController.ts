@@ -1,5 +1,7 @@
 import express from "express";
 import fs from "fs";
+import Ajv from "ajv";
+import addFormats from "ajv-formats"
 
 import { exec } from "child_process";
 import util from "util";
@@ -274,7 +276,84 @@ class NodesController {
         res.status(200).json(unseedResult);
     }
 
+    public static async getNodeConfig(req: express.Request, res: express.Response) {
+        const nodeId = req.params.nodeId;
+        const node = await NodesController.findNodeById(nodeId);
 
+        if (!node) {
+            res.status(404).json({
+                success: false,
+                error: `No active node found with node_id: ${nodeId}`,
+                statusCode: 404
+            });
+            return;
+        }
+
+        const nodeConfig = JSON.parse(await readFile(Config.config().profileStoragePath + `/radicle_${node.alias}/config.json`, 'utf8'));
+
+        logger.debug(`Node config for ${nodeId}: ${JSON.stringify(nodeConfig)}`);
+        res.status(200).json(nodeConfig);
+    }
+
+    public static async updateNodeConfig(req: express.Request, res: express.Response): Promise<void> {
+        const nodeId = req.params.nodeId;
+        const nodeConfig = req.body as string;
+        logger.debug(`Updating node config for ${nodeId}: ${JSON.stringify(nodeConfig)}`);
+        const node = await NodesController.findNodeById(nodeId);
+
+        if (!node) {
+            res.status(404).json({
+                success: false,
+                error: `No active node found with node_id: ${nodeId}`,
+                statusCode: 404
+            });
+            return;
+        }
+
+        
+
+        try {
+
+            // validate input against config schema
+            const schema = JSON.parse(await readFile('./public/node-config-schema.json', 'utf8'));
+            const ajv = new Ajv();
+            addFormats(ajv, {mode: "fast"})
+            ajv.addFormat('uint32', /\d+/)
+            ajv.addFormat('uint', /\d+/)
+            ajv.addFormat('uint64', /\d+/)
+            const validate = ajv.compile(schema);
+
+            if (!validate(nodeConfig)) {
+                logger.debug(`Invalid node configuration: ${ajv.errorsText(validate.errors)} for node: ${nodeId}`)
+                res.status(400).json({
+                    success: false,
+                    error: `Invalid node configuration: ${ajv.errorsText(validate.errors)}`,
+                    statusCode: 400
+                });
+                return;
+            }
+
+            // write the configuration to file
+            await writeFile(Config.config().profileStoragePath + `/radicle_${node.alias}/config.json`, JSON.stringify(nodeConfig, null, 2), 'utf8');
+
+            res.status(202).json({success: true, message: `Node config updated for ${nodeId}`, statusCode: 200});
+
+        } catch (error) {
+            logger.error(`Failed to validate/write node config for ${nodeId}:`, error);
+            res.status(500).json({success: false, error: `Failed to update node config for ${nodeId}`, statusCode: 500});
+        }
+
+    }
+
+    private static async findNodeById(nodeId: string) {
+        return await (await dbInstance()).get(
+            `SELECT *
+             FROM radicle_identities
+             WHERE node_id = ?
+               AND deleted IS NOT true`,
+            [nodeId]
+        );
+    }
 }
 
 export default NodesController;

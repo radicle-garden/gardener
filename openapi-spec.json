@@ -333,6 +333,59 @@
                 }
             ]
         },
+        "/nodes/{nodeId}/config": {
+            "summary": "Path used to manage a single Node.",
+            "description": "The REST endpoint/path used to get, update, and delete single instances of an `Node`.  This path contains `GET`, `PUT`, and `DELETE` operations used to perform the get, update, and delete tasks, respectively.",
+            "get": {
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NodeConfig"
+                                }
+                            }
+                        },
+                        "description": "Successful response - returns the current configuration of the node with the ID passed in the path parameter."
+                    }
+                },
+                "operationId": "getNodeConfig",
+                "summary": "Get a Node's configuration",
+                "description": "Returns the currently active configuration of the `Node`, in JSON."
+            },
+            "put": {
+                "requestBody": {
+                    "description": "The new `NodeConfig` for the node.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NodeConfig"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "description": "Successful response."
+                    }
+                },
+                "operationId": "updateNodeConfig",
+                "summary": "Update a Node's config",
+                "description": "Updates the configuration for an existing `Node`. Note: the node still needs to be restarted for the configuration changes to take effect."
+            },
+            "parameters": [
+                {
+                    "name": "nodeId",
+                    "description": "A unique identifier for a `Node`.",
+                    "schema": {
+                        "type": "string"
+                    },
+                    "in": "path",
+                    "required": true
+                }
+            ]
+        },
         "/nodes/{nodeId}/seeding": {
             "parameters": [
                 {
@@ -570,30 +623,17 @@
                         "description": "The folder in the filesystem where this managed node's storage can be found. ",
                         "type": "string"
                     },
-                    "config": {
-                        "$ref": "https://api.seed.radworks.garden/raw/rad:zYpmqtrbkt2Die7c1T1kY7wE3ytD/786e82f027ac68608672f3435db29551b74276f7/node-config-schema.json"
-                    }
                 },
                 "example": {
                     "did": "did:key:aksjdlhfkajsdhfkjashdflkjahsdflkjahsdfl",
                     "alias": "someone",
                     "publicKey": "ssh-ed25519 something_really_long_here",
                     "managed": true,
-                    "rad_home": "/home/radicle/.radicle_someone",
-                    "config": {
-                        "node": {
-                            "alias": "yorgos-laptop",
-                            "peers": {
-                                "type": "dynamic"
-                            },
-                            "network": "main",
-                            "log": "INFO",
-                            "seedingPolicy": {
-                                "default": "block"
-                            }
-                        }
-                    }
+                    "rad_home": "/home/radicle/.radicle_someone"
                 }
+            },
+            "NodeConfig": {
+                "$ref": "https://api.seed.radworks.garden/raw/rad:zYpmqtrbkt2Die7c1T1kY7wE3ytD/786e82f027ac68608672f3435db29551b74276f7/node-config-schema.json"
             },
             "SeedingPolicy": {
                 "title": "SeedingPolicy",
