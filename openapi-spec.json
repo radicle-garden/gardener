@@ -29,6 +29,16 @@
                         },
                         "in": "query",
                         "required": true
+                    },
+                    {
+                        "name": "confirmPassword",
+                        "description": "",
+                        "schema": {
+                            "format": "password",
+                            "type": "string"
+                        },
+                        "in": "query",
+                        "required": true
                     }
                 ],
                 "responses": {
