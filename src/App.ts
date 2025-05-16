@@ -1,13 +1,11 @@
 #!/usr/bin/ts-node
 
 // These are the dependencies for this file.
-import dotenv from "dotenv";
 // import express, {NextFunction, Request, Response} from "express";
 import Express from "./providers/Express.ts";
-import Database from "./providers/Database.ts";
 import dbInstance from "./providers/Database.ts";
 import Config from "./providers/Config.ts";
-
+import logger from "./middleware/Log"
 
 
 // This assigns the values of your environment variables to local variables.
@@ -24,26 +22,20 @@ import Config from "./providers/Config.ts";
 //   res.render("index");
 // });
 
-
-
-
-
-
-
 function loadConfiguration (): void {
-    console.info('Configuration Loading...');
+    logger.info('Configuration Loading...');
     Config.init(Express.express);
 }
 
     // Loads your Server
 function loadServer (): void {
-    console.info('Server Starting...');
+    logger.info('Server Starting...');
     Express.init();
 }
 
     // Loads the Database Pool
 async function loadDatabase(): Promise<void> {
-    console.info('Database Loading...');
+    logger.info('Database Loading...');
     await dbInstance()
 }
 

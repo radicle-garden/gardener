@@ -1,7 +1,8 @@
 import express from "express";
 import { query, validationResult } from 'express-validator';
 import fetch from "node-fetch";
-import dbInstance from "../providers/Database.ts";
+import dbInstance from "../providers/Database";
+import logger from "../middleware/Log"
 
 class UsersController {
 
@@ -43,11 +44,11 @@ class UsersController {
             const user_id = user.lastID;
 
             req.session.userId = user_id;
-            console.info(`New user: ${email} signed up with id: ${user_id}`);
+            logger.info(`New user: ${email} signed up with id: ${user_id}`);
 
             res.status(200).json({ success: true, user_id: user_id });
         } catch (instErr) {
-            console.error("User insert error:", instErr.message);
+            logger.error("User insert error:", instErr.message);
             res.status(500).json({ success: false, error: "User insert error:" + instErr.message });
 
         }
@@ -67,7 +68,7 @@ class UsersController {
                 res.json(userData);
             }
         } catch (err) {
-            console.error("Failed to fetch GitHub user:", err);
+            logger.error("Failed to fetch GitHub user:", err);
             res.status(500).send("Failed to fetch GitHub user info.");
         }
 
@@ -76,7 +77,7 @@ class UsersController {
     public static async logoutUser(req: express.Request, res: express.Response): Promise<void> {
         req.session.destroy((err) => {
             if (err) {
-                console.error("Failed to destroy session:", err);
+                logger.error("Failed to destroy session:", err);
             }
             res.redirect("/"); // or show a "logged out" page
         });

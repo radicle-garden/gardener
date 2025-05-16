@@ -1,9 +1,10 @@
 import express from 'express';
 
 import Routes from './Routes';
-import Http from "../middleware/Http.js";
+import Http from "../middleware/Http";
 import Config from "./Config.ts";
 
+import logger from "../middleware/Log"
 
 class Express {
     /**
@@ -46,9 +47,9 @@ class Express {
 
         // Start the server on the specified port
         this.express.listen(Number(port), host, () => {
-            return console.log('\x1b[33m%s\x1b[0m', `Server Listening on 'http://${host}:${port}'`);
+            return logger.info(`Server Listening on 'http://${host}:${port}'`);
         }).on('error', (_error) => {
-            return console.log('Error: ', _error.message);
+            return logger.error('Error: ', _error.message);
         });
 
 

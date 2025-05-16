@@ -5,6 +5,7 @@ import { exec } from "child_process";
 import util from "util";
 import path from "path";
 const execAsync = util.promisify(exec);
+import logger from "./middleware/Log"
 
 // This reads your `.env` file and adds the variables from that file to the `process.env` object in Node.js.
 dotenv.config();
@@ -28,13 +29,13 @@ interface GithubRepository {
 
 db.all(query, async (err, rows: GithubRepository[]) => {
   if (err) {
-    console.error("Error querying repositories:", err);
+    logger.error("Error querying repositories:", err);
     return;
   }
 
   for (const repo of rows as GithubRepository[]) {
     try {
-      console.log(`Processing repository ${repo.github_name} owned by ${repo.github_owner_login}`);
+      logger.debug(`Processing repository ${repo.github_name} owned by ${repo.github_owner_login}`);
 
       // Construct a temporary directory path for this repo
       const workDir = path.join(profileStoragePath, `radicle_${repo.github_owner_login}`, 'working_copies' );
@@ -48,8 +49,8 @@ db.all(query, async (err, rows: GithubRepository[]) => {
       const cloneCommand = `git clone ${repo.github_html_url}`
       const { stdout: clone_stdout, stderr: clone_stderr } = await execAsync(cloneCommand, { cwd: workDir });
 
-      if (clone_stdout) console.log(`Clone Output:\n${clone_stdout}`);
-      if (clone_stderr) console.error(`Clone Error:\n${clone_stderr}`);
+      if (clone_stdout) logger.debug(`Clone Output:\n${clone_stdout}`);
+      if (clone_stderr) logger.error(`Clone Error:\n${clone_stderr}`);
 
       // rad init
       const env = {
@@ -65,25 +66,25 @@ db.all(query, async (err, rows: GithubRepository[]) => {
       const { stdout: init_stdout, stderr: init_stderr } = await execAsync(initCommand, { cwd: repoDir, env: env });
 
       if (init_stdout) {
-        console.info(`Successfully initialized: ${repo.github_owner_login}/${repo.github_name}`);
-        console.debug(`Rad Init Output:\n${init_stdout}`);
+        logger.info(`Successfully initialized: ${repo.github_owner_login}/${repo.github_name}`);
+        logger.debug(`Rad Init Output:\n${init_stdout}`);
       }
-      if (init_stderr) console.error(`Rad Init Error:\n${init_stderr}`);
+      if (init_stderr) logger.error(`Rad Init Error:\n${init_stderr}`);
 
       const { stdout: rid } = await execAsync(`rad . | tr -d '\\n'`, { env });
 
       db.run(`UPDATE github_repositories set radicle_repository_id = "${rid}", last_updated_at = datetime('now') where id = ${repo.id}`)
 
     } catch (execErr) {
-      console.error(`Failed to execute command for repo ${repo.github_name}:`, execErr);
+      logger.error(`Failed to execute command for repo ${repo.github_name}:`, execErr);
     }
   }
 
   db.close((closeErr) => {
     if (closeErr) {
-      console.error("Error closing database:", closeErr);
+      logger.error("Error closing database:", closeErr);
     } else {
-      console.log("Database connection closed.");
+      logger.debug("Database connection closed.");
     }
   });
 });

@@ -8,7 +8,7 @@ import { readFile, writeFile } from 'fs/promises';
 import dbInstance from "../providers/Database.ts";
 import Config from "../providers/Config.ts";
 
-
+import logger from "../middleware/Log"
 
 class NodesController {
 
@@ -43,14 +43,14 @@ class NodesController {
 
             try {
 
-                console.debug(`${action}ing repository ${repositoryId} by node ${nodeId}`);
+                logger.debug(`${action}ing repository ${repositoryId} by node ${nodeId}`);
 
                 const fetchOption = fetchNode ? `--from ${fetchNode}` : '';
                 const scopeOption = seedingScope ? `--scope ${seedingScope}` : '';
 
                 const {stdout: output} = await execAsync(`${rad_binary} ${action} ${repositoryId} ${fetchOption} ${scopeOption}`, {env});
 
-                console.debug(`${action}ing output: ${output}`);
+                logger.debug(`${action}ing output: ${output}`);
 
                 try{
 
@@ -84,7 +84,7 @@ class NodesController {
                     }
 
                 } catch (dbError) {
-                    console.error(`Failed to insert repository ${action} action into database:`, dbError.message || dbError);
+                    logger.error(`Failed to insert repository ${action} action into database:`, dbError.message || dbError);
                     return {
                         success: false,
                         error: `Failed to insert repository ${action} action for ${repositoryId} by node ${nodeId} into database`,
@@ -93,7 +93,7 @@ class NodesController {
                 }
 
             } catch (cliError) {
-                console.error(`Failed to execute ${action} command:`, cliError.message || cliError);
+                logger.error(`Failed to execute ${action} command:`, cliError.message || cliError);
                 return {
                     success: false,
                     error: `Failed to execute ${action} command for repository ${repositoryId} by node ${nodeId}`,
@@ -102,7 +102,7 @@ class NodesController {
             }
 
         } catch (error) {
-            console.error(`Error starting repository ${action}: couldn't look up node`, error);
+            logger.error(`Error starting repository ${action}: couldn't look up node`, error);
             return {
                 success: false,
                 error: `Failed to start repository ${action}: ${repositoryId} by node ${nodeId}`,
@@ -121,10 +121,10 @@ class NodesController {
             }
 
             await writeFile(outputPath, template, 'utf8');
-            console.debug('Quadlet file written successfully!');
+            logger.debug('Quadlet file written successfully!');
             return { success: true };
         } catch (err) {
-            console.error('Error writing quadlet template:', err);
+            logger.error('Error writing quadlet template:', err);
             return { success: false, error: err };
         }
     }
@@ -146,7 +146,7 @@ class NodesController {
 
         try {
 
-            console.debug(`Creating radicle identity for ${alias}`);
+            logger.debug(`Creating radicle identity for ${alias}`);
 
             await execAsync(`${rad_binary} auth --alias ${alias}`, {env});
 
@@ -154,7 +154,7 @@ class NodesController {
             const {stdout: node_id} = await execAsync(`${rad_binary} self --nid`, {env});
             const {stdout: sshPublicKey} = await execAsync(`${rad_binary} self --ssh-key`, {env});
 
-            console.info(`Created a new profile! DID: ${did}, Public Key: ${sshPublicKey}, Node ID: ${node_id}`);
+            logger.info(`Created a new profile! DID: ${did}, Public Key: ${sshPublicKey}, Node ID: ${node_id}`);
 
 
             try {
@@ -229,7 +229,7 @@ class NodesController {
             try {
                 fs.unlinkSync(quadletFile);
             } catch (err) {
-                console.warn(`Failed to delete quadlet file: ${quadletFile}`, err);
+                logger.warn(`Failed to delete quadlet file: ${quadletFile}`, err);
                 res.status(500).send({success: false, error: `Failed to stop radicle node ${node_id}`, statusCode: 500});
                 return;
             }
@@ -242,7 +242,7 @@ class NodesController {
                 [node_id]
             );
             const message = `Successfully deleted node with node_id: ${node_id}`
-            console.info(message);
+            logger.info(message);
 
             res.status(200).json({
                 success: true,
@@ -250,7 +250,7 @@ class NodesController {
             });
 
         } catch (error) {
-            console.error("Error deleting node:", error);
+            logger.error("Error deleting node:", error);
             res.status(500).send({success: false, error: `Internal Error deleting node: ${node_id}`, statusCode: 500});
             return;
         }

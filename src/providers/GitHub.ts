@@ -23,7 +23,7 @@
 //
 //     // This logs any errors that occur.
 //     githubApp.webhooks.onError((error) => {
-//         console.error(error);
+//         logger.error(error);
 //     });
 //
 //     // Mount GitHub webhook middleware
@@ -45,8 +45,8 @@
 //
 // async function handleInstallationCreated({payload}) {
 //     // Print the payload.installation
-//     console.log(`Received an installation event`);
-//     console.log(JSON.stringify(payload.installation, null, 2));
+//     logger.info(`Received an installation event`);
+//     logger.debug(JSON.stringify(payload.installation, null, 2));
 //
 //     const installation = payload.installation;
 //
@@ -107,7 +107,7 @@
 //             ]);
 //
 //         const account_id = upsert.lastID
-//         console.log(`Stored account for ${acc.login}, rowid=${account_id}`);
+//         logger.debug(`Stored account for ${acc.login}, rowid=${account_id}`);
 //
 //
 //         try{
@@ -129,7 +129,7 @@
 //                 ]
 //             );
 //
-//             console.log(`Stored installation for account: ${acc.login} (id=${installation.id})`);
+//             logger.debug(`Stored installation for account: ${acc.login} (id=${installation.id})`);
 //             const installationId = installation.id;
 //
 //
@@ -139,8 +139,8 @@
 //
 //                 // get repositories
 //                 await githubApp.eachRepository({ installationId }, async ({repository }) => {
-//                     console.log("Repository details:");
-//                     console.log(JSON.stringify(repository, null, 2));
+//                     logger.debug("Repository details:");
+//                     logger.debug(JSON.stringify(repository, null, 2));
 //
 //                     try{
 //                         await db.run(
@@ -174,24 +174,24 @@
 //                                 radicle_identity
 //                             ]);
 //
-//                         console.info(`Linked github repository ${repository.owner.login}/${repository.name} to radicle identity: ${radicle_identity}`);
+//                         logger.info(`Linked github repository ${repository.owner.login}/${repository.name} to radicle identity: ${radicle_identity}`);
 //
 //                     } catch (repositoryInsertError) {
-//                         console.error("Repository insert error:", repositoryInsertError.message);
+//                         logger.error("Repository insert error:", repositoryInsertError.message);
 //                     }
 //
 //
 //                 });
 //
 //             } catch (cliError) {
-//                 console.error("Error during CLI steps:", cliError.message || cliError);
+//                 logger.error("Error during CLI steps:", cliError.message || cliError);
 //             }
 //
 //         } catch (instErr) {
-//             console.error("Installation insert error:", instErr.message);
+//             logger.error("Installation insert error:", instErr.message);
 //         }
 //     } catch (upsertError) {
-//         console.error("GitHub Account upsert error:", upsertError.message);
+//         logger.error("GitHub Account upsert error:", upsertError.message);
 //     }
 //
 // }
@@ -215,7 +215,7 @@
 //     const clientId = process.env.CLIENT_ID;
 //     const clientSecret = process.env.CLIENT_SECRET;
 //
-//     console.log('Query Params:', req.query);  // This will print the full query string sent by GitHub
+//     logger.debug('Query Params:', req.query);  // This will print the full query string sent by GitHub
 //
 //
 //     // Step 1: Exchange code for OAuth token
@@ -235,8 +235,8 @@
 //     const tokenData = await tokenResponse.json();
 //     const accessToken = tokenData.access_token;
 //
-//     console.debug("OAuth Token:", JSON.stringify(accessToken));
-//     console.debug("OAuth Token:", accessToken);
+//     logger.debug("OAuth Token:", JSON.stringify(accessToken));
+//     logger.debug("OAuth Token:", accessToken);
 //     req.session.token = accessToken;
 //
 //     // Step 2: Get user installations using the OAuth token
@@ -252,7 +252,7 @@
 //
 //     const installations = await installationsResponse.json();
 //
-//     console.debug(JSON.stringify(installations));
+//     logger.debug(JSON.stringify(installations));
 //
 //     const userUrl = 'https://api.github.com/user';
 //
@@ -291,7 +291,7 @@
 //
 //         // Step 2: Use the access token to get the user's GitHub account information
 //         // You can now use the GitHub account ID (githubAccountId) and other user info
-//         console.log('GitHub Account ID:', githubAccountId);
+//         logger.debug('GitHub Account ID:', githubAccountId);
 //
 //         res.redirect("/dashboard");
 //     }
@@ -302,7 +302,7 @@
 //     try {
 //         const githubAccountId = req.session.githubAccountId;
 //
-//         console.debug('Retrieving repositories GitHub Account ID:', githubAccountId);
+//         logger.debug('Retrieving repositories GitHub Account ID:', githubAccountId);
 //
 //         const repositories = await db.all(
 //             `
@@ -315,7 +315,7 @@
 //
 //         res.json({ repositories: repositories });
 //     } catch (error) {
-//         console.error('Error fetching repositories:', error);
+//         logger.error('Error fetching repositories:', error);
 //         res.status(500).json({ error: 'Failed to fetch repositories' });
 //     }
 // });

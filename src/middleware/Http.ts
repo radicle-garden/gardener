@@ -8,6 +8,8 @@ import Config from "../providers/Config.ts";
 const SQLiteStoreSession = SQLiteStore(session);
 const databaseStoragePath = Config.config().databaseStoragePath;
 
+import logger from '../middleware/Log';
+
 class Http {
 
     private static requireAuth(req: express.Request, res: express.Response, next: express.NextFunction) {
@@ -19,7 +21,7 @@ class Http {
     }
 
     public static setup(_express: express.Application): express.Application {
-        console.info('Setting up HTTP middleware...');
+        logger.info('Setting up HTTP middleware...');
 
         const options = {
             store: new SQLiteStoreSession({
