@@ -9,6 +9,7 @@ const execAsync = util.promisify(exec);
 import { readFile, writeFile } from 'fs/promises';
 import dbInstance from "../providers/Database.ts";
 import Config from "../providers/Config.ts";
+import Node from "../interfaces/models/Node.ts"
 
 import logger from "../middleware/Log"
 
@@ -18,13 +19,7 @@ class NodesController {
     private static async changeSeedingPolicy(action: string, nodeId: string, repositoryId: string, fetchNode?: string, seedingScope?: string) {
         try {
             // Look up node information
-            const node = await (await dbInstance()).get(
-                `SELECT *
-             FROM nodes
-             WHERE node_id = ?
-               AND deleted IS NOT true`,
-                [nodeId]
-            );
+            const node = await NodesController.findNodeById(nodeId);
 
             if (!node) {
                 return {
@@ -346,7 +341,7 @@ class NodesController {
     }
 
     private static async findNodeById(nodeId: string) {
-        return await (await dbInstance()).get(
+        return await (await dbInstance()).get<Node>(
             `SELECT *
              FROM nodes
              WHERE node_id = ?
