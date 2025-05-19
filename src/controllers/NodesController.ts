@@ -20,7 +20,7 @@ class NodesController {
             // Look up node information
             const node = await (await dbInstance()).get(
                 `SELECT *
-             FROM radicle_identities
+             FROM nodes
              WHERE node_id = ?
                AND deleted IS NOT true`,
                 [nodeId]
@@ -161,7 +161,7 @@ class NodesController {
 
             try {
                 const identity = await (await dbInstance()).run(
-                    `INSERT INTO radicle_identities
+                    `INSERT INTO nodes
                          (did, node_id, ssh_public_key, alias, user_id)
                      VALUES
                          (?, ?, ?, ?, ?)`,
@@ -216,7 +216,7 @@ class NodesController {
         try {
             const identity = await (await dbInstance()).get(
                 `SELECT *
-                 FROM radicle_identities
+                 FROM nodes
                  WHERE node_id = ?`,
                 [node_id]
             );
@@ -238,7 +238,7 @@ class NodesController {
 
             // Update database
             await (await dbInstance()).run(
-                `UPDATE radicle_identities
+                `UPDATE nodes
                  SET deleted = true
                  WHERE node_id = ?`,
                 [node_id]
@@ -348,7 +348,7 @@ class NodesController {
     private static async findNodeById(nodeId: string) {
         return await (await dbInstance()).get(
             `SELECT *
-             FROM radicle_identities
+             FROM nodes
              WHERE node_id = ?
                AND deleted IS NOT true`,
             [nodeId]

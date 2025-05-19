@@ -58,7 +58,7 @@ export default async function dbInstance() {
         `);
     await db.run(
         `
-            CREATE TABLE IF NOT EXISTS radicle_identities
+            CREATE TABLE IF NOT EXISTS nodes
             (
                 id             INTEGER PRIMARY KEY AUTOINCREMENT,
                 did            TEXT,
@@ -103,7 +103,7 @@ export default async function dbInstance() {
                 radicle_mirroring_identity_id INTEGER,
                 is_stale                      BOOLEAN,
                 last_updated_at               TIMESTAMP,
-                FOREIGN KEY (radicle_mirroring_identity_id) REFERENCES radicle_identities (id)
+                FOREIGN KEY (radicle_mirroring_identity_id) REFERENCES nodes (id)
             )
         `);
 
@@ -113,7 +113,7 @@ export default async function dbInstance() {
             (
                 id            INTEGER PRIMARY KEY AUTOINCREMENT,
                 repository_id TEXT,
-                node_id       TEXT REFERENCES radicle_identities (node_id),
+                node_id       TEXT REFERENCES nodes (node_id),
                 seeding       BOOLEAN,
                 seeding_start TIMESTAMP,
                 seeding_end   TIMESTAMP
