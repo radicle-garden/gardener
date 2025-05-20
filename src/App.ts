@@ -2,9 +2,10 @@
 
 // These are the dependencies for this file.
 // import express, {NextFunction, Request, Response} from "express";
-import Express from "./providers/Express.ts";
-import dbInstance from "./providers/Database.ts";
 import Config from "./providers/Config.ts";
+import Express from "./providers/Express.ts";
+import "reflect-metadata"
+import {AppDataSource} from "./providers/Database.ts";
 import logger from "./middleware/Log"
 
 
@@ -34,12 +35,24 @@ function loadServer (): void {
 }
 
     // Loads the Database Pool
-async function loadDatabase(): Promise<void> {
+function loadDatabase() {
     logger.info('Database Loading...');
-    await dbInstance()
+    AppDataSource.initialize()
+        .then(() => {
+            logger.info("Data Source has been initialized!")
+            AppDataSource.synchronize(false).then(() => {
+                logger.info("Data Source has been synchronised!")
+            }).catch((err) => {
+                logger.error("Error during Data Source synchronization", err)
+            })
+        })
+        .catch((err) => {
+            logger.error("Error during Data Source initialization", err)
+        })
+
 }
 
 
 loadConfiguration();
-await loadDatabase();
+loadDatabase();
 loadServer();

@@ -1,9 +1,11 @@
 import express from "express";
 import { query, validationResult } from 'express-validator';
 import fetch from "node-fetch";
-import dbInstance from "../providers/Database";
 import logger from "../middleware/Log"
-import Node from "../models/Node.ts";
+import {Node} from "../entity/Node";
+import {User} from "../entity/User";
+import { AppDataSource } from "../providers/Database"
+// import {App} from "octokit";
 
 
 class UsersController {
@@ -30,20 +32,13 @@ class UsersController {
 
         try {
 
-            const insertUser = `
-                INSERT INTO users (
-                    email, password_hash
-                ) VALUES (?, ?)
-            `;
+            const newUser = new User();
+            newUser.email = email;
+            newUser.password_hash = password;
 
-            const user = await (await dbInstance()).run(
-                insertUser,
-                [
-                    email,
-                    password
-                ]
-            );
-            const user_id = user.lastID;
+            const savedUser = await newUser.save();
+
+            const user_id = savedUser.id;
 
             req.session.userId = user_id;
             logger.info(`New user: ${email} signed up with id: ${user_id}`);
@@ -87,84 +82,63 @@ class UsersController {
 
 
     public static async retrieveUserNodes(req: express.Request, res: express.Response): Promise<void> {
-        const userId = req.params.userId;
 
+        const user_id: number = Number(req.params.userId);
         try {
-            const selectUserNodes = `
-                SELECT nodes.id,
-                       nodes.node_id,
-                       nodes.did,
-                       nodes.alias,
-                       nodes.ssh_public_key,
-                       nodes.user_id,
-                       nodes.deleted
-                FROM nodes,
-                     users
-                WHERE nodes.user_id = users.id
-                  AND users.id = ?
-            `;
 
-            const nodes = await (await dbInstance()).all<Array<Node>>(
-                selectUserNodes,
-                [userId]
-            );
+            const userNodes = await AppDataSource.manager.findBy(Node, {
+                user_id: user_id,
+                external: false,
+                deleted: false
+            });
 
-            if (!nodes || nodes.length == 0) {
-                logger.debug(`No nodes found for user ${userId}`);
-                res.status(404).json({success: false, error: `No nodes found for user ${userId}`, statusCode: 404});
+            if (!userNodes || userNodes.length == 0) {
+                logger.debug(`No nodes found for user ${user_id}`);
+                res.status(404).json({success: false, error: `No nodes found for user ${user_id}`, statusCode: 404});
                 return;
             }
 
-            res.status(200).json({success: true, nodes: nodes, statusCode: 200});
+            res.status(200).json({success: true, nodes: userNodes, statusCode: 200});
         } catch (err) {
-            logger.error(`Failed to retrieve nodes for user ${userId}:`, err);
+            logger.error(`Failed to retrieve nodes for user ${user_id}:`, err);
             res.status(500).json({success: false, error: "Failed to retrieve nodes", statusCode: 500});
         }
     }
 
     public static async retrieveAlsoKnownAs(req: express.Request, res: express.Response): Promise<void> {
-        const userId = req.params.userId;
+        const user_id: number = Number(req.params.userId);
 
         try {
-            const selectAlsoKnownAs = `
-                SELECT *
-                FROM external_nodes
-                WHERE user_id = ?
-            `;
 
-            const nodes = await (await dbInstance()).all(
-                selectAlsoKnownAs,
-                [userId]
-            );
+            const externalUserNodes = await AppDataSource.manager.findBy(Node, {external: true, user_id: user_id, deleted: false});
 
-            if (!nodes || nodes.length == 0) {
-                logger.debug(`No external nodes found for user ${userId}`);
-                res.status(404).json({success: false, error: `No external nodes found for user ${userId}`, statusCode: 404});
+            if (!externalUserNodes || externalUserNodes.length == 0) {
+                logger.debug(`No external nodes found for user ${user_id}`);
+                res.status(404).json({success: false, error: `No external nodes found for user ${user_id}`, statusCode: 404});
                 return;
             }
 
-            res.status(200).json({success: true, nodes: nodes, statusCode: 200});
+            res.status(200).json({success: true, nodes: externalUserNodes, statusCode: 200});
         } catch (err) {
-            logger.error(`Failed to retrieve external nodes for user ${userId}:`, err);
+            logger.error(`Failed to retrieve external nodes for user ${user_id}:`, err);
             res.status(500).json({success: false, error: "Failed to retrieve external nodes", statusCode: 500});
         }
     }
 
     public static async addUserAlias(req: express.Request, res: express.Response): Promise<void> {
         const node = new Node(req.query.nodeId as string, req.query.alias as string, Number(req.params.userId), false);
+        node.external = true;
 
         try {
-            const db = await dbInstance();
+            const existingAlias = await AppDataSource.manager.findOneBy(
+                Node,
+                [
+                    {node_id: node.node_id, external: true, deleted: false},
+                    {alias: node.alias, external: true, deleted: false}
+                ]
+            );
 
-            const checkExisting = `
-                SELECT user_id
-                FROM external_nodes
-                WHERE node_id = ?
-                  AND deleted = false
-            `;
-
-            const existing = await db.get(checkExisting, [node.nodeId]);
-            if (existing) {
+            if (existingAlias) {
                 res.status(409).json({
                     success: false,
                     error: "Node is already associated with another user",
@@ -173,47 +147,40 @@ class UsersController {
                 return;
             }
 
+            await AppDataSource.manager.save(node);
 
-            const updateUserNodes = `
-                INSERT INTO external_nodes(node_id, did, alias, user_id, ssh_public_key, deleted)
-                VALUES (?, ?, ?, ?, ?, false)
-            `;
-            await db.run(
-                updateUserNodes,
-                [node.nodeId, node.didKey, node.alias, node.userId, node.sshPublicKey ]
-            );
-            res.status(200).json({success: true, message: `Successfully associated node ${node.nodeId} with this user.`, statusCode: 200});
+            res.status(200).json({success: true, message: `Successfully associated node ${node.node_id} with this user.`, statusCode: 200});
         } catch (err) {
-            logger.warn(`Failed to associate node ${node.nodeId} with user ${node.userId}:`, err);
+            logger.warn(`Failed to associate node ${node.node_id} with user ${node.user_id}:`, err);
             res.status(500).json({success: false, error: "Internal error: Failed to associate NodeID with user.", statusCode: 500});
         }
     }
 
     public static async removeUserAlias(req: express.Request, res: express.Response): Promise<void> {
-        const userId = req.params.userId;
-        const nodeId = req.query.nodeId;
+        const user_id: number = Number(req.params.userId);
+        const nodeId = req.query.nodeId as string;
 
         try {
-            const db = await dbInstance();
 
-            const updateUserNodes = `
-                UPDATE external_nodes
-                SET deleted = true
-                WHERE node_id = ?
-                  AND user_id = ?
-                  AND deleted = false
-            `;
-            await db.run(
-                updateUserNodes,
-                [nodeId, userId]
-            );
+            const externalUserNode = await AppDataSource.manager.findOneBy(Node, {user_id: user_id, node_id: nodeId, external: true, deleted: false} );
+
+            if (!externalUserNode){
+                logger.debug(`No external node found with node_id: ${nodeId} for user: ${user_id}`);
+                res.status(404).json({success: false, error: `No external node found with node_id: ${nodeId} for user: ${user_id}`, statusCode: 404});
+                return;
+            }
+            externalUserNode.deleted = true;
+            await AppDataSource.manager.save(externalUserNode);
+            const successMessage = `Successfully disassociated node ${nodeId} with user ${user_id}`;
+            logger.debug(successMessage);
+
             res.status(200).json({
                 success: true,
-                message: `Successfully disassociated node ${nodeId} from user ${userId}`,
+                message: successMessage,
                 statusCode: 200
             });
         } catch (err) {
-            logger.warn(`Failed to disassociate node ${nodeId} with user ${userId}:`, err);
+            logger.warn(`Failed to disassociate node ${nodeId} with user ${user_id}:`, err);
             res.status(500).json({success: false, error: "Internal error: Failed to disassociate NodeID with user.", statusCode: 500});
         }
     }

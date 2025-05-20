@@ -7,11 +7,14 @@ import { exec } from "child_process";
 import util from "util";
 const execAsync = util.promisify(exec);
 import { readFile, writeFile } from 'fs/promises';
-import dbInstance from "../providers/Database.ts";
 import Config from "../providers/Config.ts";
-import Node from "../interfaces/models/Node.ts"
-
+import { AppDataSource } from "../providers/Database"
+import { Node } from "../entity/Node";
 import logger from "../middleware/Log"
+import {SeededRadicleRepository} from "../entity/SeededRadicleRepository.ts";
+import {DateUtils} from "typeorm/util/DateUtils.js";
+// import {App} from "octokit";
+
 
 class NodesController {
 
@@ -19,7 +22,7 @@ class NodesController {
     private static async changeSeedingPolicy(action: string, nodeId: string, repositoryId: string, fetchNode?: string, seedingScope?: string) {
         try {
             // Look up node information
-            const node = await NodesController.findNodeById(nodeId);
+            const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, deleted: false})
 
             if (!node) {
                 return {
@@ -51,34 +54,45 @@ class NodesController {
 
                 try{
 
+                    const seededRepo = new SeededRadicleRepository()
+                    seededRepo.repository_id = repositoryId;
+                    seededRepo.node = node;
+                    seededRepo.seeding = true;
+
                     if (action == "seed") {
 
-                        const result = await (await dbInstance()).run(
-                            `INSERT INTO seeded_repositories(repository_id,
-                                                         node_id,
-                                                         seeding,
-                                                         seeding_start)
-                         VALUES (?, ?, ?, datetime('now'))`,
-                            [repositoryId, nodeId, true]
-                        );
+                        seededRepo.seeding_start = DateUtils.mixedDateToUtcDatetimeString(new Date());
 
-                        return {
-                            success: true,
-                            message: `${action} action succeeded for repository ${repositoryId} by node ${nodeId}`,
-                            seeding_id: result.lastID
-                        };
+                        await AppDataSource.manager.save(seededRepo);
+
+
                     } else {
-                        await (await dbInstance()).run(
-                            `UPDATE seeded_repositories SET seeding = false, seeding_end = datetime('now')
-                         WHERE repository_id = ? AND node_id = ? AND seeding = true`,
-                            [repositoryId, nodeId]
-                        );
 
-                        return {
-                            success: true,
-                            message: `${action} action succeeded for repository ${repositoryId} by node ${nodeId}`,
-                        };
+                        const seeded = await AppDataSource.manager.findOneBy(SeededRadicleRepository, {
+                            repository_id: repositoryId,
+                            node: node,
+                            seeding: true
+                        })
+
+                        if (!seeded) {
+                            return {
+                                success: false,
+                                error: `No seeding policy found for repository ${repositoryId} by node ${nodeId}`,
+                                statusCode: 404
+                            }
+                        }
+
+                        seededRepo.seeding_end = DateUtils.mixedDateToUtcDatetimeString(new Date());
+                        seededRepo.seeding = false;
+                        await AppDataSource.manager.save(seededRepo);
+
                     }
+                    return {
+                        success: true,
+                        message: `${action} action succeeded for repository ${repositoryId} by node ${nodeId}`,
+                        statusCode: 200
+                    };
+
 
                 } catch (dbError) {
                     logger.error(`Failed to insert repository ${action} action into database:`, dbError.message || dbError);
@@ -130,7 +144,7 @@ class NodesController {
     public static async createNode(req: express.Request, res: express.Response): Promise<void> {
 
         const alias: string = String(req.query.alias);
-        const user_id: Number = Number(req.session.userId);
+        const user_id: number = Number(req.session.userId);
 
         const rad_home = Config.config().profileStoragePath + `/radicle_${alias}`;
         const rad_binary = Config.config().radBinaryPath;
@@ -147,24 +161,17 @@ class NodesController {
 
             await execAsync(`${rad_binary} auth --alias ${alias}`, {env});
 
-            const {stdout: did} = await execAsync(`${rad_binary} self --did`, {env});
-            const {stdout: node_id} = await execAsync(`${rad_binary} self --nid`, {env});
+            const node_id = (await execAsync(`${rad_binary} self --nid`, {env})).stdout.trim();
             const {stdout: sshPublicKey} = await execAsync(`${rad_binary} self --ssh-key`, {env});
 
-            logger.info(`Created a new profile! DID: ${did}, Public Key: ${sshPublicKey}, Node ID: ${node_id}`);
+            logger.info(`Created a new profile! Public Key: ${sshPublicKey}, Node ID: ${node_id}`);
 
 
             try {
-                const identity = await (await dbInstance()).run(
-                    `INSERT INTO nodes
-                         (did, node_id, ssh_public_key, alias, user_id)
-                     VALUES
-                         (?, ?, ?, ?, ?)`,
-                    [did.trim(), node_id.trim(), sshPublicKey.trim(), alias, user_id]
-                );
+                const node = new Node(node_id, alias, user_id, false)
+                const persistedNode = await AppDataSource.manager.save(node);
 
-
-                const radicle_identity = identity.lastID;
+                const radicle_identity = persistedNode.id;
                 const rad_port = String(7000 + Number(radicle_identity))
 
 
@@ -182,23 +189,20 @@ class NodesController {
 
                 res.status(200).json({
                     success: true,
-                    radicle_identity_id: radicle_identity,
-                    rad_home: rad_home,
-                    rad_port: rad_port,
-                    did: did.trim(),
-                    node_id: node_id.trim(),
-                    user_id: user_id,
-                    ssh_public_key: sshPublicKey.trim()
+                    message: `Successfully created node with node_id: ${node_id} and alias: ${alias}`,
+                    statusCode: 200
                 });
 
 
 
-            } catch (identityErr) {
-                res.status(500).json({ success: false, error: "Identity insert error:" + identityErr.message || identityErr});
+            } catch (nodeInsertErr) {
+                logger.error(`Failed to insert node into database:`, nodeInsertErr.message || nodeInsertErr);
+                res.status(500).json({ success: false, error: "Node insert error:" + nodeInsertErr.message || nodeInsertErr});
                 return;
             }
 
         } catch (cliError) {
+            logger.error("Error during CLI steps:" + cliError.message);
             res.status(500).json({ success: false, error: "Error during CLI steps:" + cliError.message || cliError});
             return;
         }
@@ -206,39 +210,32 @@ class NodesController {
 
     public static async deleteNode(req: express.Request, res: express.Response): Promise<void> {
 
-        const node_id = req.params.nodeId;
+        const nodeId = req.params.nodeId;
+        logger.debug(`Deleting node with node_id: ${nodeId}`);
 
         try {
-            const identity = await (await dbInstance()).get(
-                `SELECT *
-                 FROM nodes
-                 WHERE node_id = ?`,
-                [node_id]
-            );
 
-            if (!identity) {
-                res.status(404).json({success: false, error: `No node found with node_id: ${node_id}`, statusCode: 404});
+            const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, deleted: false})
+
+            if (!node) {
+                res.status(404).json({success: false, error: `No node found with node_id: ${nodeId}`, statusCode: 404});
                 return;
             }
 
             // Delete systemd container file
-            const quadletFile = `${Config.config().systemdUnitsPath}/${identity.alias}.container`;
+            const quadletFile = `${Config.config().systemdUnitsPath}/${node.alias}.container`;
             try {
                 fs.unlinkSync(quadletFile);
             } catch (err) {
                 logger.warn(`Failed to delete quadlet file: ${quadletFile}`, err);
-                res.status(500).send({success: false, error: `Failed to stop radicle node ${node_id}`, statusCode: 500});
+                res.status(500).send({success: false, error: `Failed to stop radicle node ${nodeId}`, statusCode: 500});
                 return;
             }
 
-            // Update database
-            await (await dbInstance()).run(
-                `UPDATE nodes
-                 SET deleted = true
-                 WHERE node_id = ?`,
-                [node_id]
-            );
-            const message = `Successfully deleted node with node_id: ${node_id}`
+            node.deleted = true;
+            await AppDataSource.manager.save(node);
+
+            const message = `Successfully deleted node with node_id: ${nodeId}`
             logger.info(message);
 
             res.status(200).json({
@@ -248,7 +245,7 @@ class NodesController {
 
         } catch (error) {
             logger.error("Error deleting node:", error);
-            res.status(500).send({success: false, error: `Internal Error deleting node: ${node_id}`, statusCode: 500});
+            res.status(500).send({success: false, error: `Internal Error deleting node: ${nodeId}`, statusCode: 500});
             return;
         }
     }
@@ -273,7 +270,8 @@ class NodesController {
 
     public static async getNodeConfig(req: express.Request, res: express.Response) {
         const nodeId = req.params.nodeId;
-        const node = await NodesController.findNodeById(nodeId);
+        const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, deleted: false})
+
 
         if (!node) {
             res.status(404).json({
@@ -294,7 +292,7 @@ class NodesController {
         const nodeId = req.params.nodeId;
         const nodeConfig = req.body as string;
         logger.debug(`Updating node config for ${nodeId}: ${JSON.stringify(nodeConfig)}`);
-        const node = await NodesController.findNodeById(nodeId);
+        const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, deleted: false})
 
         if (!node) {
             res.status(404).json({
@@ -340,15 +338,6 @@ class NodesController {
 
     }
 
-    private static async findNodeById(nodeId: string) {
-        return await (await dbInstance()).get<Node>(
-            `SELECT *
-             FROM nodes
-             WHERE node_id = ?
-               AND deleted IS NOT true`,
-            [nodeId]
-        );
-    }
 }
 
 export default NodesController;

@@ -13,7 +13,7 @@ router.get("/users/:userId/nodes", UsersController.retrieveUserNodes)
 router.get("/users/:userId/alsoKnownAs", UsersController.retrieveAlsoKnownAs)
 router.post("/users/:userId/alsoKnownAs", UsersController.addUserAlias)
 router.delete("/users/:userId/alsoKnownAs", UsersController.removeUserAlias)
-router.post("/me", UsersController.getGitHubUser) // fixme: not the right path.
+// router.post("/me", UsersController.getGitHubUser) // fixme: not the right path.
 router.post("/logout", UsersController.logoutUser)
 
 // router.post('/auth/login', LoginController.perform);
