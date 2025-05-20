@@ -1,10 +1,10 @@
 interface Node {
     id: number;
-    nodeId: string;
-    decentralizedId: string;
-    sshPublicKey: string;
+    node_id: string;
+    did: string;
+    ssh_public_key: string;
     alias: string;
-    userId: number;
+    user_id: number;
     deleted: boolean;
 }
 

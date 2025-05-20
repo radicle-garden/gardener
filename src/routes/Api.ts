@@ -9,6 +9,10 @@ import NodesController from '../controllers/NodesController';
 const router = Router();
 
 router.post("/users", UsersController.createUser)
+router.get("/users/:userId/nodes", UsersController.retrieveUserNodes)
+router.get("/users/:userId/alsoKnownAs", UsersController.retrieveAlsoKnownAs)
+router.post("/users/:userId/alsoKnownAs", UsersController.addUserAlias)
+router.delete("/users/:userId/alsoKnownAs", UsersController.removeUserAlias)
 router.post("/me", UsersController.getGitHubUser) // fixme: not the right path.
 router.post("/logout", UsersController.logoutUser)
 

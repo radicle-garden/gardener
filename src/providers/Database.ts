@@ -73,6 +73,22 @@ export default async function dbInstance() {
 
     await db.run(
         `
+            CREATE TABLE IF NOT EXISTS external_nodes
+            (
+                id             INTEGER PRIMARY KEY AUTOINCREMENT,
+                did            TEXT,
+                node_id        TEXT,
+                ssh_public_key TEXT,
+                alias          TEXT,
+                user_id        INTEGER,
+                deleted        BOOLEAN,
+                FOREIGN KEY (user_id) REFERENCES users (id),
+                UNIQUE (node_id, alias, deleted)
+            )
+        `);
+
+    await db.run(
+        `
             CREATE TABLE IF NOT EXISTS users
             (
                 id                INTEGER PRIMARY KEY AUTOINCREMENT,
