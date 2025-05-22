@@ -118,7 +118,84 @@
             ]
         },
         "/users/{userId}/nodes": {
-            "summary": "Radicle nodes associated to the User.",
+            "summary": "Hosted Radicle nodes associated with the User.",
+            "description": "The REST endpoint/path used to list, associate, and dis-associate nodes to/from a `User`.",
+            "get": {
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Node"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Successful response - returns the nodes found to be associated with the `User`."
+                    }
+                },
+                "operationId": "getUserNodes",
+                "summary": "Get a User's nodes",
+                "description": "Gets the details of a single instance of a `User`."
+            },
+            "post": {
+                "parameters": [
+                    {
+                        "name": "nodeId",
+                        "description": "",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response."
+                    }
+                },
+                "operationId": "associateNodeWithUser",
+                "summary": "Associate a Node with a User",
+                "description": "Adds the specific node id to this `User`. The node ID must not have already been assigned to another User."
+            },
+            "delete": {
+                "parameters": [
+                    {
+                        "name": "nodeId",
+                        "description": "",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful response."
+                    }
+                },
+                "operationId": "associateNodeWithUser",
+                "summary": "Disassociate the Node from the User",
+                "description": "Removes the specific node id from this `User`. The node ID can then be assigned to another User."
+            },
+            "parameters": [
+                {
+                    "name": "userId",
+                    "description": "A unique identifier for a `User`.",
+                    "schema": {
+                        "type": "string"
+                    },
+                    "in": "path",
+                    "required": true
+                }
+            ]
+        },
+        "/users/{userId}/alsoKnownAs": {
+            "summary": "External Radicle nodes associated to the User.",
             "description": "The REST endpoint/path used to list, associate, and dis-associate nodes to/from a `User`.",
             "get": {
                 "responses": {
@@ -688,25 +765,22 @@
                         "description": "An alias, intended as a human-readable representation of this identity.",
                         "type": "string"
                     },
-                    "publicKey": {
+                    "ssh_public_key": {
                         "description": "The node's SSH Public Key.",
                         "type": "string"
                     },
-                    "managed": {
-                        "description": "A flag that shows whether this is a managed seed node.",
+                    "node_id": { "description":  "The node's unique identifier." },
+                    "external": {
+                        "description": "A flag that shows whether this is a hosted seed node or an external one.",
                         "type": "boolean"
-                    },
-                    "rad_home": {
-                        "description": "The folder in the filesystem where this managed node's storage can be found. ",
-                        "type": "string"
                     }
                 },
                 "example": {
                     "did": "did:key:aksjdlhfkajsdhfkjashdflkjahsdflkjahsdfl",
                     "alias": "someone",
-                    "publicKey": "ssh-ed25519 something_really_long_here",
-                    "managed": true,
-                    "rad_home": "/home/radicle/.radicle_someone"
+                    "ssh_public_key": "ssh-ed25519 something_really_long_here",
+                    "node_id": "aksjdlhfkajsdhfkjashdflkjahsdflkjahsdfl",
+                    "external": false
                 }
             },
             "NodeConfig": {
