@@ -29,7 +29,7 @@ export class Node extends BaseEntity{
     @OneToMany(()=>SeededRadicleRepository, (seededRepository) => seededRepository.node )
     seededRepositories: SeededRadicleRepository[]
 
-    @Column("date", { default: () => "CURRENT_TIMESTAMP"})
+    @Column("date", { default: () => "datetime('now')"})
     @IsDate()
     created_at: Date;
 

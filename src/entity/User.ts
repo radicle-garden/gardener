@@ -21,7 +21,7 @@ export class User extends BaseEntity {
     @IsString()
     password_hash: string
 
-    @Column("date", { default: () => "CURRENT_TIMESTAMP"})
+    @Column("date", { default: () => "datetime('now')"})
     @IsDate()
     created_at: Date;
 
