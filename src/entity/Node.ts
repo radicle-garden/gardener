@@ -4,6 +4,7 @@ import {Entity, PrimaryGeneratedColumn, Column, BaseEntity, OneToMany} from "typ
 import logger from "../middleware/Log"
 import {SeededRadicleRepository} from "./SeededRadicleRepository.ts";
 import {IsDate} from "class-validator";
+import Config from "../providers/Config.ts";
 
 @Entity()
 export class Node extends BaseEntity{
@@ -48,6 +49,19 @@ export class Node extends BaseEntity{
         this.ssh_public_key = this.extractSshPublicKeyFromDid();
         this.user_id = user_id;
         this.deleted = deleted;
+    }
+
+    public getRadHome(){
+        if (this.id){
+            return Config.config().profileStoragePath + `/node${this.padIdIfNecessary(this.id)}`;
+        }
+    }
+
+    private padIdIfNecessary(id: number): string{
+        if (id && id.toString().length < 2){
+            return "0"+id.toString()
+        }
+        return id.toString()
     }
 
     private extractSshPublicKeyFromDid(): string {

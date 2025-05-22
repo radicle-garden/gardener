@@ -32,13 +32,12 @@ class NodesController {
                 };
             }
 
-            const rad_home = Config.config().profileStoragePath + `/radicle_${node.alias}`;
             const rad_binary = Config.config().radBinaryPath;
 
             const env = {
                 ...process.env,
                 RAD_PASSPHRASE: "",
-                RAD_HOME: rad_home
+                RAD_HOME: node.getRadHome()
             };
 
             try {
@@ -146,13 +145,13 @@ class NodesController {
         const alias: string = String(req.query.alias);
         const user_id: number = Number(req.session.userId);
 
-        const rad_home = Config.config().profileStoragePath + `/radicle_${alias}`;
+        const temporary_rad_home = Config.config().profileStoragePath + `/radicle_${alias}`;
         const rad_binary = Config.config().radBinaryPath;
 
         const env = {
             ...process.env,
             RAD_PASSPHRASE: "",
-            RAD_HOME: rad_home
+            RAD_HOME: temporary_rad_home
         };
 
         try {
@@ -174,10 +173,13 @@ class NodesController {
                 const radicle_identity = persistedNode.id;
                 const rad_port = String(7000 + Number(radicle_identity))
 
+                fs.mkdirSync(node.getRadHome(), { recursive: true });
+                await execAsync(`mv ${temporary_rad_home}/* ${node.getRadHome()}/`);
+
 
                 // create radicle-node config file
                 const template = await NodesController.writeTemplateToFile('./radicle-node_quadlet.container.template', Config.config().systemdUnitsPath + `/${alias}.container`, {
-                    rad_home: rad_home,
+                    rad_home: node.getRadHome(),
                     rad_user: alias,
                     rad_port: rad_port
                 });
@@ -196,8 +198,8 @@ class NodesController {
 
 
             } catch (nodeInsertErr) {
-                logger.error(`Failed to insert node into database:`, nodeInsertErr.message || nodeInsertErr);
-                res.status(500).json({ success: false, error: "Node insert error:" + nodeInsertErr.message || nodeInsertErr});
+                logger.error(`Failed to insert node into database: ${nodeInsertErr}`);
+                res.status(500).json({ success: false, error: "Node insert error." });
                 return;
             }
 
@@ -282,7 +284,7 @@ class NodesController {
             return;
         }
 
-        const nodeConfig = JSON.parse(await readFile(Config.config().profileStoragePath + `/radicle_${node.alias}/config.json`, 'utf8'));
+        const nodeConfig = JSON.parse(await readFile(`${node.getRadHome()}/config.json`, 'utf8'));
 
         logger.debug(`Node config for ${nodeId}: ${JSON.stringify(nodeConfig)}`);
         res.status(200).json(nodeConfig);
@@ -327,7 +329,7 @@ class NodesController {
             }
 
             // write the configuration to file
-            await writeFile(Config.config().profileStoragePath + `/radicle_${node.alias}/config.json`, JSON.stringify(nodeConfig, null, 2), 'utf8');
+            await writeFile(`${node.getRadHome()}/config.json`, JSON.stringify(nodeConfig, null, 2), 'utf8');
 
             res.status(202).json({success: true, message: `Node config updated for ${nodeId}`, statusCode: 200});
 
