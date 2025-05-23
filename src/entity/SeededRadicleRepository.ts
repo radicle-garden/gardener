@@ -21,7 +21,7 @@ export class SeededRadicleRepository extends BaseEntity {
     @IsDate()
     seeding_start: Date
 
-    @Column("date")
+    @Column("date", { nullable: true })
     @IsDate()
     seeding_end: Date
 }

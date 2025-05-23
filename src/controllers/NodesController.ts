@@ -53,12 +53,11 @@ class NodesController {
 
                 try{
 
-                    const seededRepo = new SeededRadicleRepository()
-                    seededRepo.repository_id = repositoryId;
-                    seededRepo.node = node;
-                    seededRepo.seeding = true;
-
                     if (action == "seed") {
+                        const seededRepo = new SeededRadicleRepository()
+                        seededRepo.repository_id = repositoryId;
+                        seededRepo.node = node;
+                        seededRepo.seeding = true;
 
                         seededRepo.seeding_start = DateUtils.mixedDateToUtcDatetimeString(new Date());
 
@@ -67,13 +66,13 @@ class NodesController {
 
                     } else {
 
-                        const seeded = await AppDataSource.manager.findOneBy(SeededRadicleRepository, {
+                        const seededRepo = await AppDataSource.manager.findOneBy(SeededRadicleRepository, {
                             repository_id: repositoryId,
                             node: node,
                             seeding: true
                         })
 
-                        if (!seeded) {
+                        if (!seededRepo) {
                             return {
                                 success: false,
                                 error: `No seeding policy found for repository ${repositoryId} by node ${nodeId}`,
@@ -94,7 +93,7 @@ class NodesController {
 
 
                 } catch (dbError) {
-                    logger.error(`Failed to insert repository ${action} action into database:`, dbError.message || dbError);
+                    logger.error(`Failed to insert repository ${action} action into database: ${dbError}`);
                     return {
                         success: false,
                         error: `Failed to insert repository ${action} action for ${repositoryId} by node ${nodeId} into database`,
