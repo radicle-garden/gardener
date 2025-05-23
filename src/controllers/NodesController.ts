@@ -13,6 +13,7 @@ import { Node } from "../entity/Node";
 import logger from "../middleware/Log"
 import {SeededRadicleRepository} from "../entity/SeededRadicleRepository.ts";
 import {DateUtils} from "typeorm/util/DateUtils.js";
+import {User} from "../entity/User.ts";
 // import {App} from "octokit";
 
 
@@ -142,7 +143,7 @@ class NodesController {
     public static async createNode(req: express.Request, res: express.Response): Promise<void> {
 
         const alias: string = String(req.query.alias);
-        const user_id: number = Number(req.session.userId);
+        const user = await AppDataSource.manager.findOneBy(User, {id: Number(req.session.userId), deleted: false})
 
         const temporary_rad_home = Config.config().profileStoragePath + `/radicle_${alias}`;
         const rad_binary = Config.config().radBinaryPath;
@@ -166,7 +167,7 @@ class NodesController {
 
 
             try {
-                const node = new Node(node_id, alias, user_id, false)
+                const node = new Node(node_id, alias, user, false)
                 const persistedNode = await AppDataSource.manager.save(node);
 
                 const radicle_identity = persistedNode.id;

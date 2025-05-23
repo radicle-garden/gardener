@@ -6,7 +6,7 @@ import {
     Min,
     Max, IsString, IsInt, IsBoolean,
 } from "class-validator"
-import {SeededRadicleRepository} from "./SeededRadicleRepository.ts";
+import {Node} from "./Node";
 
 @Entity()
 export class User extends BaseEntity {
@@ -20,6 +20,9 @@ export class User extends BaseEntity {
     @Column("text")
     @IsString()
     password_hash: string
+
+    @OneToMany(()=>Node, (node) => node.user )
+    nodes: Node[]
 
     @Column("date", { default: () => "datetime('now')"})
     @IsDate()

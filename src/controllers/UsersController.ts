@@ -85,9 +85,10 @@ class UsersController {
 
         const user_id: number = Number(req.params.userId);
         try {
+            const user = await AppDataSource.manager.findOneBy(User, {id: Number(req.session.userId), deleted: false})
 
             const userNodes = await AppDataSource.manager.findBy(Node, {
-                user_id: user_id,
+                user: user,
                 external: false,
                 deleted: false
             });
@@ -107,10 +108,11 @@ class UsersController {
 
     public static async retrieveAlsoKnownAs(req: express.Request, res: express.Response): Promise<void> {
         const user_id: number = Number(req.params.userId);
+        const user = await AppDataSource.manager.findOneBy(User, {id: Number(req.session.userId), deleted: false})
 
         try {
 
-            const externalUserNodes = await AppDataSource.manager.findBy(Node, {external: true, user_id: user_id, deleted: false});
+            const externalUserNodes = await AppDataSource.manager.findBy(Node, {external: true, user: user, deleted: false});
 
             if (!externalUserNodes || externalUserNodes.length == 0) {
                 logger.debug(`No external nodes found for user ${user_id}`);
@@ -126,7 +128,9 @@ class UsersController {
     }
 
     public static async addUserAlias(req: express.Request, res: express.Response): Promise<void> {
-        const node = new Node(req.query.nodeId as string, req.query.alias as string, Number(req.params.userId), false);
+        const user = await AppDataSource.manager.findOneBy(User, {id: Number(req.params.userId), deleted: false})
+
+        const node = new Node(req.query.nodeId as string, req.query.alias as string, user, false);
         node.external = true;
 
         try {
@@ -151,18 +155,19 @@ class UsersController {
 
             res.status(200).json({success: true, message: `Successfully associated node ${node.node_id} with this user.`, statusCode: 200});
         } catch (err) {
-            logger.warn(`Failed to associate node ${node.node_id} with user ${node.user_id}:`, err);
+            logger.warn(`Failed to associate node ${node.node_id} with user ${node.user.id}:`, err);
             res.status(500).json({success: false, error: "Internal error: Failed to associate NodeID with user.", statusCode: 500});
         }
     }
 
     public static async removeUserAlias(req: express.Request, res: express.Response): Promise<void> {
         const user_id: number = Number(req.params.userId);
+        const user = await AppDataSource.manager.findOneBy(User, {id: user_id, deleted: false})
         const nodeId = req.query.nodeId as string;
 
         try {
 
-            const externalUserNode = await AppDataSource.manager.findOneBy(Node, {user_id: user_id, node_id: nodeId, external: true, deleted: false} );
+            const externalUserNode = await AppDataSource.manager.findOneBy(Node, {user: user, node_id: nodeId, external: true, deleted: false} );
 
             if (!externalUserNode){
                 logger.debug(`No external node found with node_id: ${nodeId} for user: ${user_id}`);

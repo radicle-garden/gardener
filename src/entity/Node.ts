@@ -1,10 +1,11 @@
 import { base58btc } from 'multiformats/bases/base58';
 import { Buffer } from 'buffer';
-import {Entity, PrimaryGeneratedColumn, Column, BaseEntity, OneToMany} from "typeorm"
+import {Entity, PrimaryGeneratedColumn, Column, BaseEntity, OneToMany, ManyToOne} from "typeorm"
 import logger from "../middleware/Log"
 import {SeededRadicleRepository} from "./SeededRadicleRepository.ts";
 import {IsDate} from "class-validator";
 import Config from "../providers/Config.ts";
+import {User} from "./User.ts";
 
 @Entity()
 export class Node extends BaseEntity{
@@ -23,8 +24,8 @@ export class Node extends BaseEntity{
     @Column("text")
     node_id: string;
 
-    @Column("integer")
-    user_id: number;
+    @ManyToOne(() => User,(user) => user.nodes, {createForeignKeyConstraints:true})
+    user: User;
 
     @OneToMany(()=>SeededRadicleRepository, (seededRepository) => seededRepository.node )
     seededRepositories: SeededRadicleRepository[]
@@ -39,7 +40,7 @@ export class Node extends BaseEntity{
     @Column("boolean", {default: false})
     external: boolean;
 
-    constructor(node_id: string, alias: string, user_id?: number, deleted?: boolean) {
+    constructor(node_id: string, alias: string, user?: User, deleted?: boolean) {
 
         super();
         logger.debug(`Creating new node with id: ${node_id}`);
@@ -47,7 +48,7 @@ export class Node extends BaseEntity{
         this.did = `did:key:${node_id};`
         this.alias = alias;
         this.ssh_public_key = this.extractSshPublicKeyFromDid();
-        this.user_id = user_id;
+        this.user = user;
         this.deleted = deleted;
     }
 
