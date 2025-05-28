@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Express • TodoMVC</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/index.css">
+    <link rel="stylesheet" href="/css/login.css">
+</head>
+<body>
+<section class="prompt">
+    <h3>Radicle Garden</h3>
+    <h1>Sign in</h1>
+    <form action="/api/login/password" method="post">
+        <section>
+            <label for="email">E-mail</label>
+            <input id="email" name="email" type="text" autocomplete="email" required autofocus>
+        </section>
+        <section>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="password" required>
+        </section>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit">Sign in</button>
+    </form>
+    <hr>
+    <p class="help">Don't have an account? <a href="/signup">Sign up</a></p>
+</section>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile</title>
+    <style>
+      .profile-container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+        font-family: Arial, sans-serif;
+      }
+      .banner-img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      }
+      .profile-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 30px;
+      }
+      .avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 20px;
+      }
+      .user-info {
+        flex-grow: 1;
+      }
+      .handle {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+      .email {
+        color: #666;
+        margin-bottom: 15px;
+      }
+      .profile-details {
+        background-color: #f5f5f5;
+        padding: 20px;
+        border-radius: 8px;
+      }
+      .detail-item {
+        margin-bottom: 15px;
+      }
+      .detail-label {
+        font-weight: bold;
+        display: block;
+        margin-bottom: 5px;
+      }
+      .actions {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+      }
+      .btn {
+        padding: 8px 16px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .btn-edit {
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+      }
+      .btn-logout {
+        background-color: #f44336;
+        color: white;
+        border: none;
+      }
+      .nav-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+      .description-container {
+        position: relative;
+      }
+      .edit-description-btn {
+        position: absolute;
+        right: 0;
+        top: 0;
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        padding: 4px 8px;
+        cursor: pointer;
+        font-size: 12px;
+       }
+      .description-form {
+        display: none;
+        margin-top: 10px;
+      }
+      .description-form textarea {
+        width: 100%;
+        min-height: 80px;
+        padding: 8px;
+        margin-bottom: 10px;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+      }
+      .form-buttons {
+        display: flex;
+        gap: 10px;
+      }
+      .btn-save {
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+      }
+      .btn-cancel {
+        background-color: #f5f5f5;
+        color: #333;
+        border: 1px solid #ddd;
+      }
+    </style>
+</head>
+<body>
+<div class="profile-container">
+    <div class="nav-top">
+        <h1>User Profile</h1>
+        <form action="/api/logout" method="post">
+            <button type="submit" class="btn btn-logout">Logout</button>
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        </form>
+    </div>
+
+    <% if (user.banner_img) { %>
+        <img src="<%= user.banner_img %>" alt="Profile Banner" class="banner-img">
+    <% } else { %>
+        <img src="https://media.istockphoto.com/id/2151094353/photo/rainbow-colored-fruits-and-vegetables-banner.jpg?s=2048x2048&w=is&k=20&c=H_LIor7qA4LgciG4vCPEedLTEhLCLMLBRWyvbRQtJ4k=" alt="Default Banner" class="banner-img">
+    <% } %>
+
+
+    <div class="profile-header">
+        <% if (user.avatar_img) { %>
+            <img src="<%= user.avatar_img %>" alt="Profile Avatar" class="avatar">
+        <% } else { %>
+            <img src="/images/default-avatar.png" alt="Default Avatar" class="avatar">
+        <% } %>
+
+        <div class="user-info">
+            <div class="handle">@<%= user.handle %></div>
+            <div class="email"><%= user.email %></div>
+        </div>
+    </div>
+
+    <div class="profile-details">
+        <div class="detail-item">
+            <div class="description-container">
+                <span class="detail-label">Description:</span>
+                <button class="edit-description-btn" onclick="toggleDescriptionEdit()">Edit</button>
+                <div id="description-display">
+                    <%= user.description || 'Not provided' %>
+                </div>
+                <div id="description-edit" class="description-form">
+                    <div class="form-content">
+                        <textarea id="description-textarea"><%= user.description || '' %></textarea>
+                        <div class="form-buttons">
+                            <button type="button" class="btn btn-save" onclick="updateDescription()">Save</button>
+                            <button type="button" class="btn btn-cancel" onclick="toggleDescriptionEdit()">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-item">
+            <span class="detail-label">Member Since:</span>
+            <%= new Date(user.created_at).toLocaleDateString() %>
+        </div>
+    </div>
+</div>
+
+<script>
+  function toggleDescriptionEdit() {
+    const displayEl = document.getElementById('description-display');
+    const editEl = document.getElementById('description-edit');
+
+    if (displayEl.style.display === 'none') {
+      displayEl.style.display = 'block';
+      editEl.style.display = 'none';
+    } else {
+      displayEl.style.display = 'none';
+      editEl.style.display = 'block';
+    }
+  }
+
+  function updateDescription() {
+    const description = document.getElementById('description-textarea').value;
+
+    fetch('/api/profile', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'CSRF-Token': '<%= csrfToken %>'
+      },
+      body: JSON.stringify({
+        description: description
+      })
+    })
+      .then(response => {
+        if (response.ok) {
+          return response.json();
+        }
+        throw new Error('Network response was not ok');
+      })
+      .then(data => {
+        // Update the display with the new description
+        document.getElementById('description-display').textContent = description || 'Not provided';
+        toggleDescriptionEdit(); // Switch back to display mode
+      })
+      .catch(error => {
+        console.error('Error updating description:', error);
+        alert('Failed to update description. Please try again.');
+      });
+  }
+
+  // Initialize display/hide states on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('description-display').style.display = 'block';
+    document.getElementById('description-edit').style.display = 'none';
+  });
+</script>
+</body>
+</html>
