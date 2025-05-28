@@ -6,6 +6,7 @@ import {SeededRadicleRepository} from "./SeededRadicleRepository.ts";
 import {IsDate} from "class-validator";
 import Config from "../providers/Config.ts";
 import {User} from "./User.ts";
+import {PinnedRadicleRepository} from "./PinnedRadicleRepository.ts";
 
 @Entity()
 export class Node extends BaseEntity{
@@ -21,7 +22,7 @@ export class Node extends BaseEntity{
     @Column("text")
     ssh_public_key: string;
 
-    @Column("text")
+    @Column("text", { unique:true })
     node_id: string;
 
     @ManyToOne(() => User,(user) => user.nodes, {createForeignKeyConstraints:true})
@@ -29,6 +30,11 @@ export class Node extends BaseEntity{
 
     @OneToMany(()=>SeededRadicleRepository, (seededRepository) => seededRepository.node )
     seededRepositories: SeededRadicleRepository[]
+
+    @OneToMany(()=>PinnedRadicleRepository, (pinnedRepository) => pinnedRepository.node, {
+        cascade: true,
+    })
+    pinnedRepositories: PinnedRadicleRepository[]
 
     @Column("date", { default: () => "datetime('now')"})
     @IsDate()
@@ -43,7 +49,6 @@ export class Node extends BaseEntity{
     constructor(node_id: string, alias: string, user?: User, deleted?: boolean) {
 
         super();
-        logger.debug(`Creating new node with id: ${node_id}`);
         this.node_id = node_id;
         this.did = `did:key:${node_id};`
         this.alias = alias;

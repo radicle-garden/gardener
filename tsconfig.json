@@ -6,9 +6,10 @@
     "esModuleInterop": true,
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
-    "module": "Node16",
+    "module": "ESNext",
     "forceConsistentCasingInFileNames": true,
     "allowImportingTsExtensions": true,
+    "noEmit": true,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true
   },

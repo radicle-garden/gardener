@@ -1,27 +1,27 @@
 import express from "express";
-import { query, validationResult } from 'express-validator';
+import {body, validationResult } from 'express-validator';
 import fetch from "node-fetch";
 import logger from "../middleware/Log"
 import {Node} from "../entity/Node";
-import {User} from "../entity/User";
+import {IUser, User} from "../entity/User";
 import { AppDataSource } from "../providers/Database"
+import passport from 'passport';
+import NodesController from "./NodesController.ts";
+
 // import {App} from "octokit";
 
 
 class UsersController {
-
     public static async createUser(req: express.Request, res: express.Response): Promise<void> {
-        const email = req.query.email as string;
-        const password = req.query.password as string;
 
-
-        query('email', 'The E-mail field is required.').notEmpty();
-        query('email', 'This E-mail is not valid').isEmail();
-        query('password', 'The password cannot be blank.').notEmpty();
-        query('password', 'Password length must be at least 12 characters').isLength({ min: 12 });
-        query('confirmPassword', 'Confirmation Password cannot be blank').notEmpty();
-        query('confirmPassword', 'Password & Confirmation password do not match').equals(req.query.password as string);
-        query('email').escape()
+        body('handle', `The user's handle field is required.`).notEmpty();
+        body('email', 'The E-mail field is required.').notEmpty();
+        body('email', 'This E-mail is not valid').isEmail();
+        body('password', 'The password cannot be blank.').notEmpty();
+        body('password', 'Password length must be at least 12 characters').isLength({ min: 4 });
+        // body('confirmPassword', 'Confirmation Password cannot be blank').notEmpty();
+        // body('confirmPassword', 'Password & Confirmation password do not match').equals(req.query.password as string);
+        body('email').escape()
 
         const result = validationResult(req);
         if (!result.isEmpty()) {
@@ -32,21 +32,30 @@ class UsersController {
 
         try {
 
+            logger.debug(`Creating user with handle: ${req.body.handle} and email: ${req.body.email}`);
             const newUser = new User();
-            newUser.email = email;
-            newUser.password_hash = password;
+            newUser.handle = req.body.handle as string;
+            newUser.email = req.body.email as string;
+            newUser.setPassword(req.body.password as string);
 
             const savedUser = await newUser.save();
-
             const user_id = savedUser.id;
 
-            req.session.userId = user_id;
-            logger.info(`New user: ${email} signed up with id: ${user_id}`);
+            logger.info(`New user: ${savedUser.email} signed up with id: ${user_id}`);
 
-            res.status(200).json({ success: true, user_id: user_id });
+            const node = await NodesController.createNode(savedUser);
+
+            req.login(savedUser, function(err) {
+                if (err) {
+                    logger.error(`User login error: ${err}`);
+                    res.status(500).json({ success: false, error: "User login error." });
+                } else {
+                    res.redirect('/profile');
+                }
+            });
         } catch (instErr) {
-            logger.error("User insert error:", instErr.message);
-            res.status(500).json({ success: false, error: "User insert error:" + instErr.message });
+            logger.error(`User insert error: ${instErr}`);
+            res.status(500).json({ success: false, error: "User insert error." });
 
         }
     }
@@ -72,65 +81,22 @@ class UsersController {
     }
 
     public static async logoutUser(req: express.Request, res: express.Response): Promise<void> {
-        req.session.destroy((err) => {
+        req.logout(function(err) {
             if (err) {
-                logger.error("Failed to destroy session:", err);
+                logger.error("Failed to logout:", err);
+                return err;
             }
-            res.redirect("/"); // or show a "logged out" page
+            res.redirect('/login');
         });
     }
 
 
-    public static async retrieveUserNodes(req: express.Request, res: express.Response): Promise<void> {
-
-        const user_id: number = Number(req.params.userId);
-        try {
-            const user = await AppDataSource.manager.findOneBy(User, {id: Number(req.session.userId), deleted: false})
-
-            const userNodes = await AppDataSource.manager.findBy(Node, {
-                user: user,
-                external: false,
-                deleted: false
-            });
-
-            if (!userNodes || userNodes.length == 0) {
-                logger.debug(`No nodes found for user ${user_id}`);
-                res.status(404).json({success: false, error: `No nodes found for user ${user_id}`, statusCode: 404});
-                return;
-            }
-
-            res.status(200).json({success: true, nodes: userNodes, statusCode: 200});
-        } catch (err) {
-            logger.error(`Failed to retrieve nodes for user ${user_id}:`, err);
-            res.status(500).json({success: false, error: "Failed to retrieve nodes", statusCode: 500});
-        }
-    }
-
-    public static async retrieveAlsoKnownAs(req: express.Request, res: express.Response): Promise<void> {
-        const user_id: number = Number(req.params.userId);
-        const user = await AppDataSource.manager.findOneBy(User, {id: Number(req.session.userId), deleted: false})
-
-        try {
-
-            const externalUserNodes = await AppDataSource.manager.findBy(Node, {external: true, user: user, deleted: false});
-
-            if (!externalUserNodes || externalUserNodes.length == 0) {
-                logger.debug(`No external nodes found for user ${user_id}`);
-                res.status(404).json({success: false, error: `No external nodes found for user ${user_id}`, statusCode: 404});
-                return;
-            }
-
-            res.status(200).json({success: true, nodes: externalUserNodes, statusCode: 200});
-        } catch (err) {
-            logger.error(`Failed to retrieve external nodes for user ${user_id}:`, err);
-            res.status(500).json({success: false, error: "Failed to retrieve external nodes", statusCode: 500});
-        }
-    }
-
     public static async addUserAlias(req: express.Request, res: express.Response): Promise<void> {
-        const user = await AppDataSource.manager.findOneBy(User, {id: Number(req.params.userId), deleted: false})
+        const user = req.user as User;
 
-        const node = new Node(req.query.nodeId as string, req.query.alias as string, user, false);
+        const nodeId = req.params.nodeId;
+        logger.debug(`Adding node alias with id: ${nodeId}`);
+        const node = new Node(nodeId as string, req.body.alias as string, user, false);
         node.external = true;
 
         try {
@@ -161,22 +127,21 @@ class UsersController {
     }
 
     public static async removeUserAlias(req: express.Request, res: express.Response): Promise<void> {
-        const user_id: number = Number(req.params.userId);
-        const user = await AppDataSource.manager.findOneBy(User, {id: user_id, deleted: false})
-        const nodeId = req.query.nodeId as string;
+        const user = req.user as User;
+        const nodeId = req.body.nodeId as string;
 
         try {
 
             const externalUserNode = await AppDataSource.manager.findOneBy(Node, {user: user, node_id: nodeId, external: true, deleted: false} );
 
             if (!externalUserNode){
-                logger.debug(`No external node found with node_id: ${nodeId} for user: ${user_id}`);
-                res.status(404).json({success: false, error: `No external node found with node_id: ${nodeId} for user: ${user_id}`, statusCode: 404});
+                logger.debug(`No external node found with node_id: ${nodeId} for user: ${user.id}`);
+                res.status(404).json({success: false, error: `No external node found with node_id: ${nodeId} for user: ${user.id}`, statusCode: 404});
                 return;
             }
             externalUserNode.deleted = true;
             await AppDataSource.manager.save(externalUserNode);
-            const successMessage = `Successfully disassociated node ${nodeId} with user ${user_id}`;
+            const successMessage = `Successfully disassociated node ${nodeId} with user ${user.id}`;
             logger.debug(successMessage);
 
             res.status(200).json({
@@ -185,11 +150,88 @@ class UsersController {
                 statusCode: 200
             });
         } catch (err) {
-            logger.warn(`Failed to disassociate node ${nodeId} with user ${user_id}:`, err);
+            logger.warn(`Failed to disassociate node ${nodeId} with user ${user.id}:`, err);
             res.status(500).json({success: false, error: "Internal error: Failed to disassociate NodeID with user.", statusCode: 500});
         }
     }
 
+    public static async getProfile(req: express.Request, res: express.Response): Promise<void> {
+        const user = req.user as User;
+
+        try {
+            const dbUser = await AppDataSource.manager.findOne(
+                User,
+                {
+                    where: {id: user.id, deleted: false},
+                    relations: {nodes: true}
+                }
+            );
+            if (!dbUser) {
+                logger.debug(`No user found with id: ${user.id}`);
+                res.status(404).json({success: false, error: `No user found with id: ${user.id}`, statusCode: 404});
+                return;
+            }
+
+
+            res.status(200).json(User.profileFromUser(dbUser));
+        }catch (err) {
+            logger.warn(`Failed to update profile for user ${user.id}:`, err);
+            res.status(500).json({success: false, error: "Internal error: Failed to update profile.", statusCode: 500});
+        }
+
+    }
+
+    public static async updateProfile(req: express.Request, res: express.Response): Promise<void> {
+
+        const user = req.user as User;
+
+        try {
+            const dbUser = await AppDataSource.manager.findOneBy(User, {id: user.id, deleted: false});
+            if (!dbUser) {
+                logger.debug(`No user found with id: ${user.id}`);
+                res.status(404).json({success: false, error: `No user found with id: ${user.id}`, statusCode: 404});
+                return;
+            }
+            if (req.body.description){
+                dbUser.description = req.body.description;
+            }
+            if (req.body.avatar_img) {
+                dbUser.avatar_img = req.body.avatar_img;
+            }
+            if (req.body.banner_img) {
+                dbUser.banner_img = req.body.banner_img;
+            }
+
+            await AppDataSource.manager.save(dbUser);
+            res.status(200).json({
+                success: true,
+                message: `Successfully updated profile for user ${user.id}`,
+                statusCode: 200
+            });
+        }catch (err) {
+            logger.warn(`Failed to update profile for user ${user.id}:`, err);
+            res.status(500).json({success: false, error: "Internal error: Failed to update profile.", statusCode: 500});
+        }
+    }
+
+    public static async retrieveUser(req: express.Request, res: express.Response): Promise<void> {
+
+        const user_id: number = Number(req.params.userId);
+        try {
+            const user = await AppDataSource.manager.findOne(
+                User,
+                {
+                    where: {id: user_id, deleted: false},
+                    relations: { nodes: true }
+                }
+            );
+
+            res.status(200).json({success: true, user: User.profileFromUser(user), statusCode: 200});
+        } catch (err) {
+            logger.error(`Failed to retrieve user ${user_id}:`, err);
+            res.status(500).json({success: false, error: "Failed to retrieve user", statusCode: 500});
+        }
+    }
 }
 
 export default UsersController;

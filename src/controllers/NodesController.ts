@@ -14,6 +14,7 @@ import logger from "../middleware/Log"
 import {SeededRadicleRepository} from "../entity/SeededRadicleRepository.ts";
 import {DateUtils} from "typeorm/util/DateUtils.js";
 import {User} from "../entity/User.ts";
+import {PinnedRadicleRepository} from "../entity/PinnedRadicleRepository.ts";
 // import {App} from "octokit";
 
 
@@ -140,12 +141,12 @@ class NodesController {
     }
 
 
-    public static async createNode(req: express.Request, res: express.Response): Promise<void> {
+    public static async createNode(user: User): Promise<Node> {
 
-        const alias: string = String(req.query.alias);
-        const user = await AppDataSource.manager.findOneBy(User, {id: Number(req.session.userId), deleted: false})
+        const nodeAlias = `${user.handle}_seed`;
 
-        const temporary_rad_home = Config.config().profileStoragePath + `/radicle_${alias}`;
+
+        const temporary_rad_home = Config.config().profileStoragePath + `/radicle_${nodeAlias}`;
         const rad_binary = Config.config().radBinaryPath;
 
         const env = {
@@ -156,9 +157,9 @@ class NodesController {
 
         try {
 
-            logger.debug(`Creating radicle identity for ${alias}`);
+            logger.debug(`Creating radicle identity for ${user}`);
 
-            await execAsync(`${rad_binary} auth --alias ${alias}`, {env});
+            await execAsync(`${rad_binary} auth --alias ${nodeAlias}`, {env});
 
             const node_id = (await execAsync(`${rad_binary} self --nid`, {env})).stdout.trim();
             const {stdout: sshPublicKey} = await execAsync(`${rad_binary} self --ssh-key`, {env});
@@ -167,7 +168,8 @@ class NodesController {
 
 
             try {
-                const node = new Node(node_id, alias, user, false)
+                logger.debug(`Creating new node with id: ${node_id}`);
+                const node = new Node(node_id, nodeAlias, user, false)
                 const persistedNode = await AppDataSource.manager.save(node);
 
                 const radicle_identity = persistedNode.id;
@@ -178,35 +180,29 @@ class NodesController {
 
 
                 // create radicle-node config file
-                const template = await NodesController.writeTemplateToFile('./radicle-node_quadlet.container.template', Config.config().systemdUnitsPath + `/${alias}.container`, {
+                const template = await NodesController.writeTemplateToFile('./radicle-node_quadlet.container.template', Config.config().systemdUnitsPath + `/${nodeAlias}.container`, {
                     rad_home: node.getRadHome(),
-                    rad_user: alias,
+                    rad_user: nodeAlias,
                     rad_port: rad_port
                 });
 
                 if (!template.success) {
-                    res.status(500).send(template);
-                    return;
+                    logger.warn(`failed to write quadlet file`);
+                    return null;
                 }
 
-                res.status(200).json({
-                    success: true,
-                    message: `Successfully created node with node_id: ${node_id} and alias: ${alias}`,
-                    statusCode: 200
-                });
+                return node;
 
 
 
             } catch (nodeInsertErr) {
                 logger.error(`Failed to insert node into database: ${nodeInsertErr}`);
-                res.status(500).json({ success: false, error: "Node insert error." });
-                return;
+                return null;
             }
 
         } catch (cliError) {
             logger.error("Error during CLI steps:" + cliError.message);
-            res.status(500).json({ success: false, error: "Error during CLI steps:" + cliError.message || cliError});
-            return;
+            return null;
         }
     }
 
@@ -240,10 +236,7 @@ class NodesController {
             const message = `Successfully deleted node with node_id: ${nodeId}`
             logger.info(message);
 
-            res.status(200).json({
-                success: true,
-                message: message
-            });
+            res.status(204).send();
 
         } catch (error) {
             logger.error("Error deleting node:", error);
@@ -258,7 +251,7 @@ class NodesController {
             res.status(seedResult.statusCode).send(seedResult);
             return;
         }
-        res.status(200).json(seedResult);
+        res.status(201).json(seedResult);
     }
 
     public static async unseedRepo(req: express.Request, res: express.Response): Promise<void> {
@@ -291,10 +284,11 @@ class NodesController {
     }
 
     public static async updateNodeConfig(req: express.Request, res: express.Response): Promise<void> {
+        const user = req.user as User;
         const nodeId = req.params.nodeId;
         const nodeConfig = req.body as string;
         logger.debug(`Updating node config for ${nodeId}: ${JSON.stringify(nodeConfig)}`);
-        const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, deleted: false})
+        const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, user: user, deleted: false})
 
         if (!node) {
             res.status(404).json({
@@ -340,6 +334,120 @@ class NodesController {
 
     }
 
+    public static async getNode(req: express.Request, res: express.Response) {
+        const nodeId = req.params.nodeId;
+        const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, deleted: false})
+
+
+        if (!node) {
+            res.status(404).json({
+                success: false,
+                error: `No active node found with node_id: ${nodeId}`,
+                statusCode: 404
+            });
+            return;
+        }
+
+        res.status(200).json({success: true, node: node, statusCode: 200});
+
+    }
+    public static async getSeededRepos(req: express.Request, res: express.Response) {
+        const nodeId = req.params.nodeId;
+        const node = await AppDataSource.manager.findOne(
+            Node,
+            {
+                where: {node_id: nodeId, deleted: false},
+                relations: { seededRepositories: true }
+            }
+        );
+        if (!node) {
+            res.status(404).json({
+                success: false,
+                error: `No active node found with node_id: ${nodeId}`,
+                statusCode: 404
+            });
+            return;
+        }
+        res.status(200).json({success: true, seededRepositories: node.seededRepositories, statusCode: 200});
+    }
+
+    public static async getPinnedRepos(req: express.Request, res: express.Response) {
+        const nodeId = req.params.nodeId;
+        const node = await AppDataSource.manager.findOne(
+            Node,
+            {
+                where: {node_id: nodeId, deleted: false},
+                relations: { pinnedRepositories: true }
+            }
+        );
+        if (!node) {
+            res.status(404).json({
+                success: false,
+                error: `No active node found with node_id: ${nodeId}`,
+                statusCode: 404
+            });
+            return;
+        }
+        res.status(200).json({success: true, pinnedRepositories: node.pinnedRepositories, statusCode: 200});
+    }
+    public static async pinRepo(req: express.Request, res: express.Response) {
+        const nodeId = req.params.nodeId;
+        const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, deleted: false})
+        if (!node) {
+            res.status(404).json({
+                success: false,
+                error: `No active node found with node_id: ${nodeId}`,
+                statusCode: 404
+            });
+            return;
+        }
+        const repo: PinnedRadicleRepository = new PinnedRadicleRepository();
+        repo.repository_id = req.params.repositoryId;
+
+        if (!node.pinnedRepositories) {
+            node.pinnedRepositories = [];
+        }
+        node.pinnedRepositories.push(repo);
+
+        await AppDataSource.manager.save(node);
+
+        res.status(201).json({success: true, pinnedRepositories: node.pinnedRepositories, statusCode: 200});
+    }
+
+    public static async unpinRepo(req: express.Request, res: express.Response) {
+        const nodeId = req.params.nodeId;
+        const repositoryId = req.params.repositoryId;
+
+        const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, deleted: false})
+        if (!node) {
+            res.status(404).json({
+                success: false,
+                error: `No active node found with node_id: ${nodeId}`,
+                statusCode: 404
+            });
+            return;
+        }
+
+        const repo = await AppDataSource.manager.findOne(
+            PinnedRadicleRepository,
+            {
+                where: {repository_id: repositoryId, node: node}
+            }
+        );
+
+        if (!repo) {
+            res.status(404).json({
+                success: false,
+                error: `No pinned repo with id ${repositoryId} found for node_id: ${nodeId}`,
+                statusCode: 404
+            });
+            return;
+        }
+
+        await AppDataSource.manager.delete(PinnedRadicleRepository, {repository_id: repositoryId, node: node});
+
+        res.status(204).send();
+    }
 }
 
 export default NodesController;

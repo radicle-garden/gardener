@@ -3,6 +3,7 @@ import { DataSource } from "typeorm"
 import {User} from "../entity/User.ts";
 import {Node} from "../entity/Node.ts";
 import {SeededRadicleRepository} from "../entity/SeededRadicleRepository.ts";
+import {PinnedRadicleRepository} from "../entity/PinnedRadicleRepository.ts";
 
 export const AppDataSource = new DataSource({
     type: "sqlite",
@@ -10,6 +11,7 @@ export const AppDataSource = new DataSource({
     entities: [
         Node,
         SeededRadicleRepository,
+        PinnedRadicleRepository,
         User
     ],
 });

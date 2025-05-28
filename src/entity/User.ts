@@ -1,19 +1,27 @@
-import {Entity, PrimaryGeneratedColumn, Column, BaseEntity, OneToMany} from "typeorm"
-import {
-    IsEmail,
-    IsFQDN,
-    IsDate,
-    Min,
-    Max, IsString, IsInt, IsBoolean,
-} from "class-validator"
+import {BaseEntity, Column, Entity, OneToMany, PrimaryGeneratedColumn} from "typeorm"
+import {IsBoolean, IsDate, IsEmail, IsFQDN, IsInt, IsString,} from "class-validator"
 import {Node} from "./Node";
+import bcrypt from "bcrypt";
+
+export interface IUser {
+    id: number
+    email: string
+    handle: string
+    nodes: Node[]
+    created_at: Date
+    github_account_id: number
+    deleted: boolean
+    description: string
+    avatar_img: string
+    banner_img: string
+}
 
 @Entity()
-export class User extends BaseEntity {
+export class User extends BaseEntity implements IUser{
     @PrimaryGeneratedColumn()
     id: number
 
-    @Column("text")
+    @Column("text", {unique: true})
     @IsEmail()
     email: string
 
@@ -21,7 +29,9 @@ export class User extends BaseEntity {
     @IsString()
     password_hash: string
 
-    @OneToMany(()=>Node, (node) => node.user )
+    @OneToMany(()=>Node, (node) => node.user, {
+        cascade: true,
+    })
     nodes: Node[]
 
     @Column("date", { default: () => "datetime('now')"})
@@ -35,4 +45,43 @@ export class User extends BaseEntity {
     @Column("boolean", {default: false})
     @IsBoolean()
     deleted: boolean
+
+    @Column("text", {unique: true})
+    handle: string;
+
+    @Column("text", {nullable: true})
+    description: string;
+
+    @Column("text", {nullable: true})
+    @IsFQDN()
+    avatar_img: string;
+
+    @Column("text", {nullable: true})
+    @IsFQDN()
+    banner_img: string;
+
+    setPassword(password: string) {
+        this.password_hash = bcrypt.hashSync(password, 10);
+    }
+
+    verifyPassword(password: any) {
+        return bcrypt.compareSync(password, this.password_hash);
+    }
+
+    public static profileFromUser(user: User): IUser{
+
+        return {
+            id: user.id,
+            handle: user.handle,
+            email: user.email,
+            nodes: user.nodes,
+            github_account_id: user.github_account_id,
+            description: user.description,
+            avatar_img: user.avatar_img,
+            banner_img: user.banner_img,
+            created_at: user.created_at,
+            deleted: user.deleted,
+        }
+
+    }
 }
