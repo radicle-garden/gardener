@@ -1,19 +1,21 @@
 import express, { Router } from 'express';
 // import * as expressJwt from 'express-jwt';
 
-import UsersController from '../controllers/UsersController';
-import NodesController from '../controllers/NodesController';
 import Passport from "../providers/Passport.ts";
 import passport from "passport";
+import NodesRouter from "./NodesRouter.ts";
+import UsersRouter from "./UsersRouter.ts";
+
+
 // import RegisterController from '../controllers/Api/Auth/Register';
 // import RefreshTokenController from '../controllers/Api/Auth/RefreshToken';
 
 const router = Router();
 
-router.get('/profile', Passport.isAuthenticated, UsersController.getProfile);
-router.put('/profile', Passport.isAuthenticated, UsersController.updateProfile);
-router.post("/profile/externalNodes/:nodeId", Passport.isAuthenticated, UsersController.addUserAlias)
-router.delete("/profile/externalNodes/:nodeId", Passport.isAuthenticated, UsersController.removeUserAlias)
+router.get('/profile', Passport.isAuthenticated, UsersRouter.getProfile);
+router.put('/profile', Passport.isAuthenticated, UsersRouter.updateProfile);
+router.post("/profile/externalNodes/:nodeId", Passport.isAuthenticated, UsersRouter.addUserAlias)
+router.delete("/profile/externalNodes/:nodeId", Passport.isAuthenticated, UsersRouter.removeUserAlias)
 
 
 /** POST /login/password
@@ -49,30 +51,29 @@ router.post('/login/password', passport.authenticate(
  * then a new user record is inserted into the database.  If the record is
  * successfully created, the user is logged in.
  */
-router.post('/signup', UsersController.createUser);
+router.post('/signup', UsersRouter.createUser);
 
 /* POST /logout
  *
  * This route logs the user out.
  */
-router.post("/logout", UsersController.logoutUser)
+router.post("/logout", UsersRouter.logoutUser)
 
-router.get("/users/:userId", Passport.isAuthenticated, UsersController.retrieveUser)
-//todo: router.post("/profile/github", UsersController.getGitHubUser)
+router.get("/users/:userId", Passport.isAuthenticated, UsersRouter.retrieveUser)
+//todo: router.post("/profile/github", UsersRouter.getGitHubUser)
 
 
-router.get(`/nodes/:nodeId`, Passport.isAuthenticated, NodesController.getNode);
-//router.delete(`/nodes/:nodeId`, Passport.isAuthenticated, NodesController.deleteNode);
-router.get(`/nodes/:nodeId/config`, Passport.isAuthenticated, NodesController.getNodeConfig);
-router.put(`/nodes/:nodeId/config`, Passport.isAuthenticated, NodesController.updateNodeConfig);
+router.get(`/nodes/:nodeId`, Passport.isAuthenticated, NodesRouter.getNode);
+//router.delete(`/nodes/:nodeId`, Passport.isAuthenticated, NodesRouter.deleteNode);
+router.get(`/nodes/:nodeId/config`, Passport.isAuthenticated, NodesRouter.getNodeConfig);
 
-router.get(`/nodes/:nodeId/pinned`, Passport.isAuthenticated, NodesController.getPinnedRepos);
-router.post(`/nodes/:nodeId/pinned/:repositoryId`, Passport.isAuthenticated, NodesController.pinRepo);
-router.delete(`/nodes/:nodeId/pinned/:repositoryId`, Passport.isAuthenticated, NodesController.unpinRepo);
+router.get(`/nodes/:nodeId/pinned`, Passport.isAuthenticated, NodesRouter.getPinnedRepos);
+router.post(`/nodes/:nodeId/pinned/:repositoryId`, Passport.isAuthenticated, NodesRouter.pinRepo);
+router.delete(`/nodes/:nodeId/pinned/:repositoryId`, Passport.isAuthenticated, NodesRouter.unpinRepo);
 
-router.get("/nodes/:nodeId/seeded", Passport.isAuthenticated, NodesController.getSeededRepos);
-router.post("/nodes/:nodeId/seeded/:repositoryId", Passport.isAuthenticated, NodesController.seedRepo);
-router.delete("/nodes/:nodeId/seeded/:repositoryId", Passport.isAuthenticated, NodesController.unseedRepo);
+router.get("/nodes/:nodeId/seeded", Passport.isAuthenticated, NodesRouter.getSeededRepos);
+router.post("/nodes/:nodeId/seeded/:repositoryId", Passport.isAuthenticated, NodesRouter.seedRepo);
+router.delete("/nodes/:nodeId/seeded/:repositoryId", Passport.isAuthenticated, NodesRouter.unseedRepo);
 
 
 
