@@ -5,6 +5,7 @@ import Passport from "../providers/Passport.ts";
 import passport from "passport";
 import NodesRouter from "./NodesRouter.ts";
 import UsersRouter from "./UsersRouter.ts";
+import {body, param, query} from "express-validator";
 
 
 // import RegisterController from '../controllers/Api/Auth/Register';
@@ -13,7 +14,13 @@ import UsersRouter from "./UsersRouter.ts";
 const router = Router();
 
 router.get('/profile', Passport.isAuthenticated, UsersRouter.getProfile);
-router.put('/profile', Passport.isAuthenticated, UsersRouter.updateProfile);
+router.put('/profile',
+    Passport.isAuthenticated,
+    body('description', `The description is optional.`).optional().escape(),
+    body('avatar_img', `The avatar must point to a URL, if provided.`).optional().escape().isURL(),
+    body('banner_img', `The banner must point to a URL, if provided.`).optional().escape().isURL(),
+    UsersRouter.updateProfile
+);
 router.post("/profile/externalNodes/:nodeId", Passport.isAuthenticated, UsersRouter.addUserAlias)
 router.delete("/profile/externalNodes/:nodeId", Passport.isAuthenticated, UsersRouter.removeUserAlias)
 
@@ -51,7 +58,22 @@ router.post('/login/password', passport.authenticate(
  * then a new user record is inserted into the database.  If the record is
  * successfully created, the user is logged in.
  */
-router.post('/signup', UsersRouter.createUser);
+router.post('/signup',
+    body('handle', `The user's handle field is required.`).notEmpty().escape(),
+    body('email', 'The E-mail field is required.').notEmpty().escape(),
+    body('email', 'This E-mail is not valid').isEmail(),
+    body('password', 'The password cannot be blank.').notEmpty().escape(),
+    body('password', 'Password length must be at least 12 characters').isLength({ min: 4 }),
+    // body('confirmPassword', 'Confirmation Password cannot be blank').notEmpty();
+    // body('confirmPassword', 'Password & Confirmation password do not match').equals(req.query.password as string);
+    UsersRouter.createUser
+);
+
+
+router.get('/signup/verify-email',
+    query('token', `A token query parameter is expected to correctly verify an email`).notEmpty().escape(),
+    UsersRouter.verifyUserEmail
+);
 
 /* POST /logout
  *
@@ -68,12 +90,35 @@ router.get(`/nodes/:nodeId`, Passport.isAuthenticated, NodesRouter.getNode);
 router.get(`/nodes/:nodeId/config`, Passport.isAuthenticated, NodesRouter.getNodeConfig);
 
 router.get(`/nodes/:nodeId/pinned`, Passport.isAuthenticated, NodesRouter.getPinnedRepos);
-router.post(`/nodes/:nodeId/pinned/:repositoryId`, Passport.isAuthenticated, NodesRouter.pinRepo);
-router.delete(`/nodes/:nodeId/pinned/:repositoryId`, Passport.isAuthenticated, NodesRouter.unpinRepo);
+
+router.post(`/nodes/:nodeId/pinned/:repositoryId`,
+    Passport.isAuthenticated,
+    param('nodeId', 'A Node ID is required').notEmpty().escape(),
+    param('repositoryId', 'A Repository ID is required').notEmpty().escape(),
+    NodesRouter.pinRepo
+);
+
+router.delete(`/nodes/:nodeId/pinned/:repositoryId`,
+    Passport.isAuthenticated,
+    param('nodeId', 'A Node ID is required').notEmpty().escape(),
+    param('repositoryId', 'A Repository ID is required').notEmpty().escape(),
+    NodesRouter.unpinRepo
+);
 
 router.get("/nodes/:nodeId/seeded", Passport.isAuthenticated, NodesRouter.getSeededRepos);
-router.post("/nodes/:nodeId/seeded/:repositoryId", Passport.isAuthenticated, NodesRouter.seedRepo);
-router.delete("/nodes/:nodeId/seeded/:repositoryId", Passport.isAuthenticated, NodesRouter.unseedRepo);
+
+router.post("/nodes/:nodeId/seeded/:repositoryId",
+    Passport.isAuthenticated,
+    param('nodeId', 'A Node ID is required').notEmpty().escape(),
+    param('repositoryId', 'A Repository ID is required').notEmpty().escape(),
+    NodesRouter.seedRepo
+);
+router.delete("/nodes/:nodeId/seeded/:repositoryId",
+    Passport.isAuthenticated,
+    param('nodeId', 'A Node ID is required').notEmpty().escape(),
+    param('repositoryId', 'A Repository ID is required').notEmpty().escape(),
+    NodesRouter.unseedRepo
+);
 
 
 

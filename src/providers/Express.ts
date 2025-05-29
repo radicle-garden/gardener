@@ -2,7 +2,6 @@ import express from 'express';
 
 import Routes from './Routes';
 import Config from "./Config.ts";
-import createError from 'http-errors';
 
 import logger from "../middleware/Log"
 import SQLiteStore from "connect-sqlite3";
@@ -50,7 +49,7 @@ class Express {
                 db: 'gardener_app_sessions.sqlite',
                 dir: databaseStoragePath,
             }) as session.Store,
-            secret: Config.config().sessionStoreSecret,
+            secret: Config.config().appSecret,
             resave: false,
             cookie: {
                 maxAge: 1209600000 // 2 weeks
@@ -77,10 +76,6 @@ class Express {
         this.express = Routes.setupWeb(this.express);
         this.express = Routes.setupApi(this.express);
 
-        // catch 404 and forward to error handler
-        // this.express.use(function(req, res, next) {
-        //     next(createError(404));
-        // });
 
         // error handler
         // this.express.use(function(err, req, res, next) {
@@ -100,7 +95,7 @@ class Express {
      */
     public init (): any {
 
-        const port : string = Config.config().port;
+        const port = Config.config().port;
         const host = '0.0.0.0';
 
         // Registering Exception / Error Handlers

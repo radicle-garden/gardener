@@ -29,6 +29,12 @@ class Passport {
                     logger.debug(`User not found with email: ${email}`);
                     return done(null, false, { message: 'User not found.' });
                 }
+
+                if (!user.email_verified) {
+                    logger.debug(`Email not verified for user: ${email}`);
+                    return done(null, false, {message: 'Please verify your email address to login.'});
+                }
+
                 if (user.verifyPassword(password)) {
                     return done(null, user);
                 } else {

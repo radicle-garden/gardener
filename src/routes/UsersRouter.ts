@@ -9,31 +9,19 @@ class UsersRouter {
 
     public static async createUser(req: express.Request, res: express.Response): Promise<void> {
 
-        body('handle', `The user's handle field is required.`).notEmpty();
-        body('email', 'The E-mail field is required.').notEmpty();
-        body('email', 'This E-mail is not valid').isEmail();
-        body('password', 'The password cannot be blank.').notEmpty();
-        body('password', 'Password length must be at least 12 characters').isLength({ min: 4 });
-        // body('confirmPassword', 'Confirmation Password cannot be blank').notEmpty();
-        // body('confirmPassword', 'Password & Confirmation password do not match').equals(req.query.password as string);
-        body('email').escape()
-
         const result = validationResult(req);
         if (!result.isEmpty()) {
-            res.send({ errors: result.array() });
+            res.status(400).send({ errors: result.array() });
             return;
         }
 
         const createdUser = await UsersController.createNewUser(req.body.handle, req.body.email, req.body.password);
+        if(!createdUser) {
+            res.status(500).send("Failed to create user.");
+            return;
+        }
 
-        req.login(createdUser, function(err) {
-            if (err) {
-                logger.error(`User login error: ${err}`);
-                res.status(500).json({ success: false, error: "User login error." });
-            } else {
-                res.redirect('/profile');
-            }
-        });
+        res.status(201).send(User.profileFromUser(createdUser));
 
     }
 
@@ -120,7 +108,11 @@ class UsersRouter {
         res.status(result.statusCode).send(result);
     }
 
+    public static async verifyUserEmail(req: express.Request, res: express.Response): Promise<void> {
+        const jsonWebToken = req.query.token
 
-
+        const result = await UsersController.verifyEmailAddress(jsonWebToken.toString());
+        res.status(result.statusCode).send(result);
+    }
 }
 export default UsersRouter;

@@ -2,6 +2,9 @@ import {BaseEntity, Column, Entity, OneToMany, PrimaryGeneratedColumn} from "typ
 import {IsBoolean, IsDate, IsEmail, IsFQDN, IsInt, IsString,} from "class-validator"
 import {Node} from "./Node";
 import bcrypt from "bcrypt";
+import crypto from 'crypto';
+
+const EMAIL_VERIFICATION_CODE_LENGTH = 6;
 
 export interface IUser {
     id: number
@@ -24,6 +27,9 @@ export class User extends BaseEntity implements IUser{
     @Column("text", {unique: true})
     @IsEmail()
     email: string
+
+    @Column("boolean", {default: false})
+    email_verified: boolean;
 
     @Column("text")
     @IsString()
@@ -64,7 +70,7 @@ export class User extends BaseEntity implements IUser{
         this.password_hash = bcrypt.hashSync(password, 10);
     }
 
-    verifyPassword(password: any) {
+    verifyPassword(password: string) {
         return bcrypt.compareSync(password, this.password_hash);
     }
 
@@ -83,5 +89,10 @@ export class User extends BaseEntity implements IUser{
             deleted: user.deleted,
         }
 
+    }
+
+    setEmail(email: string) {
+        this.email = email;
+        this.email_verified = false;
     }
 }

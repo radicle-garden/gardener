@@ -7,6 +7,7 @@ import Express from "./providers/Express.ts";
 import "reflect-metadata"
 import {AppDataSource} from "./providers/Database.ts";
 import logger from "./middleware/Log"
+import Email from "./providers/Email.ts";
 
 
 // This assigns the values of your environment variables to local variables.

@@ -2,10 +2,12 @@ import logger from "../middleware/Log"
 import {Node} from "../entity/Node";
 import {User} from "../entity/User";
 import { AppDataSource } from "../providers/Database"
+import Email from "../providers/Email.ts";
+import jwt, {JwtPayload} from "jsonwebtoken";
+import Config from "../providers/Config.ts";
 import NodesController from "./NodesController.ts";
 
 // import {App} from "octokit";
-
 
 class UsersController {
 
@@ -136,17 +138,20 @@ class UsersController {
             logger.debug(`Creating user with handle: ${handle} and email: ${email}`);
             const newUser = new User();
             newUser.handle = handle;
-            newUser.email = email;
+            newUser.setEmail(email);
             newUser.setPassword(password);
 
             const savedUser = await newUser.save();
+            if (!savedUser) {
+                logger.warn(`Failed to save user: ${newUser}`);
+                return null;
+            }
             const user_id = savedUser.id;
 
             logger.info(`New user: ${savedUser.email} signed up with id: ${user_id}`);
 
-            const node = await NodesController.createNode(savedUser);
-            if (!node) {
-                logger.error(`Failed to create node for user: ${user_id}`);
+            if(! await Email.sendVerificationEmail(savedUser.id.toString(), savedUser.email, savedUser.handle)){
+                logger.warn(`Failed to send email verification code to ${savedUser.email}`);
                 return null;
             }
 
@@ -158,6 +163,37 @@ class UsersController {
         }
     }
 
+    public static async verifyEmailAddress(jsonWebToken: string) {
+        try {
+            const user_to_verify = jwt.verify(jsonWebToken, Config.config().appSecret) as JwtPayload;
+
+            const user = await AppDataSource.manager.findOneBy(User, {id: user_to_verify.id});
+            if (!user) {
+                return {success: false, error: `User not found`, statusCode: 404};
+            }
+            if(user.email_verified){
+                return {success: true, message: `Email already verified`, statusCode: 200};
+            }
+
+            user.email_verified = true
+            const result = await AppDataSource.manager.save(user);
+            if (!result) {
+                return {success: false, error: `Failed to update user`, statusCode: 500};
+            }
+
+            const node = await NodesController.createNode(user);
+            if (!node) {
+                logger.error(`Failed to create node for user: ${user.id}`);
+                return null;
+            }
+
+            return {success: true, message: `Email verified successfully`, statusCode: 200};
+        }catch(e) {
+            logger.warn(`Failed to verify email address:`, e);
+            return {success: false, error: `Failed to verify email address`, statusCode: 500};
+        }
+        
+    }
 }
 
 export default UsersController;

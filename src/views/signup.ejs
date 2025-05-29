@@ -12,9 +12,14 @@
 <section class="prompt">
     <h3>Radicle Garden</h3>
     <h1>Sign up</h1>
-    <form action="/api/signup" method="post">
+
+    <!-- Message containers -->
+    <div id="errorMessage" class="message error-message"></div>
+    <div id="successMessage" class="message success-message"></div>
+
+    <form id="signupForm" action="/api/signup" method="post">
         <section>
-            <label for="email">Username</label>
+            <label for="email">Email</label>
             <input id="email" name="email" type="text" autocomplete="email" required>
         </section>
         <section>
@@ -31,5 +36,62 @@
     <hr>
     <p class="help">Already have an account? <a href="/login">Sign in</a></p>
 </section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('signupForm');
+    const errorMessage = document.getElementById('errorMessage');
+    const successMessage = document.getElementById('successMessage');
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      // Clear previous messages
+      errorMessage.style.display = 'none';
+      errorMessage.textContent = '';
+      successMessage.style.display = 'none';
+      successMessage.textContent = '';
+
+      // Get form data
+      const formData = new FormData(form);
+      const data = {};
+      formData.forEach((value, key) => {
+        data[key] = value;
+      });
+
+      // Send the request
+      fetch('/api/signup', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data),
+        credentials: 'same-origin'
+      }).then(data => {
+          // Handle success
+          successMessage.textContent = data.message || 'Account created successfully.\n Please verify your email in order to be able to login.';
+          successMessage.style.display = 'block';
+
+          // Optionally redirect after successful signup
+          setTimeout(() => {
+            window.location.href = '/login?success=true&message=' + encodeURIComponent(successMessage.textContent);
+          }, 2000);
+        })
+        .catch(error => {
+          // Handle error
+          let errorText = 'An error occurred during signup.';
+
+          if (error.message) {
+            errorText = error.message;
+          } else if (error.errors && error.errors.length > 0) {
+            errorText = error.errors.map(err => err.msg).join('<br>');
+          }
+
+          errorMessage.innerHTML = errorText;
+          errorMessage.style.display = 'block';
+        });
+    });
+  });
+</script>
 </body>
 </html>

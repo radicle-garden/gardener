@@ -7,11 +7,25 @@
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/index.css">
     <link rel="stylesheet" href="/css/login.css">
+
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Express • TodoMVC</title>
+        <link rel="stylesheet" href="/css/base.css">
+        <link rel="stylesheet" href="/css/index.css">
+        <link rel="stylesheet" href="/css/login.css">
+    </head>
 </head>
 <body>
 <section class="prompt">
     <h3>Radicle Garden</h3>
     <h1>Sign in</h1>
+
+    <!-- Message containers -->
+    <div id="errorMessage" class="message error-message"></div>
+    <div id="successMessage" class="message success-message"></div>
+
     <form action="/api/login/password" method="post">
         <section>
             <label for="email">E-mail</label>
@@ -27,5 +41,28 @@
     <hr>
     <p class="help">Don't have an account? <a href="/signup">Sign up</a></p>
 </section>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const errorMessage = document.getElementById('errorMessage');
+    const successMessage = document.getElementById('successMessage');
+
+    // Parse query parameters
+    const urlParams = new URLSearchParams(window.location.search);
+
+    // Check for success message
+    if (urlParams.has('message')) {
+      const messageText = urlParams.get('message');
+      const isSuccess = urlParams.get('success') === 'true';
+
+      if (isSuccess) {
+        successMessage.textContent = messageText;
+        successMessage.style.display = 'block';
+      } else {
+        errorMessage.textContent = messageText;
+        errorMessage.style.display = 'block';
+      }
+    }
+  });
+</script>
 </body>
 </html>
