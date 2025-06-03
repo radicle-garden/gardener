@@ -70,7 +70,7 @@ class Email {
     }
 
     private static buildVerificationLink(token: string) {
-        return `${Config.config().baseUrl}/${Config.config().apiPrefix}/login/verify-email?token=${token}`;
+        return `${Config.config().baseUrl}/${Config.config().apiPrefix}/signup/verify-email?token=${token}`;
     }
 
 
