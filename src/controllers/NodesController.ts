@@ -276,6 +276,7 @@ class NodesController {
                 };
             }
             const repo: PinnedRadicleRepository = new PinnedRadicleRepository();
+            repositoryId = (!repositoryId.startsWith("rad:")) ? `rad:${repositoryId}` : repositoryId;
             repo.repository_id = repositoryId;
 
             if (!node.pinnedRepositories) {
@@ -339,6 +340,7 @@ class NodesController {
                     statusCode: 404
                 };
             }
+            repositoryId = (!repositoryId.startsWith("rad:")) ? `rad:${repositoryId}` : repositoryId;
 
             const repo = await AppDataSource.manager.findOneBy(
                 PinnedRadicleRepository,
