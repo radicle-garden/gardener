@@ -201,7 +201,7 @@ class NodesController {
                 };
             }
 
-            return {success: true, node: node, statusCode: 200};
+            return {success: true, content: node, statusCode: 200};
 
         }catch(dbError){
             const errorMessage = `Failed to retrieve node ${nodeId}`;
@@ -355,7 +355,7 @@ class NodesController {
 
             await AppDataSource.manager.delete(PinnedRadicleRepository, {repository_id: repositoryId, node: node});
 
-            return { success: true, message: `Successfully unpinned repository ${repositoryId} from node ${nodeId}`, statusCode: 204}
+            return { success: true, message: `Successfully unpinned repository ${repositoryId} from node ${nodeId}`, statusCode: 200}
 
         }catch(dbError){
             const errorMessage = `Failed to delete pinned repository ${repositoryId} from node ${nodeId}`;

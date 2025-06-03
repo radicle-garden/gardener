@@ -109,6 +109,7 @@ class UsersController {
             return {
                 success: true,
                 message: `Successfully updated profile for user ${user.id}`,
+                content: User.profileFromUser(dbUser),
                 statusCode: 200
             };
         }catch (err) {
