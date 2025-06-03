@@ -93,6 +93,7 @@ class NodesController {
         const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, user: user, deleted: false})
 
         if (!node) {
+            logger.warn(`No active node found with node_id: ${nodeId}`);
             return {
                 success: false,
                 error: `No active node found with node_id: ${nodeId}`,
@@ -138,6 +139,7 @@ class NodesController {
 
             const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, deleted: false})
             if (!node) {
+                logger.warn(`No active node found with node_id: ${nodeId}`);
                 return {
                     success: false,
                     error: `No active node found with node_id: ${nodeId}`,
@@ -224,7 +226,8 @@ class NodesController {
                     statusCode: 404
                 };
             }
-            return {success: true, seededRepositories: node.seededRepositories, statusCode: 200};
+            logger.debug(`Retrieved seeded repositories for node ${nodeId}: ${JSON.stringify(node.seededRepositories)}`);
+            return {success: true, content: node.seededRepositories, statusCode: 200};
         }catch(dbError){
             const errorMessage = `Failed to retrieve seeded repositories for node ${nodeId}`;
             logger.warn(errorMessage, dbError);
@@ -244,13 +247,17 @@ class NodesController {
                 }
             );
             if (!node) {
+                logger.warn(`No active node found with node_id: ${nodeId}`);
                 return {
                     success: false,
                     error: `No active node found with node_id: ${nodeId}`,
                     statusCode: 404
                 };
             }
-            return {success: true, pinnedRepositories: node.pinnedRepositories, statusCode: 200};
+            logger.debug(`Retrieved pinned repositories for node ${nodeId}: ${JSON.stringify(node.pinnedRepositories)}`);
+
+            const repositoryIds = node.pinnedRepositories.map(repo => repo.repository_id);
+            return {success: true, content: repositoryIds, statusCode: 200};
         }catch(dbError){
             const errorMessage = `Failed to retrieve pinned repositories for node ${nodeId}`;
             logger.warn(errorMessage, dbError);
@@ -280,6 +287,7 @@ class NodesController {
 
             const configResult = await NodesController.getConfigForNode(nodeId);
             if (!configResult.success) {
+                logger.warn(`Failed to retrieve node config for node ${nodeId}`);
                 return {
                     success: false,
                     error: `Failed to retrieve node config for node ${nodeId}`,
@@ -324,6 +332,7 @@ class NodesController {
         try {
             const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, deleted: false})
             if (!node) {
+                logger.warn(`No active node found with node_id: ${nodeId}`);
                 return {
                     success: false,
                     error: `No active node found with node_id: ${nodeId}`,
@@ -362,6 +371,7 @@ class NodesController {
             const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, deleted: false})
 
             if (!node) {
+                logger.warn(`No active node found with node_id: ${nodeId}`);
                 return {
                     success: false,
                     error: `No active node found with node_id: ${nodeId}`,

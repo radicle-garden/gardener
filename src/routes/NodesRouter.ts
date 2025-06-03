@@ -13,11 +13,13 @@ class NodesRouter {
     }
 
     public static async seedRepo(req: express.Request, res: express.Response): Promise<void> {
+        logger.debug(`seed for ${req.params.nodeId}, ${req.params.repositoryId}`);
         const seedResult = await NodesController.changeSeedingPolicy("seed", req.params.nodeId as string, req.params.repositoryId as string, req.query.from as string, req.query.scope as string);
         res.status(seedResult.statusCode).json(seedResult);
     }
 
     public static async unseedRepo(req: express.Request, res: express.Response): Promise<void> {
+        logger.debug(`unseed for ${req.params.nodeId}, ${req.params.repositoryId}`);
         const unseedResult = await NodesController.changeSeedingPolicy("unseed", req.params.nodeId as string, req.params.repositoryId as string);
         res.status(unseedResult.statusCode).json(unseedResult);
     }

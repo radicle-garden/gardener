@@ -52,6 +52,7 @@ class UsersController {
             );
 
             if (existingAlias) {
+                logger.warn(`Node ${nodeId} is already associated with another user ${existingAlias.user.id}`);
                 return {
                     success: false,
                     error: "Node is already associated with another user",
@@ -61,6 +62,7 @@ class UsersController {
 
             await AppDataSource.manager.save(node);
 
+            logger.info(`Successfully associated node ${node.node_id} with this user.`);
             return {success: true, message: `Successfully associated node ${node.node_id} with this user.`, statusCode: 200};
         } catch (err) {
             logger.warn(`Failed to associate node ${node.node_id} with user ${node.user.id}:`, err);
@@ -169,24 +171,28 @@ class UsersController {
 
             const user = await AppDataSource.manager.findOneBy(User, {id: user_to_verify.id});
             if (!user) {
+                logger.warn(`User not found with id: ${user_to_verify.id}`);
                 return {success: false, error: `User not found`, statusCode: 404};
             }
             if(user.email_verified){
+                logger.debug(`Email already verified for user: ${user.id}`);
                 return {success: true, message: `Email already verified`, statusCode: 200};
             }
 
             user.email_verified = true
             const result = await AppDataSource.manager.save(user);
             if (!result) {
+                logger.warn(`Failed to update user: ${user.id}`);
                 return {success: false, error: `Failed to update user`, statusCode: 500};
             }
 
             const node = await NodesController.createNode(user);
             if (!node) {
-                logger.error(`Failed to create node for user: ${user.id}`);
-                return null;
+                logger.warn(`Failed to create node for user: ${user.id}`);
+                return {success: false, error: `Failed to create node for user: ${user.id}`, statusCode: 500};
             }
 
+            logger.info(`Successfully verified email address for user: ${user.id}`);
             return {success: true, message: `Email verified successfully`, statusCode: 200};
         }catch(e) {
             logger.warn(`Failed to verify email address:`, e);
