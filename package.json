@@ -5,7 +5,7 @@
   "main": "dist/index.js",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "jest",
     "dev": "tsx watch src/App.ts",
     "build": "tsc && cpx \"src/views/**/*\" dist/views",
     "publisher": "node dist/publisher.js",
@@ -49,14 +49,20 @@
     "winston": "^3.17.0"
   },
   "devDependencies": {
+    "@jest/globals": "^30.0.0-beta.3",
     "@octokit/types": "^14.0.0",
+    "@playwright/test": "^1.52.0",
     "@types/cookie-parser": "^1.4.8",
     "@types/csurf": "^1.11.5",
     "@types/express-session": "^1.18.1",
     "@types/jsonwebtoken": "^9.0.9",
+    "@types/node": "^22.15.29",
     "@types/passport": "^1.0.17",
     "@types/passport-local": "^1.0.38",
+    "jest": "^29.7.0",
     "nodemon": "^3.1.10",
+    "ts-jest": "^29.3.4",
+    "ts-node": "^10.9.2",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3"
   }
