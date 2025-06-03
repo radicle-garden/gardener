@@ -81,15 +81,36 @@ router.get('/signup/verify-email',
  */
 router.post("/logout", UsersRouter.logoutUser)
 
-router.get("/users/:userId", Passport.isAuthenticated, UsersRouter.retrieveUser)
+router.get("/users/:userId",
+    Passport.isAuthenticated,
+    param('userId', 'A User ID is required').notEmpty().escape(),
+    UsersRouter.retrieveUser
+);
 //todo: router.post("/profile/github", UsersRouter.getGitHubUser)
 
 
-router.get(`/nodes/:nodeId`, Passport.isAuthenticated, NodesRouter.getNode);
+router.get(`/nodes/:nodeId`,
+    Passport.isAuthenticated,
+    param('nodeId', 'A Node ID is required').notEmpty().escape(),
+    NodesRouter.getNode
+);
 //router.delete(`/nodes/:nodeId`, Passport.isAuthenticated, NodesRouter.deleteNode);
-router.get(`/nodes/:nodeId/config`, Passport.isAuthenticated, NodesRouter.getNodeConfig);
+router.get(`/nodes/:nodeId/config`,
+    Passport.isAuthenticated,
+    param('nodeId', 'A Node ID is required').notEmpty().escape(),
+    NodesRouter.getNodeConfig
+);
 
-router.get(`/nodes/:nodeId/pinned`, Passport.isAuthenticated, NodesRouter.getPinnedRepos);
+router.get(`/nodes/:nodeId/delegated`,
+    Passport.isAuthenticated,
+    param('nodeId', 'A Node ID is required').notEmpty().escape(),
+    NodesRouter.getReposWhereDelegate
+);
+router.get(`/nodes/:nodeId/pinned`,
+    Passport.isAuthenticated,
+    param('nodeId', 'A Node ID is required').notEmpty().escape(),
+    NodesRouter.getPinnedRepos
+);
 
 router.post(`/nodes/:nodeId/pinned/:repositoryId`,
     Passport.isAuthenticated,
