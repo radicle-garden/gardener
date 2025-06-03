@@ -66,6 +66,12 @@ class NodesRouter {
         res.status(result.statusCode).json(result);
     }
 
+    public static async getReposWhereDelegate(req: express.Request, res: express.Response) {
+        const nodeId = req.params.nodeId;
+
+        const result = await NodesController.getReposWhereNodeIsDelegate(nodeId);
+        res.status(result.statusCode).json(result);
+    }
 
 }
 

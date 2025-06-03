@@ -486,6 +486,56 @@ class NodesController {
     }
 
 
+    public static async getReposWhereNodeIsDelegate(nodeId: string) {
+
+        // Look up node information
+        const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, deleted: false})
+
+        if (!node) {
+            return {
+                success: false,
+                error: `No active node found with node_id: ${nodeId}`,
+                statusCode: 404
+            };
+        }
+
+        const rad_binary = Config.config().radBinaryPath;
+
+        const env = {
+            ...process.env,
+            RAD_PASSPHRASE: "",
+            RAD_HOME: node.getRadHome()
+        };
+
+        try {
+
+            logger.debug(`Retrieving delegate repos list for node ${nodeId}`);
+
+            const {stdout: output} = await execAsync(
+                `${rad_binary} ls --public | awk 'NR>3 {print $3}' | while read rid; do
+                             if rad inspect --rid "$rid" --delegates | ggrep -q "${nodeId}"; then
+                               echo "\${rid:4}"
+                             fi
+                           done`,
+                {env}
+            );
+
+            logger.debug(`Delegate repos output: ${output}`);
+            return {
+                success: true,
+                message: JSON.stringify(output.split('\n').filter(line => line.trim() !== ''), null, 2),
+                statusCode: 200
+            };
+
+        }catch(cliError){
+            logger.warn(`Failed to execute ls command: ${cliError}`);
+            return {
+                success: false,
+                error: `Failed to execute ls command for node ${nodeId}`,
+                statusCode: 500
+            };
+        }
+    }
 }
 
 export default NodesController;
