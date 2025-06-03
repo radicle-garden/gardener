@@ -133,6 +133,7 @@ dist
 
 .env
 profiles/
+systemd/
 dist/
 
 # Playwright
