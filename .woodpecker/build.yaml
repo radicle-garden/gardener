@@ -10,7 +10,7 @@ clone:
 
 steps:
   - name: Test
-    image: quay.io/gsaslis/rust-git-builder:rust-1.80
+    image: quay.io/yorgos/rust-git-builder:rust-1.85
     directory: heartwood
     commands:
       - | 
@@ -21,7 +21,7 @@ steps:
         RUST_BACKTRACE=1 cargo test --all --no-fail-fast
 
   - name: extract-version
-    image: quay.io/gsaslis/rust-git-builder:rust-1.80
+    image: quay.io/yorgos/rust-git-builder:rust-1.85
     directory: heartwood
     commands:
       - |
@@ -68,7 +68,6 @@ steps:
   - name: build-radicle-node-image
     image: woodpeckerci/plugin-docker-buildx:5.2.1
     settings:
-#      platforms: linux/386,linux/amd64,linux/arm/v6,linux/arm64/v8,linux/ppc64le,linux/riscv64,linux/s390x
       platforms: linux/amd64
       repo: quay.io/radicle_in_containers/radicle-node
       registry: quay.io
@@ -86,7 +85,6 @@ steps:
   - name: publish-heartwood-binaries-image
     image: woodpeckerci/plugin-docker-buildx:5.2.1
     settings:
-#      platforms: linux/386,linux/amd64,linux/arm/v6,linux/arm64/v8,linux/ppc64le,linux/riscv64,linux/s390x
       platforms: linux/amd64
       repo: quay.io/radicle_garden/heartwood
       registry: quay.io
