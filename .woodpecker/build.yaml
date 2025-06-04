@@ -88,7 +88,7 @@ steps:
     settings:
 #      platforms: linux/386,linux/amd64,linux/arm/v6,linux/arm64/v8,linux/ppc64le,linux/riscv64,linux/s390x
       platforms: linux/amd64
-      repo: quay.io/radicle_in_containers/heartwood
+      repo: quay.io/radicle_garden/heartwood
       registry: quay.io
       tags_file: tags
       context: heartwood
@@ -113,7 +113,7 @@ steps:
     settings:
 #      platforms: linux/386,linux/amd64,linux/arm/v6,linux/arm64/v8,linux/ppc64le,linux/riscv64,linux/s390x
       platforms: linux/amd64
-      repo: quay.io/radicle_in_containers/radicle-node
+      repo: quay.io/radicle_garden/radicle-node
       registry: quay.io
       tags_file: tags
       dockerfile: Containerfile
