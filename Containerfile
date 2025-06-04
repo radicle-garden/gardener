@@ -1,5 +1,5 @@
 ARG RADICLE_VERSION
-FROM quay.io/radicle_in_containers/heartwood:$RADICLE_VERSION as heartwood
+FROM quay.io/radicle_garden/heartwood:$RADICLE_VERSION as heartwood
 
 FROM alpine:3.20
 RUN apk add git
