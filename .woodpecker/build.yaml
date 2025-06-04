@@ -18,7 +18,7 @@ steps:
         cargo --version
 
         # run tests
-        # RUST_BACKTRACE=1 cargo test --all --no-fail-fast
+        RUST_BACKTRACE=1 cargo test --all --no-fail-fast
 
   - name: extract-version
     image: quay.io/gsaslis/rust-git-builder:rust-1.80
@@ -29,7 +29,8 @@ steps:
         . "$HOME/.cargo/env"
         
         git fetch origin 'refs/namespaces/z6MksFqXN3Yhqk8pTJdUGLwATkRfQvwZXPqR2qMEhbS9wzpT/refs/tags/*:refs/tags/*'
-        # git fetch --all --tags
+        git fetch origin 'refs/namespaces/z6MkkPvBfjP4bQmco5Dm7UGsX2ruDBieEHi8n9DVJWX5sTEz/refs/tags/*:refs/tags/*'
+        git fetch origin 'refs/namespaces/z6MkireRatUThvd3qzfKht1S44wpm4FEWSSa4PRMTSQZ3voM/refs/tags/*:refs/tags/*'
         
         ## rev
         # Set source date. This is honored by `asciidoctor` and other tools.
