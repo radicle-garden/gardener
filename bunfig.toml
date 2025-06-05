@@ -12,3 +12,11 @@ runtime.node-compatibility = true
 
 # Set the default environment
 runtime.env = "development"
+
+[test]
+# Configure test environment
+preload = ["./test/setup.ts"]
+# Only include test files in __tests__ folders
+include = ["**/__tests__/**/*.test.ts"]
+# Exclude node_modules and Playwright tests
+exclude = ["**/node_modules/**", "./test/Users.spec.ts"]
