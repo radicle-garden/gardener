@@ -1,5 +1,5 @@
 import {Entity, PrimaryGeneratedColumn, Column, BaseEntity, ManyToOne, Timestamp} from "typeorm"
-import { Node } from "./Node"
+import type { Node } from "./Node"
 import {IsDate, IsString} from "class-validator";
 
 @Entity()
@@ -11,7 +11,7 @@ export class SeededRadicleRepository extends BaseEntity {
     @IsString()
     repository_id: string
 
-    @ManyToOne(() => Node,(node) => node.seededRepositories, {createForeignKeyConstraints:true})
+    @ManyToOne("Node", "seededRepositories", {createForeignKeyConstraints:true})
     node: Node
 
     @Column("boolean")

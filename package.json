@@ -5,17 +5,17 @@
   "main": "dist/index.js",
   "type": "module",
   "scripts": {
-    "test": "jest",
-    "dev": "tsx watch src/App.ts",
-    "build": "tsc && cpx \"src/views/**/*\" dist/views",
-    "publisher": "node dist/publisher.js",
-    "server": "tsx src/App.ts"
+    "test": "bun test",
+    "dev": "bun --watch src/App.ts",
+    "build": "bun run tsc && bun cpx \"src/views/**/*\" dist/views",
+    "publisher": "bun dist/publisher.js",
+    "server": "bun src/App.ts"
   },
   "keywords": [],
   "author": "",
   "license": "Apache-2.0",
   "engines": {
-    "node": ">=22.0.0"
+    "bun": ">=1.0.0"
   },
   "dependencies": {
     "@octokit/webhooks": "^13.8.2",

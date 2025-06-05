@@ -1,6 +1,6 @@
 import {BaseEntity, Column, Entity, OneToMany, PrimaryGeneratedColumn} from "typeorm"
 import {IsBoolean, IsDate, IsEmail, IsFQDN, IsInt, IsString,} from "class-validator"
-import {Node} from "./Node";
+import type {Node} from "./Node";
 import bcrypt from "bcrypt";
 import crypto from 'crypto';
 
@@ -35,7 +35,7 @@ export class User extends BaseEntity implements IUser{
     @IsString()
     password_hash: string
 
-    @OneToMany(()=>Node, (node) => node.user, {
+    @OneToMany("Node", "user", {
         cascade: true,
     })
     nodes: Node[]

@@ -1,5 +1,5 @@
 import {Entity, PrimaryGeneratedColumn, Column, BaseEntity, ManyToOne, Timestamp} from "typeorm"
-import { Node } from "./Node"
+import type { Node } from "./Node"
 import {IsString} from "class-validator";
 
 @Entity()
@@ -11,7 +11,7 @@ export class PinnedRadicleRepository extends BaseEntity {
     @IsString()
     repository_id: string
 
-    @ManyToOne(() => Node,(node) => node.pinnedRepositories, {createForeignKeyConstraints:true})
+    @ManyToOne("Node", "pinnedRepositories", {createForeignKeyConstraints:true})
     node: Node
 
 }

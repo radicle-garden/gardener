@@ -1,10 +1,13 @@
+.PHONY: clean
 clean:
 	rm -rf ./profiles/*
 	rm -rf ./systemd/*
-	rm garden_app*
+	rm garden_app* || true
 
+.PHONY: test
 run: clean
-	npm run dev
+	bun run dev
 
+.PHONY: test
 test:
-	npx playwright test
+	bunx playwright test

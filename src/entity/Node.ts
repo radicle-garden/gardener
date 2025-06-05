@@ -2,11 +2,11 @@ import { base58btc } from 'multiformats/bases/base58';
 import { Buffer } from 'buffer';
 import {Entity, PrimaryGeneratedColumn, Column, BaseEntity, OneToMany, ManyToOne} from "typeorm"
 import logger from "../middleware/Log"
-import {SeededRadicleRepository} from "./SeededRadicleRepository.ts";
 import {IsDate} from "class-validator";
 import Config from "../providers/Config.ts";
-import {User} from "./User.ts";
-import {PinnedRadicleRepository} from "./PinnedRadicleRepository.ts";
+import type {User} from "./User.ts";
+import type {SeededRadicleRepository} from "./SeededRadicleRepository.ts";
+import type {PinnedRadicleRepository} from "./PinnedRadicleRepository.ts";
 
 @Entity()
 export class Node extends BaseEntity{
@@ -25,13 +25,13 @@ export class Node extends BaseEntity{
     @Column("text", { unique:true })
     node_id: string;
 
-    @ManyToOne(() => User,(user) => user.nodes, {createForeignKeyConstraints:true})
+    @ManyToOne("User", "nodes", {createForeignKeyConstraints:true})
     user: User;
 
-    @OneToMany(()=>SeededRadicleRepository, (seededRepository) => seededRepository.node )
+    @OneToMany("SeededRadicleRepository", "node")
     seededRepositories: SeededRadicleRepository[]
 
-    @OneToMany(()=>PinnedRadicleRepository, (pinnedRepository) => pinnedRepository.node, {
+    @OneToMany("PinnedRadicleRepository", "node", {
         cascade: true,
     })
     pinnedRepositories: PinnedRadicleRepository[]

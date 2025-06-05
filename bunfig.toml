@@ -1,0 +1,14 @@
+# Bun configuration file
+# See https://bun.sh/docs/runtime/bunfig for more information
+
+# Use the exact versions specified in package.json
+exact = true
+
+# Install peer dependencies automatically
+install.peer = true
+
+# Use the Node.js compatibility mode
+runtime.node-compatibility = true
+
+# Set the default environment
+runtime.env = "development"
