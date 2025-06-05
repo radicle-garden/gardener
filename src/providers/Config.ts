@@ -24,6 +24,7 @@ class Config {
         const baseUrl = process.env.BASE_URL;
         const appSecret = process.env.APP_SECRET || 'default_secret_change_me';
         const jwtExpiresIn = process.env.JWT_EXPIRES_IN || '15m';
+        const nodeEnv = process.env.NODE_ENV || 'production';
 
 
         return {
@@ -38,7 +39,8 @@ class Config {
             resendApiKey,
             emailSenderAddress,
             jwtExpiresIn,
-            baseUrl: baseUrl
+            baseUrl: baseUrl,
+            nodeEnv
             // isCORSEnabled,
             // maxUploadLimit,
             // maxParameterLimit,

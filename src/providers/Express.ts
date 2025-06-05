@@ -11,24 +11,58 @@ import path from "path";
 import cookieParser from "cookie-parser";
 import csrf from "csurf";
 import Passport from "./Passport.ts";
+import expressOasGenerator, { SPEC_OUTPUT_FILE_BEHAVIOR, HandleResponsesOptions } from 'express-oas-generator';
 
 const SQLiteStoreSession = SQLiteStore(session);
 const databaseStoragePath = Config.config().databaseStoragePath;
 
 class Express {
-    /**
-     * Create the express object
-     */
-    public express: express.Application;
+    public express: express.Express;
 
-    /**
-     * Initializes the express server
-     */
     constructor () {
-        this.express = express();
+        this.express = express() as express.Express;
 
+        // Initialize the application with or without OpenAPI generation based on environment
+        if (Config.config().nodeEnv === 'development') {
+            this.initWithOpenApiGenerator();
+        } else {
+            this.initStandard();
+        }
+    }
+
+    private initStandard() {
+        // Standard initialization without OpenAPI generation
         this.setupMiddleware();
         this.setupRoutes();
+    }
+
+    private initWithOpenApiGenerator() {
+        logger.info('Setting up express-oas-generator for OpenAPI spec generation...');
+
+        // Advanced setup configuration
+        const options: HandleResponsesOptions = {
+            swaggerDocumentOptions: {
+                info: {
+                    title: 'Radicle Garden API',
+                    version: '1.0.0',
+                    description: 'API documentation for Radicle Garden'
+                }
+            },
+            // The predefinedSpec will be populated by the Playwright tests
+            predefinedSpec: {},
+            specOutputPath: './public/api-docs/swagger.json',
+            specOutputFileBehavior: SPEC_OUTPUT_FILE_BEHAVIOR.PRESERVE,
+            alwaysServeDocs: true,
+            swaggerUiServePath: 'api-docs'
+        };
+
+        // Use the advanced setup that separates requests and responses
+        expressOasGenerator.handleResponses(this.express as any, options);
+
+        this.initStandard();
+
+        // Register request handler (after routes)
+        expressOasGenerator.handleRequests();
     }
 
     public setupMiddleware() {
@@ -63,7 +97,7 @@ class Express {
 
         this.express.use(csrf());
 
-        this.express = Passport.setup(this.express);
+        this.express = Passport.setup(this.express) as express.Express;
 
         this.express.use(function (req, res, next) {
             res.locals.csrfToken = req.csrfToken();
@@ -73,8 +107,8 @@ class Express {
     }
 
     private setupRoutes (): void {
-        this.express = Routes.setupWeb(this.express);
-        this.express = Routes.setupApi(this.express);
+        this.express = Routes.setupWeb(this.express) as express.Express;
+        this.express = Routes.setupApi(this.express) as express.Express;
 
 
         // error handler
@@ -108,7 +142,7 @@ class Express {
         this.express.listen(Number(port), host, () => {
             return logger.info(`Server Listening on 'http://${host}:${port}'`);
         }).on('error', (_error) => {
-            return logger.error('Error: ', _error.message);
+            return logger.error(`Error: ${_error}`);
         });
 
 
