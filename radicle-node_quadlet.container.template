@@ -14,7 +14,7 @@ Environment=GIT_TRACE_PACKET=1
 Environment=RAD_HOME=/radicle
 Environment=RAD_PASSPHRASE=
 Exec=--log debug --listen 0.0.0.0:8776
-Image=quay.io/radicle_in_containers/radicle-node:1.1.0-33-gffc86f8a
+Image=quay.io/radicle_garden/radicle-node:1.2.0
 LogDriver=journald
 Network=radicle.network
 UserNS=keep-id:uid=11011,gid=11011
