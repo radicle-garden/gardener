@@ -80,7 +80,7 @@ class Express {
 
         const options = {
             store: new SQLiteStoreSession({
-                db: 'gardener_app_sessions.sqlite',
+                db: 'garden_app_sessions.sqlite',
                 dir: databaseStoragePath,
             }) as session.Store,
             secret: Config.config().appSecret,

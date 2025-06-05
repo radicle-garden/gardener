@@ -7,7 +7,7 @@ import {PinnedRadicleRepository} from "../entity/PinnedRadicleRepository.ts";
 
 export const AppDataSource = new DataSource({
     type: "sqlite",
-    database: Config.config().databaseStoragePath + "/gardener_app.sqlite",
+    database: Config.config().databaseStoragePath + "/garden_app.sqlite",
     entities: [
         Node,
         SeededRadicleRepository,

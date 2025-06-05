@@ -1,7 +1,7 @@
 clean:
 	rm -rf ./profiles/*
 	rm -rf ./systemd/*
-	rm gardener_app*
+	rm garden_app*
 
 run: clean
 	npm run dev
