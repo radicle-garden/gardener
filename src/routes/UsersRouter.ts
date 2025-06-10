@@ -11,17 +11,29 @@ class UsersRouter {
 
         const result = validationResult(req);
         if (!result.isEmpty()) {
-            res.status(400).send({ errors: result.array() });
+            res.status(400).send({
+                success: false,
+                error: result.array(),
+                statusCode: 400
+            });
             return;
         }
 
         const createdUser = await UsersController.createNewUser(req.body.handle, req.body.email, req.body.password);
         if(!createdUser) {
-            res.status(500).send("Failed to create user.");
+            res.status(500).send({
+                success: false,
+                error: "Failed to create user.",
+                statusCode: 500
+            });
             return;
         }
 
-        res.status(201).send(User.profileFromUser(createdUser));
+        res.status(201).send({
+            success: true,
+            content: User.profileFromUser(createdUser.content),
+            statusCode: 201
+        });
 
     }
 

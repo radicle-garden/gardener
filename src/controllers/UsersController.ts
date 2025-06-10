@@ -147,7 +147,7 @@ class UsersController {
             const savedUser = await newUser.save();
             if (!savedUser) {
                 logger.warn(`Failed to save user: ${newUser}`);
-                return null;
+                return {success: false, error: `Failed to save user`, content: null, statusCode: 500};
             }
             const user_id = savedUser.id;
 
@@ -155,14 +155,14 @@ class UsersController {
 
             if(! await Email.sendVerificationEmail(savedUser.id.toString(), savedUser.email, savedUser.handle)){
                 logger.warn(`Failed to send email verification code to ${savedUser.email}`);
-                return null;
+                return {success: false, error: `Failed to send verification email`, content: null, statusCode: 500};
             }
 
-            return savedUser;
+            return {success: true, message: `Successfully created user with id: ${user_id}`, content: savedUser, statusCode: 201};
 
         } catch (instErr) {
-            logger.error(`User insert error: ${instErr}`);
-            return null;
+            logger.warn(`User insert error: ${instErr}`);
+            return {success: false, error: `User insert error`, content: null, statusCode: 500};
         }
     }
 
