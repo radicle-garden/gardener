@@ -16,3 +16,6 @@ runtime.env = "development"
 [test]
 # Configure test environment
 root = "src"  # Only scan for tests in the src directory
+
+[test.reporter]
+junit = "test-report/junit.xml"
