@@ -59,11 +59,9 @@ export class User extends BaseEntity implements IUser{
     description: string;
 
     @Column("text", {nullable: true})
-    @IsFQDN()
     avatar_img: string;
 
     @Column("text", {nullable: true})
-    @IsFQDN()
     banner_img: string;
 
     setPassword(password: string) {

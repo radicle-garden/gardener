@@ -25,6 +25,12 @@ class Config {
         const appSecret = process.env.APP_SECRET || 'default_secret_change_me';
         const jwtExpiresIn = process.env.JWT_EXPIRES_IN || '15m';
         const nodeEnv = process.env.NODE_ENV || 'production';
+        const s3Endpoint = process.env.S3_ENDPOINT;
+        const s3Region = process.env.S3_REGION;
+        const s3AccessKeyId = process.env.S3_ACCESS_KEY_ID;
+        const s3SecretAccessKey = process.env.S3_SECRET_ACCESS_KEY;
+        const s3BucketName = process.env.S3_BUCKET_NAME;
+        const s3PublicUrl = process.env.S3_PUBLIC_URL;
 
 
         return {
@@ -40,7 +46,13 @@ class Config {
             emailSenderAddress,
             jwtExpiresIn,
             baseUrl: baseUrl,
-            nodeEnv
+            nodeEnv,
+            s3Endpoint,
+            s3Region,
+            s3AccessKeyId,
+            s3SecretAccessKey,
+            s3BucketName,
+            s3PublicUrl
             // isCORSEnabled,
             // maxUploadLimit,
             // maxParameterLimit,

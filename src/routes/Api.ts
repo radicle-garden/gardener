@@ -17,9 +17,35 @@ router.get('/profile', Passport.isAuthenticated, UsersRouter.getProfile);
 router.put('/profile',
     Passport.isAuthenticated,
     body('description', `The description is optional.`).optional().escape(),
-    body('avatar_img', `The avatar must point to a URL, if provided.`).optional().escape().isURL(),
-    body('banner_img', `The banner must point to a URL, if provided.`).optional().escape().isURL(),
     UsersRouter.updateProfile
+);
+
+// Get presigned URL for avatar upload
+router.post('/profile/avatar/presigned',
+    Passport.isAuthenticated,
+    body('contentType', 'Content type is required').notEmpty(),
+    UsersRouter.getAvatarPresignedUrl
+);
+
+// Update avatar URL after direct upload to S3
+router.put('/profile/avatar',
+    Passport.isAuthenticated,
+    body('fileUrl', 'File URL is required').notEmpty(),
+    UsersRouter.updateAvatar
+);
+
+// Get presigned URL for banner upload
+router.post('/profile/banner/presigned',
+    Passport.isAuthenticated,
+    body('contentType', 'Content type is required').notEmpty(),
+    UsersRouter.getBannerPresignedUrl
+);
+
+// Update banner URL after direct upload to S3
+router.put('/profile/banner',
+    Passport.isAuthenticated,
+    body('fileUrl', 'File URL is required').notEmpty(),
+    UsersRouter.updateBanner
 );
 router.post("/profile/externalNodes/:nodeId", Passport.isAuthenticated, UsersRouter.addUserAlias)
 router.delete("/profile/externalNodes/:nodeId", Passport.isAuthenticated, UsersRouter.removeUserAlias)

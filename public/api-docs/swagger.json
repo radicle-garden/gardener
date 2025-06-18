@@ -254,6 +254,294 @@
         ]
       }
     },
+    "/api/profile/avatar/presigned": {
+      "post": {
+        "summary": "/api/profile/avatar/presigned",
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": true
+                },
+                "content": {
+                  "type": "object",
+                  "properties": {
+                    "presignedUrl": {
+                      "type": "string",
+                      "example": "https://garden-shed-dev.s3.fr-par.scw.cloud/garden-shed-dev/avatars/1-023b4849db687055.jpeg?X-Amz-Acl=public-read&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=SCW0Z2MJQZM1HKRTXXAQ%2F20250611%2Ffr-par%2Fs3%2Faws4_request&X-Amz-Date=20250611T150112Z&X-Amz-Expires=600&X-Amz-SignedHeaders=host&X-Amz-Signature=0a78b04ccfa823c04b454d15197a1c2632f9af1e16e5c90b457c2ff999f95932"
+                    },
+                    "fileUrl": {
+                      "type": "string",
+                      "example": "https://garden-shed-dev.s3.fr-par.scw.cloud/avatars/1-023b4849db687055.jpeg"
+                    }
+                  }
+                },
+                "statusCode": {
+                  "type": "number",
+                  "example": 200
+                }
+              }
+            }
+          }
+        },
+        "tags": [],
+        "produces": [
+          "application/json"
+        ]
+      }
+    },
+    "/api/profile/avatar": {
+      "put": {
+        "summary": "/api/profile/avatar",
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": true
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Successfully updated profile for user 1"
+                },
+                "content": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number",
+                      "example": 1
+                    },
+                    "handle": {
+                      "type": "string",
+                      "example": "yorgos"
+                    },
+                    "email": {
+                      "type": "string",
+                      "example": "yorgo@protonmail.com"
+                    },
+                    "github_account_id": {
+                      "type": "null",
+                      "example": null
+                    },
+                    "description": {
+                      "type": "null",
+                      "example": null
+                    },
+                    "avatar_img": {
+                      "type": "string",
+                      "example": "https://garden-shed-dev.s3.fr-par.scw.cloud/avatars/1-7a0ac60f7d5a12f5.jpeg"
+                    },
+                    "banner_img": {
+                      "type": "null",
+                      "example": null
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "example": "2025-06-11 11:31:36"
+                    },
+                    "deleted": {
+                      "type": "boolean",
+                      "example": false
+                    }
+                  }
+                },
+                "statusCode": {
+                  "type": "number",
+                  "example": 200
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "error": {
+                  "type": "string",
+                  "example": "File size exceeds the limit of 5242880"
+                },
+                "statusCode": {
+                  "type": "number",
+                  "example": 400
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "string",
+              "example": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>ForbiddenError: invalid csrf token<br> &nbsp; &nbsp;at csrf (/Users/yorgos/dev/radicle/projects/gardener/node_modules/csurf/index.js:112:19)<br> &nbsp; &nbsp;at handle (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/layer.js:95:5)<br> &nbsp; &nbsp;at trim_prefix (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/index.js:328:13)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/index.js:286:9)<br> &nbsp; &nbsp;at next (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/index.js:280:10)<br> &nbsp; &nbsp;at urlencodedParser (/Users/yorgos/dev/radicle/projects/gardener/node_modules/body-parser/lib/types/urlencoded.js:103:7)<br> &nbsp; &nbsp;at handle (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/layer.js:95:5)<br> &nbsp; &nbsp;at trim_prefix (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/index.js:328:13)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/index.js:286:9)<br> &nbsp; &nbsp;at next (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/index.js:280:10)<br> &nbsp; &nbsp;at jsonParser (/Users/yorgos/dev/radicle/projects/gardener/node_modules/body-parser/lib/types/json.js:122:7)<br> &nbsp; &nbsp;at handle (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/layer.js:95:5)<br> &nbsp; &nbsp;at trim_prefix (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/index.js:328:13)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/index.js:286:9)<br> &nbsp; &nbsp;at next (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/index.js:280:10)<br> &nbsp; &nbsp;at cookieParser (/Users/yorgos/dev/radicle/projects/gardener/node_modules/cookie-parser/index.js:71:5)<br> &nbsp; &nbsp;at handle (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/layer.js:95:5)<br> &nbsp; &nbsp;at trim_prefix (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/index.js:328:13)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/index.js:286:9)<br> &nbsp; &nbsp;at next (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/index.js:280:10)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express-session/index.js:514:7)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/gardener/node_modules/connect-sqlite3/lib/connect-sqlite3.js:108:17)<br> &nbsp; &nbsp;at replacement (/Users/yorgos/dev/radicle/projects/gardener/node_modules/sqlite3/lib/trace.js:25:27)<br> &nbsp; &nbsp;at replacement (/Users/yorgos/dev/radicle/projects/gardener/node_modules/sqlite3/lib/trace.js:25:27)</pre>\n</body>\n</html>\n"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "error": {
+                  "type": "string",
+                  "example": "Failed to update avatar"
+                },
+                "statusCode": {
+                  "type": "number",
+                  "example": 500
+                }
+              }
+            }
+          }
+        },
+        "tags": [],
+        "produces": [
+          "text/html",
+          "application/json"
+        ]
+      }
+    },
+    "/api/profile/banner/presigned": {
+      "post": {
+        "summary": "/api/profile/banner/presigned",
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": true
+                },
+                "content": {
+                  "type": "object",
+                  "properties": {
+                    "presignedUrl": {
+                      "type": "string",
+                      "example": "https://garden-shed-dev.s3.fr-par.scw.cloud/garden-shed-dev/banners/1-1fcae7ec48c8f07c.png?X-Amz-Acl=public-read&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=SCW0Z2MJQZM1HKRTXXAQ%2F20250611%2Ffr-par%2Fs3%2Faws4_request&X-Amz-Date=20250611T150235Z&X-Amz-Expires=600&X-Amz-SignedHeaders=host&X-Amz-Signature=62e82caff637eb87a582c26f53dacf83b83ec0fc119706f7565d50562b0b03f4"
+                    },
+                    "fileUrl": {
+                      "type": "string",
+                      "example": "https://garden-shed-dev.s3.fr-par.scw.cloud/banners/1-1fcae7ec48c8f07c.png"
+                    }
+                  }
+                },
+                "statusCode": {
+                  "type": "number",
+                  "example": 200
+                }
+              }
+            }
+          }
+        },
+        "tags": [],
+        "produces": [
+          "application/json"
+        ]
+      }
+    },
+    "/api/profile/banner": {
+      "put": {
+        "summary": "/api/profile/banner",
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": true
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Successfully updated profile for user 1"
+                },
+                "content": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number",
+                      "example": 1
+                    },
+                    "handle": {
+                      "type": "string",
+                      "example": "yorgos"
+                    },
+                    "email": {
+                      "type": "string",
+                      "example": "yorgo@protonmail.com"
+                    },
+                    "github_account_id": {
+                      "type": "null",
+                      "example": null
+                    },
+                    "description": {
+                      "type": "null",
+                      "example": null
+                    },
+                    "avatar_img": {
+                      "type": "null",
+                      "example": null
+                    },
+                    "banner_img": {
+                      "type": "string",
+                      "example": "https://shed-dev.s3.fr-par.scw.cloud/banners/1-d4b731b7674fc04e.png"
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "example": "2025-06-17 13:55:45"
+                    },
+                    "deleted": {
+                      "type": "boolean",
+                      "example": false
+                    }
+                  }
+                },
+                "statusCode": {
+                  "type": "number",
+                  "example": 200
+                }
+              }
+            }
+          }
+        },
+        "tags": [],
+        "produces": [
+          "application/json"
+        ]
+      }
+    },
     "/api/profile/externalNodes/{nodeId}": {
       "post": {
         "summary": "/api/profile/externalNodes/{nodeId}",
@@ -352,7 +640,8 @@
         },
         "tags": [],
         "produces": [
-          "text/plain"
+          "text/plain",
+          "text/html"
         ]
       }
     },
@@ -457,8 +746,26 @@
           "application/json"
         ],
         "parameters": [],
-        "responses": {},
-        "tags": []
+        "responses": {
+          "302": {
+            "description": "Found",
+            "schema": {
+              "type": "string",
+              "example": "<p>Found. Redirecting to /login</p>"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "string",
+              "example": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>ForbiddenError: invalid csrf token<br> &nbsp; &nbsp;at csrf (/Users/yorgos/dev/radicle/projects/gardener/node_modules/csurf/index.js:112:19)<br> &nbsp; &nbsp;at handle (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/layer.js:95:5)<br> &nbsp; &nbsp;at trim_prefix (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/index.js:328:13)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/index.js:286:9)<br> &nbsp; &nbsp;at next (/Users/yorgos/dev/radicle/projects/gardener/node_modules/express/lib/router/index.js:280:10)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/gardener/node_modules/body-parser/lib/read.js:137:5)<br> &nbsp; &nbsp;at runInAsyncScope (node:async_hooks:140:23)<br> &nbsp; &nbsp;at invokeCallback (/Users/yorgos/dev/radicle/projects/gardener/node_modules/raw-body/index.js:238:16)<br> &nbsp; &nbsp;at done (/Users/yorgos/dev/radicle/projects/gardener/node_modules/raw-body/index.js:227:7)<br> &nbsp; &nbsp;at onEnd (/Users/yorgos/dev/radicle/projects/gardener/node_modules/raw-body/index.js:287:7)<br> &nbsp; &nbsp;at emit (node:events:90:22)<br> &nbsp; &nbsp;at endReadableNT (internal:streams/readable:862:50)<br> &nbsp; &nbsp;at processTicksAndRejections (native:7:39)</pre>\n</body>\n</html>\n"
+            }
+          }
+        },
+        "tags": [],
+        "produces": [
+          "text/html"
+        ]
       }
     },
     "/api/users/{userId}": {

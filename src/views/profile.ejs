@@ -11,24 +11,63 @@
         padding: 20px;
         font-family: Arial, sans-serif;
       }
+      .banner-container {
+        position: relative;
+        width: 100%;
+        margin-bottom: 20px;
+      }
       .banner-img {
         width: 100%;
         height: 200px;
         object-fit: cover;
         border-radius: 8px;
-        margin-bottom: 20px;
+      }
+      .edit-banner-btn {
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        background-color: rgba(76, 175, 80, 0.8);
+        color: white;
+        border: none;
+        border-radius: 4px;
+        padding: 6px 12px;
+        cursor: pointer;
+        font-size: 14px;
+        z-index: 10;
       }
       .profile-header {
         display: flex;
         align-items: center;
         margin-bottom: 30px;
       }
-      .avatar {
+      .avatar-container {
+        position: relative;
         width: 120px;
         height: 120px;
+        margin-right: 20px;
+      }
+      .avatar {
+        width: 100%;
+        height: 100%;
         border-radius: 50%;
         object-fit: cover;
-        margin-right: 20px;
+      }
+      .edit-avatar-btn {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(76, 175, 80, 0.8);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 14px;
+        z-index: 10;
       }
       .user-info {
         flex-grow: 1;
@@ -124,6 +163,29 @@
         color: #333;
         border: 1px solid #ddd;
       }
+      .image-upload-container {
+        margin-top: 20px;
+        padding: 15px;
+        background-color: #f9f9f9;
+        border-radius: 8px;
+      }
+      .image-upload-title {
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+      .image-upload-form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .image-upload-form input[type="file"] {
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+      }
+      .image-upload-form button {
+        align-self: flex-start;
+      }
     </style>
 </head>
 <body>
@@ -136,19 +198,29 @@
         </form>
     </div>
 
-    <% if (user.banner_img) { %>
-        <img src="<%= user.banner_img %>" alt="Profile Banner" class="banner-img">
-    <% } else { %>
-        <img src="https://media.istockphoto.com/id/2151094353/photo/rainbow-colored-fruits-and-vegetables-banner.jpg?s=2048x2048&w=is&k=20&c=H_LIor7qA4LgciG4vCPEedLTEhLCLMLBRWyvbRQtJ4k=" alt="Default Banner" class="banner-img">
-    <% } %>
+    <div class="banner-container">
+        <% if (user.banner_img) { %>
+            <img src="<%= user.banner_img %>" alt="Profile Banner" class="banner-img">
+        <% } else { %>
+            <img src="https://media.istockphoto.com/id/2151094353/photo/rainbow-colored-fruits-and-vegetables-banner.jpg?s=2048x2048&w=is&k=20&c=H_LIor7qA4LgciG4vCPEedLTEhLCLMLBRWyvbRQtJ4k=" alt="Default Banner" class="banner-img">
+        <% } %>
+        <button type="button" class="edit-banner-btn" onclick="document.getElementById('banner-file').click()">Edit</button>
+        <input type="file" id="banner-file" name="banner_img" accept="image/*" style="display: none;" onchange="uploadBanner()">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    </div>
 
 
     <div class="profile-header">
-        <% if (user.avatar_img) { %>
-            <img src="<%= user.avatar_img %>" alt="Profile Avatar" class="avatar">
-        <% } else { %>
-            <img src="/images/default-avatar.png" alt="Default Avatar" class="avatar">
-        <% } %>
+        <div class="avatar-container">
+            <% if (user.avatar_img) { %>
+                <img src="<%= user.avatar_img %>" alt="Profile Avatar" class="avatar">
+            <% } else { %>
+                <img src="/images/default-avatar.png" alt="Default Avatar" class="avatar">
+            <% } %>
+            <button type="button" class="edit-avatar-btn" onclick="document.getElementById('avatar-file').click()">+</button>
+            <input type="file" id="avatar-file" name="avatar_img" accept="image/*" style="display: none;" onchange="uploadAvatar()">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        </div>
 
         <div class="user-info">
             <div class="handle">@<%= user.handle %></div>
@@ -180,6 +252,7 @@
             <span class="detail-label">Member Since:</span>
             <%= new Date(user.created_at).toLocaleDateString() %>
         </div>
+
     </div>
 </div>
 
@@ -225,6 +298,174 @@
         console.error('Error updating description:', error);
         alert('Failed to update description. Please try again.');
       });
+  }
+
+  function uploadAvatar() {
+    const fileInput = document.getElementById('avatar-file');
+    if (!fileInput.files || fileInput.files.length === 0) {
+      return; // No need for alert as this is triggered by file selection
+    }
+
+    const file = fileInput.files[0];
+
+    // Show loading indicator or disable button
+    const editBtn = document.querySelector('.edit-avatar-btn');
+    const originalText = editBtn.textContent;
+    editBtn.textContent = '...';
+    editBtn.disabled = true;
+
+    // Step 1: Get a presigned URL for the upload
+    fetch('/api/profile/avatar/presigned', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'CSRF-Token': '<%= csrfToken %>'
+      },
+      body: JSON.stringify({
+        contentType: file.type
+      })
+    })
+    .then(response => {
+      if (response.ok) {
+        return response.json();
+      }
+      throw new Error('Failed to get presigned URL');
+    })
+    .then(data => {
+      const { presignedUrl, fileUrl } = data.content;
+
+      // Step 2: Upload the file directly to S3 using the presigned URL
+      return fetch(presignedUrl, {
+        method: 'PUT',
+        body: file,
+        headers: {
+          'Content-Type': file.type
+        }
+      }).then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to upload to S3');
+        }
+        return fileUrl;
+      });
+    })
+    .then(fileUrl => {
+      // Step 3: Update the user profile with the new file URL
+      return fetch('/api/profile/avatar', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'CSRF-Token': '<%= csrfToken %>'
+        },
+        body: JSON.stringify({
+          fileUrl: fileUrl
+        })
+      });
+    })
+    .then(response => {
+      if (response.ok) {
+        return response.json();
+      }
+      throw new Error('Failed to update profile');
+    })
+    .then(data => {
+      // Update the avatar image on the page
+      const avatarImg = document.querySelector('.avatar');
+      avatarImg.src = data.content.avatar_img;
+      // Restore button
+      editBtn.textContent = originalText;
+      editBtn.disabled = false;
+    })
+    .catch(error => {
+      console.error('Error uploading avatar:', error);
+      alert('Failed to upload avatar. Please try again.');
+      // Restore button
+      editBtn.textContent = originalText;
+      editBtn.disabled = false;
+    });
+  }
+
+  function uploadBanner() {
+    const fileInput = document.getElementById('banner-file');
+    if (!fileInput.files || fileInput.files.length === 0) {
+      return; // No need for alert as this is triggered by file selection
+    }
+
+    const file = fileInput.files[0];
+
+    // Show loading indicator or disable button
+    const editBtn = document.querySelector('.edit-banner-btn');
+    const originalText = editBtn.textContent;
+    editBtn.textContent = 'Uploading...';
+    editBtn.disabled = true;
+
+    // Step 1: Get a presigned URL for the upload
+    fetch('/api/profile/banner/presigned', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'CSRF-Token': '<%= csrfToken %>'
+      },
+      body: JSON.stringify({
+        contentType: file.type
+      })
+    })
+    .then(response => {
+      if (response.ok) {
+        return response.json();
+      }
+      throw new Error('Failed to get presigned URL');
+    })
+    .then(data => {
+      const { presignedUrl, fileUrl } = data.content;
+
+      // Step 2: Upload the file directly to S3 using the presigned URL
+      return fetch(presignedUrl, {
+        method: 'PUT',
+        body: file,
+        headers: {
+          'Content-Type': file.type
+        }
+      }).then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to upload to S3');
+        }
+        return fileUrl;
+      });
+    })
+    .then(fileUrl => {
+      // Step 3: Update the user profile with the new file URL
+      return fetch('/api/profile/banner', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'CSRF-Token': '<%= csrfToken %>'
+        },
+        body: JSON.stringify({
+          fileUrl: fileUrl
+        })
+      });
+    })
+    .then(response => {
+      if (response.ok) {
+        return response.json();
+      }
+      throw new Error('Failed to update profile');
+    })
+    .then(data => {
+      // Update the banner image on the page
+      const bannerImg = document.querySelector('.banner-img');
+      bannerImg.src = data.content.banner_img;
+      // Restore button
+      editBtn.textContent = originalText;
+      editBtn.disabled = false;
+    })
+    .catch(error => {
+      console.error('Error uploading banner:', error);
+      alert('Failed to upload banner. Please try again.');
+      // Restore button
+      editBtn.textContent = originalText;
+      editBtn.disabled = false;
+    });
   }
 
   // Initialize display/hide states on page load
