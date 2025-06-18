@@ -16,12 +16,14 @@ class Config {
         const systemdUnitsPath = process.env.SYSTEMD_UNITS_PATH;
         const databaseStoragePath = process.env.DATABASE_STORAGE_PATH;
         const radBinaryPath = process.env.RAD_BINARY_PATH || 'rad';
+        const host = process.env.HOST || '0.0.0.0';
         const port = process.env.PORT || 3000;
         const apiPrefix = process.env.API_PREFIX || 'api';
         const logLevel = process.env.LOG_LEVEL || 'info';
         const resendApiKey = process.env.RESEND_API_KEY;
         const emailSenderAddress = process.env.EMAIL_SENDER_ADDRESS;
         const baseUrl = process.env.BASE_URL;
+        const allowedOrigins = process.env.ALLOWED_ORIGINS || ['http://localhost:5173'];
         const appSecret = process.env.APP_SECRET || 'default_secret_change_me';
         const jwtExpiresIn = process.env.JWT_EXPIRES_IN || '15m';
         const nodeEnv = process.env.NODE_ENV || 'production';
@@ -37,6 +39,7 @@ class Config {
             appSecret,
             apiPrefix,
             databaseStoragePath,
+            host,
             port,
             profileStoragePath,
             radBinaryPath,
@@ -45,7 +48,8 @@ class Config {
             resendApiKey,
             emailSenderAddress,
             jwtExpiresIn,
-            baseUrl: baseUrl,
+            baseUrl,
+            allowedOrigins,
             nodeEnv,
             s3Endpoint,
             s3Region,

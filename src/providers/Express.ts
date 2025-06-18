@@ -9,6 +9,7 @@ import session from "express-session";
 import {fileURLToPath} from "url";
 import path from "path";
 import cookieParser from "cookie-parser";
+import cors from "cors";
 import csrf from "csurf";
 import Passport from "./Passport.ts";
 import expressOasGenerator, { SPEC_OUTPUT_FILE_BEHAVIOR, HandleResponsesOptions } from 'express-oas-generator';
@@ -94,6 +95,10 @@ class Express {
         this.express.use(cookieParser());
         this.express.use(express.json());
         this.express.use(express.urlencoded({extended: true}));
+        this.express.use(cors({
+            origin: Config.config().allowedOrigins,
+            credentials: true,
+        }))
 
         this.express.use(csrf());
 
@@ -130,7 +135,7 @@ class Express {
     public init (): any {
 
         const port = Config.config().port;
-        const host = '0.0.0.0';
+        const host = Config.config().host;
 
         // Registering Exception / Error Handlers
         // this.express.use(ExceptionHandler.logErrors);

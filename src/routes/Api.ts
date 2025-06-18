@@ -13,6 +13,10 @@ import {body, param, query} from "express-validator";
 
 const router = Router();
 
+router.get('/csrf-token', (req, res) => {
+    res.json({ csrfToken: req.csrfToken() });
+});
+
 router.get('/profile', Passport.isAuthenticated, UsersRouter.getProfile);
 router.put('/profile',
     Passport.isAuthenticated,
@@ -67,13 +71,18 @@ router.delete("/profile/externalNodes/:nodeId", Passport.isAuthenticated, UsersR
  * When authentication fails, the user will be re-prompted to login and shown
  * a message informing them of what went wrong.
  */
-router.post('/login/password', passport.authenticate(
+router.post('/login/password', (req, res, next) => {
+    passport.authenticate(
     'local',
-    {
-        successReturnToOrRedirect: '/profile',
-        failureRedirect: '/login',
-        failureMessage: true
-    }));
+    (err, user, info) => {
+        if (err) return next(err);
+        if (!user) return res.status(401).json({ message: info?.message }).end();
+        req.logIn(user, (err) => {
+            if (err) return next(err);
+            return res.json({ success: true, content: user }).end();
+        })
+    })(req, res, next);
+});
 
 /* POST /signup
  *
