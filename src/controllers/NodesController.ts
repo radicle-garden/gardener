@@ -58,17 +58,59 @@ class NodesController {
                 fs.mkdirSync(node.getRadHome(), { recursive: true });
                 await execAsync(`mv ${temporary_rad_home}/* ${node.getRadHome()}/`);
 
+                let templateResult: { success: boolean; error?: undefined; } | { success: boolean; error: any; };
 
-                // create radicle-node config file
-                const template = await NodesController.writeTemplateToFile('./radicle-node_quadlet.container.template', Config.config().systemdUnitsPath + `/${nodeAlias}.container`, {
-                    rad_home: node.getRadHome(),
-                    rad_user: nodeAlias,
-                    rad_port: rad_port
-                });
+                // Check if running on macOS or Linux
+                if (process.platform === 'darwin') {
+                    // macOS - use launchd template
+                    // For macOS, we need to place the plist in ~/Library/LaunchAgents/ for a user-level service
+                    const launchAgentsDir = `${process.env.HOME}/Library/LaunchAgents`;
 
-                if (!template.success) {
-                    logger.warn(`failed to write quadlet file`);
-                    return null;
+                    // Ensure log directories exist
+                    fs.mkdirSync(`${node.getRadHome()}`, { recursive: true });
+
+                    //ensure script that actually runs the node is copied over in some known (to the app) location
+                    fs.copyFileSync('./scripts/run_node.sh', Config.config().systemdUnitsPath + '/run_node.sh')
+
+                    templateResult = await NodesController.writeTemplateToFile('./radicle-node_launchd.plist.template', `${launchAgentsDir}/${nodeAlias}.plist`, {
+                        script_path: Config.config().systemdUnitsPath + '/run_node.sh',
+                        rad_user: nodeAlias,
+                        rad_home: node.getRadHome(),
+                        rad_port: rad_port
+                    });
+
+                    if (!templateResult.success) {
+                        logger.warn(`failed to write launchd plist file`);
+                        return null;
+                    }
+
+                    // Set proper permissions for the plist file (644) - this is (surprisingly!!) important for launchd to be able to launch it correctly
+                    try {
+                        await execAsync(`chmod 644 ${launchAgentsDir}/${nodeAlias}.plist`);
+                    } catch (chmodErr) {
+                        logger.warn(`failed to set permissions on plist file: ${chmodErr}`);
+                    }
+
+                    // Load the plist file with launchctl - this is what actually starts the node
+                    try {
+                        await execAsync(`launchctl load ${launchAgentsDir}/${nodeAlias}.plist`);
+                        logger.info(`Successfully loaded launchd service for ${nodeAlias}`);
+                    } catch (loadErr) {
+                        logger.warn(`Failed to load launchd service: ${loadErr}`);
+                        return null;
+                    }
+                } else {
+                    // Linux - use quadlet template
+                    templateResult = await NodesController.writeTemplateToFile('./radicle-node_quadlet.container.template', Config.config().systemdUnitsPath + `/${nodeAlias}.container`, {
+                        rad_home: node.getRadHome(),
+                        rad_user: nodeAlias,
+                        rad_port: rad_port
+                    });
+
+                    if (!templateResult.success) {
+                        logger.warn(`failed to write quadlet file`);
+                        return null;
+                    }
                 }
 
                 return node;
@@ -167,12 +209,29 @@ class NodesController {
                 return {success: false, error: `No node found with node_id: ${nodeId}`, statusCode: 404};
             }
 
-            // Delete systemd container file
-            const quadletFile = `${Config.config().systemdUnitsPath}/${node.alias}.container`;
+            // Delete service file (quadlet for Linux, plist for macOS)
+            let serviceFile: fs.PathLike;
+            if (process.platform === 'darwin') {
+                // For macOS, the plist is in ~/Library/LaunchAgents/
+                serviceFile = `${process.env.HOME}/Library/LaunchAgents/${node.alias}.plist`;
+
+                // Try to unload the service first
+                try {
+                    await execAsync(`launchctl unload ${serviceFile}`);
+                    logger.info(`Successfully unloaded launchd service for ${node.alias}`);
+                } catch (unloadErr) {
+                    logger.warn(`Failed to unload launchd service: ${unloadErr}`);
+                    // Continue with deletion even if unload fails
+                }
+            } else {
+                serviceFile = `${Config.config().systemdUnitsPath}/${node.alias}.container`;
+            }
+
             try {
-                fs.unlinkSync(quadletFile);
+                fs.unlinkSync(serviceFile);
             } catch (err) {
-                logger.warn(`Failed to delete quadlet file: ${quadletFile}`, err);
+                const fileType = process.platform === 'darwin' ? 'launchd plist' : 'quadlet';
+                logger.warn(`Failed to delete ${fileType} file: ${serviceFile}`, err);
                 return {success: false, error: `Failed to stop radicle node ${nodeId}`, statusCode: 500};
             }
 
@@ -396,7 +455,9 @@ class NodesController {
                 const fetchOption = fetchNode ? `--from ${fetchNode}` : '';
                 const scopeOption = seedingScope ? `--scope ${seedingScope}` : '';
 
-                const {stdout: output} = await execAsync(`${rad_binary} ${action} ${repositoryId} ${fetchOption} ${scopeOption}`, {env});
+                const containerPackaging = (process.platform === 'darwin') ? `podman exec ${node.alias}-node` : "";
+
+                const {stdout: output} = await execAsync(`${containerPackaging} ${rad_binary} ${action} ${repositoryId} ${fetchOption} ${scopeOption}`, {env});
 
                 logger.debug(`${action}ing output: ${output}`);
 
@@ -475,14 +536,14 @@ class NodesController {
 
             for (const key in data) {
                 const regex = new RegExp(`\\$\\{${key}\\}`, 'g');
-                template = template.replace(regex, data[key]);
+                template = template.replaceAll(regex, data[key]);
             }
 
             await writeFile(outputPath, template, 'utf8');
-            logger.debug('Quadlet file written successfully!');
+            logger.debug('Service configuration file written successfully!');
             return { success: true };
         } catch (err) {
-            logger.error('Error writing quadlet template:', err);
+            logger.error('Error writing service configuration template:', err);
             return { success: false, error: err };
         }
     }

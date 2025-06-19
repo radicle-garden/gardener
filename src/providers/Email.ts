@@ -41,7 +41,8 @@ class Email {
             { expiresIn: Config.config().jwtExpiresIn as jwt.SignOptions['expiresIn'] }
         )
 
-        const url = Email.buildVerificationLink(token)
+        const url = Email.buildVerificationLink(token);
+        logger.debug(`Verification link: ${url}`);
 
         const VERIFICATION_EMAIL_SUBJECT = `[Radicle Garden] Please verify your email address.`;
         const VERIFICATION_EMAIL_BODY = `
