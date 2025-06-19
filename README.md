@@ -2,6 +2,11 @@
 
 The API behind radicle.garden, the managed radicle service. This project uses [Bun](https://bun.sh) as the JavaScript runtime.
 
+This API performs the following tasks:
+- Auth
+- User Management
+- Spinning up Radicle nodes on behalf of users
+
 ## Dev
 
 0. `bun install`
