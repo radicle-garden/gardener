@@ -53,9 +53,11 @@ export default defineConfig({
 
 
   /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'bun run server',
-  //   url: 'http://localhost:3000',
-  //   reuseExistingServer: !process.env.CI,
-  // },
+  webServer: {
+    command: 'bun run dev',
+    url: 'http://localhost:3000/login',
+    reuseExistingServer: !process.env.CI,
+    stdout: 'pipe',
+    stderr: 'pipe',
+  },
 });

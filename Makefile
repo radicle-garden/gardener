@@ -20,5 +20,5 @@ run: clean
 	bun run dev
 
 .PHONY: test
-test:
+test: clean
 	bunx playwright test
