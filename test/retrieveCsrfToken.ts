@@ -1,14 +1,16 @@
 import {APIRequestContext, expect} from "@playwright/test";
 
 export async function retrieveCsrfToken(request: APIRequestContext, urlPath: string) {
-    // Get CSRF token from login page
-    const loginPageResponse = await request.get(urlPath);
-    expect(loginPageResponse.ok()).toBeTruthy();
-    const loginPageHtml = await loginPageResponse.text();
+    // Note: urlPath parameter is kept for backward compatibility but is no longer used
+    // as we now use the dedicated API endpoint for retrieving CSRF tokens
 
-    // Extract CSRF token from the login page
-    const csrfMatch = loginPageHtml.match(/<input[^>]*name="_csrf"[^>]*value="([^"]*)"[^>]*>/);
-    let csrfToken = csrfMatch ? csrfMatch[1] : '';
+    // Get CSRF token from the dedicated API endpoint
+    const csrfResponse = await request.get('/api/csrf-token');
+    expect(csrfResponse.ok()).toBeTruthy();
+
+    // Extract CSRF token from the JSON response
+    const responseData = await csrfResponse.json();
+    const csrfToken = responseData.csrfToken;
     expect(csrfToken).toBeTruthy();
     return csrfToken;
 }

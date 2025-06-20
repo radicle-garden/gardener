@@ -26,7 +26,7 @@ setup('authenticate', async ({ request }) => {
             },
             headers: { 'Content-Type': 'application/json' }
         });
-        expect(signupResponse.ok()).toBeTruthy();
+        expect(signupResponse.status()).toBe(201);
 
         // Create and send email verification token
         const verificationToken = jwt.sign(

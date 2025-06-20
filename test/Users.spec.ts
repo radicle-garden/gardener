@@ -1,5 +1,6 @@
 import {expect, test} from "@playwright/test";
 import {retrieveCsrfToken} from "./retrieveCsrfToken";
+import Config from "../src/providers/Config";
 
 const TEST_USER = {
     email: 'test-user@example.com',
@@ -31,24 +32,123 @@ test.describe('API Tests', () => {
             expect(profileData).toHaveProperty('content.handle', TEST_USER.handle);
         });
 
-        test('should update user profile', async ({ request }) => {
-            const response = await request.put(`/api/profile`, {
+    });
+
+    test.describe('User Profile', () => {
+        let csrfToken: string;
+
+        test.beforeEach(async ({ request }) => {
+            csrfToken = await retrieveCsrfToken(request, '/profile');
+        });
+
+
+        test('should update profile fields', async ({ request }) => {
+            const descResponse = await request.put(`/api/profile`, {
                 data: {
                     description: 'Test description',
-                    avatar_img: 'test_avatar.jpg',
-                    banner_img: 'test_banner.jpg',
                     _csrf: csrfToken
                 },
             });
 
-            expect(response.ok()).toBeTruthy();
-            const profileData = await response.json();
+            expect(descResponse.status()).toBe(200);
+            const descData = await descResponse.json();
+            expect(descData).toHaveProperty('success', true);
+
+            // Then update the avatar
+            const avatarResponse = await request.put(`/api/profile/avatar`, {
+                data: {
+                    fileUrl: `${Config.config().s3PublicUrl}/${Config.config().s3BucketName}/avatars/test_avatar.jpg`,
+                    _csrf: csrfToken
+                },
+            });
+            expect(avatarResponse.status()).toBe(200);
+            const avatarData = await avatarResponse.json();
+            expect(avatarData).toHaveProperty('success', true);
+
+
+            // Then update the banner
+            const bannerResponse = await request.put(`/api/profile/banner`, {
+                data: {
+                    fileUrl: `${Config.config().s3PublicUrl}/${Config.config().s3BucketName}/avatars/test_banner.jpg`,
+                    _csrf: csrfToken
+                },
+            });
+            expect(bannerResponse.status()).toBe(200);
+            const bannerData = await bannerResponse.json();
+            expect(bannerData).toHaveProperty('success', true);
+
+
+            // Finally, get the profile to verify all updates
+            const profileResponse = await request.get(`/api/profile`);
+            expect(profileResponse.status()).toBe(200);
+            const profileData = await profileResponse.json();
             expect(profileData).toHaveProperty('success', true);
             expect(profileData.content.description).toBe('Test description');
-            expect(profileData.content.avatar_img).toBe('test_avatar.jpg');
-            expect(profileData.content.banner_img).toBe('test_banner.jpg');
+            expect(profileData.content.avatar_img).toBe(`${Config.config().s3PublicUrl}/${Config.config().s3BucketName}/avatars/test_avatar.jpg`);
+            expect(profileData.content.banner_img).toBe(`${Config.config().s3PublicUrl}/${Config.config().s3BucketName}/avatars/test_banner.jpg`);
         });
 
+
+        test('should get presigned URL for avatar upload', async ({ request }) => {
+            const response = await request.post(`/api/profile/avatar/presigned`, {
+                data: {
+                    contentType: 'image/jpeg',
+                    _csrf: csrfToken
+                }
+            });
+
+            expect(response.ok()).toBeTruthy();
+            const data = await response.json();
+            expect(data).toHaveProperty('success', true);
+            expect(data).toHaveProperty('content.presignedUrl');
+            expect(data).toHaveProperty('content.fileUrl');
+            expect(data.content.presignedUrl).toContain('avatars/');
+            expect(data.content.fileUrl).toContain('avatars/');
+        });
+
+        test('should get presigned URL for banner upload', async ({ request }) => {
+            const response = await request.post(`/api/profile/banner/presigned`, {
+                data: {
+                    contentType: 'image/png',
+                    _csrf: csrfToken
+                }
+            });
+
+            expect(response.ok()).toBeTruthy();
+            const data = await response.json();
+            expect(data).toHaveProperty('success', true);
+            expect(data).toHaveProperty('content.presignedUrl');
+            expect(data).toHaveProperty('content.fileUrl');
+            expect(data.content.presignedUrl).toContain('banners/');
+            expect(data.content.fileUrl).toContain('banners/');
+        });
+
+        test('should reject non-image content types for avatar', async ({ request }) => {
+            const response = await request.post(`/api/profile/avatar/presigned`, {
+                data: {
+                    contentType: 'application/pdf',
+                    _csrf: csrfToken
+                }
+            });
+
+            expect(response.status()).toBe(400);
+            const data = await response.json();
+            expect(data).toHaveProperty('success', false);
+            expect(data).toHaveProperty('error', 'Only image files are allowed');
+        });
+
+        test('should reject missing content type for banner', async ({ request }) => {
+            const response = await request.post(`/api/profile/banner/presigned`, {
+                data: {
+                    _csrf: csrfToken
+                }
+            });
+
+            expect(response.status()).toBe(400);
+            const data = await response.json();
+            expect(data).toHaveProperty('success', false);
+            expect(data).toHaveProperty('error', 'Content type is required');
+        });
     });
 
     test.describe('User and Node Management', () => {
@@ -89,7 +189,7 @@ test.describe('API Tests', () => {
                 },
             });
 
-            expect(removeAliasResponse.ok()).toBeTruthy();
+            expect(removeAliasResponse.status()).toBe(200);
             const removeAliasData = await removeAliasResponse.json();
             expect(removeAliasData).toHaveProperty('success', true);
 
@@ -99,7 +199,7 @@ test.describe('API Tests', () => {
         test('should get pinned repositories', async ({ request }) => {
             const response = await request.get(`/api/nodes/${NODE_ID}/pinned`);
 
-            expect(response.ok()).toBeTruthy();
+            expect(response.status()).toBe(200);
             const pinnedRepos = await response.json();
             expect(Array.isArray(pinnedRepos.content)).toBeTruthy();
         });
@@ -135,7 +235,7 @@ test.describe('API Tests', () => {
         test('should get node config', async ({ request }) => {
             const response = await request.get(`/api/nodes/${NODE_ID}/config`);
 
-            expect(response.ok()).toBeTruthy();
+            expect(response.status()).toBe(200);
             const configData = await response.json();
             expect(configData).toHaveProperty('success', true);
             expect(configData).toHaveProperty('content.node');

@@ -512,7 +512,7 @@ class NodesController {
                 }
 
             } catch (cliError) {
-                logger.error(`Failed to execute ${action} command:`, cliError.message || cliError);
+                logger.error(`Failed to execute ${action} command: ${cliError}`);
                 return {
                     success: false,
                     error: `Failed to execute ${action} command for repository ${repositoryId} by node ${nodeId}`,

@@ -1,5 +1,5 @@
 import {BaseEntity, Column, Entity, OneToMany, PrimaryGeneratedColumn} from "typeorm"
-import {IsBoolean, IsDate, IsEmail, IsFQDN, IsInt, IsString,} from "class-validator"
+import {IsBoolean, IsDate, IsDateString, IsEmail, IsFQDN, IsInt, IsOptional, IsString, IsUrl,} from "class-validator"
 import type {Node} from "./Node";
 import bcrypt from "bcrypt";
 import crypto from 'crypto';
@@ -41,11 +41,13 @@ export class User extends BaseEntity implements IUser{
     nodes: Node[]
 
     @Column("date", { default: () => "datetime('now')"})
-    @IsDate()
+    // FIXME: enable the below validation
+    // @IsDate()
     created_at: Date;
 
     @Column("integer", {nullable: true})
     @IsInt()
+    @IsOptional()
     github_account_id: number
 
     @Column("boolean", {default: false})
@@ -59,9 +61,13 @@ export class User extends BaseEntity implements IUser{
     description: string;
 
     @Column("text", {nullable: true})
+    @IsUrl()
+    @IsOptional()
     avatar_img: string;
 
     @Column("text", {nullable: true})
+    @IsUrl()
+    @IsOptional()
     banner_img: string;
 
     setPassword(password: string) {

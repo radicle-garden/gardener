@@ -22,7 +22,7 @@ class UsersRouter {
         }
 
         const createdUser = await UsersController.createNewUser(req.body.handle, req.body.email, req.body.password);
-        if(!createdUser) {
+        if(!createdUser.success) {
             res.status(500).send({
                 success: false,
                 error: "Failed to create user.",

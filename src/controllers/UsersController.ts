@@ -6,6 +6,7 @@ import Email from "../providers/Email.ts";
 import jwt, {JwtPayload} from "jsonwebtoken";
 import Config from "../providers/Config.ts";
 import NodesController from "./NodesController.ts";
+import {validate} from "class-validator";
 
 // import {App} from "octokit";
 
@@ -103,7 +104,19 @@ class UsersController {
             dbUser.avatar_img = user.avatar_img;
             dbUser.description = user.description;
 
-            await AppDataSource.manager.save(dbUser);
+            const errors = await validate(dbUser)
+            if (errors.length > 0) {
+                logger.warn(`Failed to update profile for user ${user.id}:`, errors);
+                return {
+                    success: false,
+                    error: `Failed to update profile for user ${user.id}`,
+                    content: errors,
+                    statusCode: 400
+                };
+            } else {
+                await AppDataSource.manager.save(dbUser);
+            }
+
             logger.debug(`Successfully updated profile for user ${user.id}`);
 
             return {
@@ -138,27 +151,39 @@ class UsersController {
     public static async createNewUser(handle: string, email: string, password: string) {
         try {
 
-            logger.debug(`Creating user with handle: ${handle} and email: ${email}`);
             const newUser = new User();
             newUser.handle = handle;
             newUser.setEmail(email);
             newUser.setPassword(password);
+            newUser.deleted = false;
+            logger.debug(`Creating user with handle: ${handle} and email: ${email}`);
 
-            const savedUser = await newUser.save();
-            if (!savedUser) {
-                logger.warn(`Failed to save user: ${newUser}`);
-                return {success: false, error: `Failed to save user`, content: null, statusCode: 500};
-            }
-            const user_id = savedUser.id;
+            const errors = await validate(newUser)
+            if (errors.length > 0) {
+                logger.warn(`New user validation error: ${errors}`);
+                return {success: false, error: `New user validation error: ${errors}`, content: null,  statusCode: 400};
+            } else {
+                const savedUser = await newUser.save();
+                if (!savedUser) {
+                    logger.warn(`Failed to save user: ${newUser}`);
+                    return {success: false, error: `Failed to save user`, content: null, statusCode: 500};
+                }
+                const user_id = savedUser.id;
 
             logger.info(`New user: ${savedUser.email} signed up with id: ${user_id}`);
 
-            if(! await Email.sendVerificationEmail(savedUser.id.toString(), savedUser.email, savedUser.handle)){
-                logger.warn(`Failed to send email verification code to ${savedUser.email}`);
-                return {success: false, error: `Failed to send verification email`, content: null, statusCode: 500};
-            }
+                if (!await Email.sendVerificationEmail(savedUser.id.toString(), savedUser.email, savedUser.handle)) {
+                    logger.warn(`Failed to send email verification code to ${savedUser.email}`);
+                    return {success: false, error: `Failed to send verification email`, content: null, statusCode: 500};
+                }
 
-            return {success: true, message: `Successfully created user with id: ${user_id}`, content: savedUser, statusCode: 201};
+                return {
+                    success: true,
+                    message: `Successfully created user with id: ${user_id}`,
+                    content: savedUser,
+                    statusCode: 201
+                };
+            }
 
         } catch (instErr) {
             logger.warn(`User insert error: ${instErr}`);
