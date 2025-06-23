@@ -1,6 +1,7 @@
 import express from "express";
 import logger from "../middleware/Log.ts";
 import NodesController from "../controllers/NodesController.ts";
+import {User} from "../entity/User.ts";
 
 class NodesRouter {
     public static async deleteNode(req: express.Request, res: express.Response): Promise<void> {
@@ -34,6 +35,13 @@ class NodesRouter {
     public static async getNode(req: express.Request, res: express.Response) {
         const nodeId = req.params.nodeId;
         const result = await NodesController.getNodeById(nodeId);
+        res.status(result.statusCode).json(result);
+
+    }
+    public static async getNodeStatus(req: express.Request, res: express.Response) {
+        const nodeId = req.params.nodeId;
+        const user = req.user as User;
+        const result = await NodesController.getNodeStatusById(nodeId, user);
         res.status(result.statusCode).json(result);
 
     }

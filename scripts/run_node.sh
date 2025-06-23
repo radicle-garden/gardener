@@ -15,7 +15,7 @@ fi
 LOG_FILE="${RAD_HOME}/node.log"
 
 echo "Starting container..." >> "$LOG_FILE"
-podman run \
+/opt/podman/bin/podman run \
     --platform linux/amd64 \
     --name ${RAD_USER}-node \
     --publish ${PORT}:8776 \

@@ -38,7 +38,7 @@
               "text/html": {
                 "schema": {
                   "type": "string",
-                  "example": "<!doctype html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Express • TodoMVC</title>\n    <link rel=\"stylesheet\" href=\"/css/base.css\">\n    <link rel=\"stylesheet\" href=\"/css/index.css\">\n    <link rel=\"stylesheet\" href=\"/css/login.css\">\n\n    <head>\n        <meta charset=\"utf-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n        <title>Express • TodoMVC</title>\n        <link rel=\"stylesheet\" href=\"/css/base.css\">\n        <link rel=\"stylesheet\" href=\"/css/index.css\">\n        <link rel=\"stylesheet\" href=\"/css/login.css\">\n    </head>\n</head>\n<body>\n<section class=\"prompt\">\n    <h3>Radicle Garden</h3>\n    <h1>Sign in</h1>\n\n    <!-- Message containers -->\n    <div id=\"errorMessage\" class=\"message error-message\"></div>\n    <div id=\"successMessage\" class=\"message success-message\"></div>\n\n    <form action=\"/api/login/password\" method=\"post\">\n        <section>\n            <label for=\"email\">E-mail</label>\n            <input id=\"email\" name=\"email\" type=\"text\" autocomplete=\"email\" required autofocus>\n        </section>\n        <section>\n            <label for=\"password\">Password</label>\n            <input id=\"password\" name=\"password\" type=\"password\" autocomplete=\"password\" required>\n        </section>\n        <input type=\"hidden\" name=\"_csrf\" value=\"NPj415dw-qRPHdizYxYa-_4gTTL213tU-mn8\">\n        <button type=\"submit\">Sign in</button>\n    </form>\n    <hr>\n    <p class=\"help\">Don't have an account? <a href=\"/signup\">Sign up</a></p>\n</section>\n<script>\n  document.addEventListener('DOMContentLoaded', function() {\n    const errorMessage = document.getElementById('errorMessage');\n    const successMessage = document.getElementById('successMessage');\n\n    // Parse query parameters\n    const urlParams = new URLSearchParams(window.location.search);\n\n    // Check for success message\n    if (urlParams.has('message')) {\n      const messageText = urlParams.get('message');\n      const isSuccess = urlParams.get('success') === 'true';\n\n      if (isSuccess) {\n        successMessage.textContent = messageText;\n        successMessage.style.display = 'block';\n      } else {\n        errorMessage.textContent = messageText;\n        errorMessage.style.display = 'block';\n      }\n    }\n  });\n</script>\n</body>\n</html>"
+                  "example": "<!doctype html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Express • TodoMVC</title>\n    <link rel=\"stylesheet\" href=\"/css/base.css\">\n    <link rel=\"stylesheet\" href=\"/css/index.css\">\n    <link rel=\"stylesheet\" href=\"/css/login.css\">\n\n    <head>\n        <meta charset=\"utf-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n        <title>Express • TodoMVC</title>\n        <link rel=\"stylesheet\" href=\"/css/base.css\">\n        <link rel=\"stylesheet\" href=\"/css/index.css\">\n        <link rel=\"stylesheet\" href=\"/css/login.css\">\n    </head>\n</head>\n<body>\n<section class=\"prompt\">\n    <h3>Radicle Garden</h3>\n    <h1>Sign in</h1>\n\n    <!-- Message containers -->\n    <div id=\"errorMessage\" class=\"message error-message\"></div>\n    <div id=\"successMessage\" class=\"message success-message\"></div>\n\n    <form action=\"/api/login/password\" method=\"post\">\n        <section>\n            <label for=\"email\">E-mail</label>\n            <input id=\"email\" name=\"email\" type=\"text\" autocomplete=\"email\" required autofocus>\n        </section>\n        <section>\n            <label for=\"password\">Password</label>\n            <input id=\"password\" name=\"password\" type=\"password\" autocomplete=\"password\" required>\n        </section>\n        <input type=\"hidden\" name=\"_csrf\" value=\"lbp7Pp1k-PS0mhVr8somLrzkpV-IC2ikUsYA\">\n        <button type=\"submit\">Sign in</button>\n    </form>\n    <hr>\n    <p class=\"help\">Don't have an account? <a href=\"/signup\">Sign up</a></p>\n</section>\n<script>\n  document.addEventListener('DOMContentLoaded', function() {\n    const errorMessage = document.getElementById('errorMessage');\n    const successMessage = document.getElementById('successMessage');\n\n    // Parse query parameters\n    const urlParams = new URLSearchParams(window.location.search);\n\n    // Check for success message\n    if (urlParams.has('message')) {\n      const messageText = urlParams.get('message');\n      const isSuccess = urlParams.get('success') === 'true';\n\n      if (isSuccess) {\n        successMessage.textContent = messageText;\n        successMessage.style.display = 'block';\n      } else {\n        errorMessage.textContent = messageText;\n        errorMessage.style.display = 'block';\n      }\n    }\n  });\n</script>\n</body>\n</html>"
                 }
               }
             }
@@ -69,6 +69,30 @@
                 "schema": {
                   "type": "string",
                   "example": "<p>Found. Redirecting to /login</p>"
+                }
+              }
+            }
+          }
+        },
+        "tags": []
+      }
+    },
+    "/api/csrf-token": {
+      "get": {
+        "summary": "/api/csrf-token",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "csrfToken": {
+                      "type": "string",
+                      "example": "6D69OyZA-4HGml8SdG1b5bs9YURQ9UWnnvao"
+                    }
+                  }
                 }
               }
             }
@@ -256,6 +280,155 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Failed to update profile for user 1"
+                    },
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "target": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "number"
+                              },
+                              "email": {
+                                "type": "string"
+                              },
+                              "email_verified": {
+                                "type": "boolean"
+                              },
+                              "password_hash": {
+                                "type": "string"
+                              },
+                              "created_at": {
+                                "type": "string"
+                              },
+                              "github_account_id": {
+                                "nullable": true
+                              },
+                              "deleted": {
+                                "type": "boolean"
+                              },
+                              "handle": {
+                                "type": "string"
+                              },
+                              "description": {
+                                "type": "string"
+                              },
+                              "avatar_img": {
+                                "nullable": true
+                              },
+                              "banner_img": {
+                                "nullable": true
+                              }
+                            }
+                          },
+                          "value": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "property": {
+                            "type": "string"
+                          },
+                          "children": {
+                            "type": "array",
+                            "items": {}
+                          },
+                          "constraints": {
+                            "type": "object",
+                            "properties": {
+                              "isDate": {
+                                "type": "string"
+                              },
+                              "isInt": {
+                                "type": "string"
+                              },
+                              "isFqdn": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "target",
+                          "value",
+                          "property",
+                          "children",
+                          "constraints"
+                        ]
+                      },
+                      "example": [
+                        {
+                          "target": {
+                            "id": 1,
+                            "email": "test-user@example.com",
+                            "email_verified": true,
+                            "password_hash": "$2b$10$HPiXJMgi4fVSTwsA.dsSS.Jtp0Ajlz9DwljAFHcNA1ZbBkCfrFZAW",
+                            "created_at": "2025-06-20 09:45:35",
+                            "github_account_id": null,
+                            "deleted": false,
+                            "handle": "testuser",
+                            "description": "Test description",
+                            "avatar_img": null,
+                            "banner_img": null
+                          },
+                          "value": "2025-06-20 09:45:35",
+                          "property": "created_at",
+                          "children": [],
+                          "constraints": {
+                            "isDate": "created_at must be a Date instance"
+                          }
+                        }
+                      ]
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "example": 400
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Internal error: Failed to update profile."
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "example": 500
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "tags": []
@@ -292,6 +465,30 @@
                     "statusCode": {
                       "type": "number",
                       "example": 200
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Only image files are allowed"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "example": 400
                     }
                   }
                 }
@@ -574,6 +771,30 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Content type is required"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "example": 400
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "tags": []
@@ -642,6 +863,117 @@
                     "statusCode": {
                       "type": "number",
                       "example": 200
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Failed to update profile for user 1"
+                    },
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "target": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "number"
+                              },
+                              "email": {
+                                "type": "string"
+                              },
+                              "email_verified": {
+                                "type": "boolean"
+                              },
+                              "password_hash": {
+                                "type": "string"
+                              },
+                              "created_at": {
+                                "type": "string"
+                              },
+                              "github_account_id": {
+                                "nullable": true
+                              },
+                              "deleted": {
+                                "type": "boolean"
+                              },
+                              "handle": {
+                                "type": "string"
+                              },
+                              "description": {
+                                "type": "string"
+                              },
+                              "avatar_img": {
+                                "type": "string"
+                              },
+                              "banner_img": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "property": {
+                            "type": "string"
+                          },
+                          "children": {
+                            "type": "array",
+                            "items": {}
+                          },
+                          "constraints": {
+                            "type": "object",
+                            "properties": {
+                              "isFqdn": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "example": [
+                        {
+                          "target": {
+                            "id": 1,
+                            "email": "test-user@example.com",
+                            "email_verified": true,
+                            "password_hash": "$2b$10$ehjWmVNUj.bI2yNC4cjG3.dQtDT44C2v6zp3rjsLm3a4nZzwZjfYu",
+                            "created_at": "2025-06-20 10:02:54",
+                            "github_account_id": null,
+                            "deleted": false,
+                            "handle": "testuser",
+                            "description": "Test description",
+                            "avatar_img": "https://shed-dev.s3.fr-par.scw.cloud/shed-dev/avatars/test_avatar.jpg",
+                            "banner_img": "test_banner.jpg"
+                          },
+                          "value": "test_banner.jpg",
+                          "property": "banner_img",
+                          "children": [],
+                          "constraints": {
+                            "isFqdn": "banner_img must be a valid domain name"
+                          }
+                        }
+                      ]
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "example": 400
                     }
                   }
                 }
@@ -729,6 +1061,30 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "No external node found with node_id: undefined for user: 1"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "example": 404
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "tags": []
@@ -738,6 +1094,323 @@
       "post": {
         "summary": "/api/login/password",
         "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "content": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number",
+                          "example": 1
+                        },
+                        "email": {
+                          "type": "string",
+                          "example": "yorgo@protonmail.com"
+                        },
+                        "email_verified": {
+                          "type": "boolean",
+                          "example": true
+                        },
+                        "password_hash": {
+                          "type": "string",
+                          "example": "$2b$10$t1/uGkHyFcAvNwKkk2XMN.P5e8gK5MfSz27oYie3hWOJxkI0/aD/m"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "example": "2025-06-19 16:54:29"
+                        },
+                        "github_account_id": {
+                          "example": null,
+                          "nullable": true
+                        },
+                        "deleted": {
+                          "type": "boolean",
+                          "example": false
+                        },
+                        "handle": {
+                          "type": "string",
+                          "example": "yorgos"
+                        },
+                        "description": {
+                          "example": null,
+                          "nullable": true
+                        },
+                        "avatar_img": {
+                          "example": null,
+                          "nullable": true
+                        },
+                        "banner_img": {
+                          "example": null,
+                          "nullable": true
+                        },
+                        "nodes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "node_id": {
+                                "type": "string"
+                              },
+                              "did": {
+                                "type": "string"
+                              },
+                              "alias": {
+                                "type": "string"
+                              },
+                              "ssh_public_key": {
+                                "type": "string"
+                              },
+                              "deleted": {
+                                "type": "boolean"
+                              },
+                              "id": {
+                                "type": "number"
+                              },
+                              "created_at": {
+                                "type": "string"
+                              },
+                              "external": {
+                                "type": "boolean"
+                              }
+                            }
+                          },
+                          "example": [
+                            {
+                              "node_id": "z6MkgpnuXg3qGBpUpCUNAST9s4ufGk7zj7EV1eYmWcs77SkD",
+                              "did": "did:key:z6MkgpnuXg3qGBpUpCUNAST9s4ufGk7zj7EV1eYmWcs77SkD;",
+                              "alias": "yorgos_seed",
+                              "ssh_public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICM7dyqwvjyJcB1KSBypNigOrZWr/KZWGpqZPaoKbcge",
+                              "deleted": false,
+                              "id": 1,
+                              "created_at": "2025-06-19 16:54:46",
+                              "external": false
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "content": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number",
+                          "example": 1
+                        },
+                        "email": {
+                          "type": "string",
+                          "example": "yorgo@protonmail.com"
+                        },
+                        "email_verified": {
+                          "type": "boolean",
+                          "example": true
+                        },
+                        "password_hash": {
+                          "type": "string",
+                          "example": "$2b$10$t1/uGkHyFcAvNwKkk2XMN.P5e8gK5MfSz27oYie3hWOJxkI0/aD/m"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "example": "2025-06-19 16:54:29"
+                        },
+                        "github_account_id": {
+                          "example": null,
+                          "nullable": true
+                        },
+                        "deleted": {
+                          "type": "boolean",
+                          "example": false
+                        },
+                        "handle": {
+                          "type": "string",
+                          "example": "yorgos"
+                        },
+                        "description": {
+                          "example": null,
+                          "nullable": true
+                        },
+                        "avatar_img": {
+                          "example": null,
+                          "nullable": true
+                        },
+                        "banner_img": {
+                          "example": null,
+                          "nullable": true
+                        },
+                        "nodes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "node_id": {
+                                "type": "string"
+                              },
+                              "did": {
+                                "type": "string"
+                              },
+                              "alias": {
+                                "type": "string"
+                              },
+                              "ssh_public_key": {
+                                "type": "string"
+                              },
+                              "deleted": {
+                                "type": "boolean"
+                              },
+                              "id": {
+                                "type": "number"
+                              },
+                              "created_at": {
+                                "type": "string"
+                              },
+                              "external": {
+                                "type": "boolean"
+                              }
+                            }
+                          },
+                          "example": [
+                            {
+                              "node_id": "z6MkgpnuXg3qGBpUpCUNAST9s4ufGk7zj7EV1eYmWcs77SkD",
+                              "did": "did:key:z6MkgpnuXg3qGBpUpCUNAST9s4ufGk7zj7EV1eYmWcs77SkD;",
+                              "alias": "yorgos_seed",
+                              "ssh_public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICM7dyqwvjyJcB1KSBypNigOrZWr/KZWGpqZPaoKbcge",
+                              "deleted": false,
+                              "id": 1,
+                              "created_at": "2025-06-19 16:54:46",
+                              "external": false
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "content": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "number",
+                          "example": 1
+                        },
+                        "email": {
+                          "type": "string",
+                          "example": "yorgo@protonmail.com"
+                        },
+                        "email_verified": {
+                          "type": "boolean",
+                          "example": true
+                        },
+                        "password_hash": {
+                          "type": "string",
+                          "example": "$2b$10$t1/uGkHyFcAvNwKkk2XMN.P5e8gK5MfSz27oYie3hWOJxkI0/aD/m"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "example": "2025-06-19 16:54:29"
+                        },
+                        "github_account_id": {
+                          "example": null,
+                          "nullable": true
+                        },
+                        "deleted": {
+                          "type": "boolean",
+                          "example": false
+                        },
+                        "handle": {
+                          "type": "string",
+                          "example": "yorgos"
+                        },
+                        "description": {
+                          "example": null,
+                          "nullable": true
+                        },
+                        "avatar_img": {
+                          "example": null,
+                          "nullable": true
+                        },
+                        "banner_img": {
+                          "example": null,
+                          "nullable": true
+                        },
+                        "nodes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "node_id": {
+                                "type": "string"
+                              },
+                              "did": {
+                                "type": "string"
+                              },
+                              "alias": {
+                                "type": "string"
+                              },
+                              "ssh_public_key": {
+                                "type": "string"
+                              },
+                              "deleted": {
+                                "type": "boolean"
+                              },
+                              "id": {
+                                "type": "number"
+                              },
+                              "created_at": {
+                                "type": "string"
+                              },
+                              "external": {
+                                "type": "boolean"
+                              }
+                            }
+                          },
+                          "example": [
+                            {
+                              "node_id": "z6MkgpnuXg3qGBpUpCUNAST9s4ufGk7zj7EV1eYmWcs77SkD",
+                              "did": "did:key:z6MkgpnuXg3qGBpUpCUNAST9s4ufGk7zj7EV1eYmWcs77SkD;",
+                              "alias": "yorgos_seed",
+                              "ssh_public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICM7dyqwvjyJcB1KSBypNigOrZWr/KZWGpqZPaoKbcge",
+                              "deleted": false,
+                              "id": 1,
+                              "created_at": "2025-06-19 16:54:46",
+                              "external": false
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "302": {
             "description": "Found",
             "content": {
@@ -751,6 +1424,50 @@
                 "schema": {
                   "type": "string",
                   "example": "Found. Redirecting to /profile"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "example": "Found. Redirecting to /profile"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "User not found."
+                    }
+                  }
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "User not found."
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "User not found."
+                    }
+                  }
                 }
               }
             }
@@ -805,6 +1522,30 @@
                     "deleted": {
                       "type": "boolean",
                       "example": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Failed to create user."
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "example": 500
                     }
                   }
                 }
@@ -1014,6 +1755,96 @@
           }
         ],
         "responses": {},
+        "tags": []
+      }
+    },
+    "/api/nodes/{nodeId}/status": {
+      "get": {
+        "summary": "/api/nodes/{nodeId}/status",
+        "parameters": [
+          {
+            "name": "nodeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "content": {
+                      "type": "string",
+                      "example": "rad-help 1.2.0\r\nCLI help\r\nUsage: rad help [--help]\r\n"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "example": 200
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "No active node found with node_id: z6MkrnXJWPndzPBxpBUaE3L3BnMeWpaQdT1V1FvkoCPFSFS4"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "example": 404
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Failed to retrieve node status: Error: Command failed: podman exec -ti testuser_seed-node rad node status\nError: no container with name or ID \"testuser_seed-node\" found: no such container\n"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "example": 500
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "tags": []
       }
     },
@@ -1231,6 +2062,30 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "No active node found with node_id: undefined"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "example": 404
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "tags": []
@@ -1293,6 +2148,30 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "No active node found with node_id: undefined"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "example": 404
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "tags": []
@@ -1338,6 +2217,30 @@
                     "statusCode": {
                       "type": "number",
                       "example": 201
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "No active node found with node_id: undefined"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "example": 404
                     }
                   }
                 }
@@ -1453,6 +2356,54 @@
                     "statusCode": {
                       "type": "number",
                       "example": 200
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "No active node found with node_id: undefined"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "example": 404
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Failed to execute seed command for repository zYpmqtrbkt2Die7c1T1kY7wE3ytD by node z6MkgpnuXg3qGBpUpCUNAST9s4ufGk7zj7EV1eYmWcs77SkD"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "example": 500
                     }
                   }
                 }

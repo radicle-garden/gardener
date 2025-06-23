@@ -12,6 +12,7 @@ const TEST_USER = {
 let NODE_ID: string;
 const REPO_ID = 'zYpmqtrbkt2Die7c1T1kY7wE3ytD';
 const EXTERNAL_NODE_ID = 'z6MkrnXJWPndzPBxpBUaE3L3BnMeWpaQdT1V1FvkoCPFSFS3';
+const NON_EXISTENT_NODE_ID = 'z6MkrnXJWPndzPBxpBUaE3L3BnMeWpaQdT1V1FvkoCPFSFS4';
 
 // Define a test fixture for authenticated context
 test.describe('API Tests', () => {
@@ -165,6 +166,7 @@ test.describe('API Tests', () => {
             expect(userData).toHaveProperty('success', true);
             expect(userData.content.id).toBe(1);
             NODE_ID = userData.content.nodes[0].node_id;
+            console.log(JSON.stringify(userData.content.nodes))
         });
 
         test('should create and remove node alias', async ({ request }) => {
@@ -205,6 +207,21 @@ test.describe('API Tests', () => {
         });
 
         test('should seed and unseed a repository', async ({ request }) => {
+            // Wait for node to be running
+            let statusOk = false;
+            for (let i = 0; i < 5; i++) {
+                const statusResponse = await request.get(`/api/nodes/${NODE_ID}/status`);
+                if (statusResponse.status() === 200) {
+                    statusOk = true;
+                    break;
+                }
+                await new Promise(resolve => setTimeout(resolve, 5000));
+            }
+
+            if (!statusOk) {
+                throw new Error('Node status check failed after 5 attempts');
+            }
+
             // Seed repository
             const seedResponse = await request.post(`/api/nodes/${NODE_ID}/seeded/${REPO_ID}`, {
                 data: {
@@ -276,6 +293,31 @@ test.describe('API Tests', () => {
             const unpinBody = await unpinResponse.json();
             expect(unpinBody).toHaveProperty('success', true);
 
+        });
+
+        test('should return node status when user is the owner', async ({ request }) => {
+            // Skip if no owned node was found
+            if (!NODE_ID) {
+                test.skip();
+                return;
+            }
+
+            const response = await request.get(`/api/nodes/${NODE_ID}/status`);
+
+            expect(response.status()).toBe(200);
+            const data = await response.json();
+            expect(data).toHaveProperty('success', true);
+            expect(data).toHaveProperty('content');
+        });
+
+        test('should return 404 when node does not exist or user is not the owner', async ({ request }) => {
+            const response = await request.get(`/api/nodes/${NON_EXISTENT_NODE_ID}/status`);
+
+            expect(response.status()).toBe(404);
+            const data = await response.json();
+            expect(data).toHaveProperty('success', false);
+            expect(data).toHaveProperty('error');
+            expect(data.error).toContain('No active node found');
         });
     });
 

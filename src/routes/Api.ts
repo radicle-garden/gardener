@@ -129,6 +129,11 @@ router.get(`/nodes/:nodeId`,
     param('nodeId', 'A Node ID is required').notEmpty().escape(),
     NodesRouter.getNode
 );
+router.get(`/nodes/:nodeId/status`,
+    Passport.isAuthenticated,
+    param('nodeId', 'A Node ID is required').notEmpty().escape(),
+    NodesRouter.getNodeStatus
+);
 //router.delete(`/nodes/:nodeId`, Passport.isAuthenticated, NodesRouter.deleteNode);
 router.get(`/nodes/:nodeId/config`,
     Passport.isAuthenticated,

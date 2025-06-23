@@ -268,7 +268,72 @@ class NodesController {
             return {success: false, error: errorMessage, statusCode: 500};
         }
 
-}
+    }
+
+    static async execNodeCommand(node: Node, command: string) {
+
+        let rad_binary = Config.config().radBinaryPath;
+
+        let env = {
+            ...process.env,
+            RAD_PASSPHRASE: "",
+            RAD_HOME: node.getRadHome()
+        };
+        if (process.platform === 'darwin') {
+
+            rad_binary = 'podman exec ' + node.alias + '-node ' + rad_binary;
+
+            env = {
+                ...process.env,
+                RAD_PASSPHRASE: "",
+                RAD_HOME: '/radicle'
+            };
+        }
+
+        try {
+
+            const {stdout: command_stdout, stderr: command_stderr} = await execAsync(`${rad_binary} ${command}`, {env, timeout: 360000});
+
+            if (command_stdout) logger.debug(`Node command output:\n${command_stdout}`);
+            if (command_stderr) logger.warn(`Node command err:\n${command_stderr}`);
+
+            return {stdout: command_stdout, stderr: command_stderr};
+
+        } catch (cliError) {
+            logger.warn(`Failed to retrieve node status: ${cliError} ${cliError.stderr ? cliError.stderr : ''}`);
+            return null;
+        }
+
+
+    }
+
+    public static async getNodeStatusById(nodeId: string, user: User) {
+        try{
+            const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, user: user, deleted: false})
+
+            if (!node) {
+                return {
+                    success: false,
+                    error: `No active node found with node_id: ${nodeId}`,
+                    statusCode: 404
+                };
+            }
+
+
+            const result = await this.execNodeCommand(node, "node status");
+            if (result) {
+                return {success: true, content: result.stdout, statusCode: 200};
+            }else {
+                return {success: false, error: `Failed to retrieve node status for node ${nodeId}`, statusCode: 500};
+            }
+
+        }catch(dbError){
+            const errorMessage = `Failed to retrieve node ${nodeId}`;
+            logger.warn(errorMessage, dbError);
+            return {success: false, error: errorMessage, statusCode: 500};
+        }
+
+    }
     public static async getSeededReposForNode(nodeId: string) {
         try{
             const node = await AppDataSource.manager.findOne(
@@ -439,83 +504,61 @@ class NodesController {
                     statusCode: 404
                 };
             }
+            logger.debug(`${action}ing repository ${repositoryId} by node ${nodeId}`);
+            const fetchOption = fetchNode ? `--from ${fetchNode}` : '';
+            const scopeOption = seedingScope ? `--scope ${seedingScope}` : '';
 
-            const rad_binary = Config.config().radBinaryPath;
+            const result = this.execNodeCommand(node,  `${action} ${repositoryId} ${fetchOption} ${scopeOption}`);
+            if (!result) {
+                return { success: false, error: `Failed to ${action} repository ${repositoryId} by node ${nodeId}`, statusCode: 500 };
+            }
 
-            const env = {
-                ...process.env,
-                RAD_PASSPHRASE: "",
-                RAD_HOME: node.getRadHome()
-            };
+            try{
 
-            try {
+                if (action == "seed") {
+                    const seededRepo = new SeededRadicleRepository()
+                    seededRepo.repository_id = repositoryId;
+                    seededRepo.node = node;
+                    seededRepo.seeding = true;
 
-                logger.debug(`${action}ing repository ${repositoryId} by node ${nodeId}`);
+                    seededRepo.seeding_start = DateUtils.mixedDateToUtcDatetimeString(new Date());
 
-                const fetchOption = fetchNode ? `--from ${fetchNode}` : '';
-                const scopeOption = seedingScope ? `--scope ${seedingScope}` : '';
-
-                const containerPackaging = (process.platform === 'darwin') ? `podman exec ${node.alias}-node` : "";
-
-                const {stdout: output} = await execAsync(`${containerPackaging} ${rad_binary} ${action} ${repositoryId} ${fetchOption} ${scopeOption}`, {env});
-
-                logger.debug(`${action}ing output: ${output}`);
-
-                try{
-
-                    if (action == "seed") {
-                        const seededRepo = new SeededRadicleRepository()
-                        seededRepo.repository_id = repositoryId;
-                        seededRepo.node = node;
-                        seededRepo.seeding = true;
-
-                        seededRepo.seeding_start = DateUtils.mixedDateToUtcDatetimeString(new Date());
-
-                        await AppDataSource.manager.save(seededRepo);
+                    await AppDataSource.manager.save(seededRepo);
 
 
-                    } else {
+                } else {
 
-                        const seededRepo = await AppDataSource.manager.findOneBy(SeededRadicleRepository, {
-                            repository_id: repositoryId,
-                            node: node,
-                            seeding: true
-                        })
+                    const seededRepo = await AppDataSource.manager.findOneBy(SeededRadicleRepository, {
+                        repository_id: repositoryId,
+                        node: node,
+                        seeding: true
+                    })
 
-                        if (!seededRepo) {
-                            return {
-                                success: false,
-                                error: `No seeding policy found for repository ${repositoryId} by node ${nodeId}`,
-                                statusCode: 404
-                            }
+                    if (!seededRepo) {
+                        return {
+                            success: false,
+                            error: `No seeding policy found for repository ${repositoryId} by node ${nodeId}`,
+                            statusCode: 404
                         }
-
-                        seededRepo.seeding_end = DateUtils.mixedDateToUtcDatetimeString(new Date());
-                        seededRepo.seeding = false;
-                        await AppDataSource.manager.save(seededRepo);
-
                     }
-                    return {
-                        success: true,
-                        message: `${action} action succeeded for repository ${repositoryId} by node ${nodeId}`,
-                        statusCode: 200
-                    };
 
+                    seededRepo.seeding_end = DateUtils.mixedDateToUtcDatetimeString(new Date());
+                    seededRepo.seeding = false;
+                    await AppDataSource.manager.save(seededRepo);
 
-                } catch (dbError) {
-                    logger.error(`Failed to insert repository ${action} action into database: ${dbError}`);
-                    return {
-                        success: false,
-                        error: `Failed to insert repository ${action} action for ${repositoryId} by node ${nodeId} into database`,
-                        statusCode: 500
-                    };
                 }
+                return {
+                    success: true,
+                    message: `${action} action succeeded for repository ${repositoryId} by node ${nodeId}`,
+                    statusCode: 200
+                };
 
-            } catch (cliError) {
-                logger.error(`Failed to execute ${action} command: ${cliError}`);
+
+            } catch (dbError) {
+                logger.error(`Failed to insert repository ${action} action into database: ${dbError}`);
                 return {
                     success: false,
-                    error: `Failed to execute ${action} command for repository ${repositoryId} by node ${nodeId}`,
+                    error: `Failed to insert repository ${action} action for ${repositoryId} by node ${nodeId} into database`,
                     statusCode: 500
                 };
             }
