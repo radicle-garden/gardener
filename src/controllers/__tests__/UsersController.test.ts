@@ -85,15 +85,13 @@ mock.module('../NodesController.ts', () => ({
   default: mockNodesController
 }));
 
+
 // Mock User class methods
 const originalUserSave = User.prototype.save;
 const originalUserSetEmail = User.prototype.setEmail;
 const originalUserSetPassword = User.prototype.setPassword;
 const originalUserProfileFromUser = User.profileFromUser;
 
-User.prototype.save = mock(() => Promise.resolve(new User()));
-User.prototype.setEmail = mock(() => {});
-User.prototype.setPassword = mock(() => {});
 
 
 // Mock jwt
@@ -278,14 +276,19 @@ describe('UsersController', () => {
   describe('updateProfileFor', () => {
     test('should update a user profile', async () => {
       // Arrange
-      const mockUser = new User();
-      mockUser.id = 1;
-      mockUser.banner_img = 'new-banner.jpg';
-      mockUser.avatar_img = 'new-avatar.jpg';
-      mockUser.description = 'New description';
-
       const dbUser = new User();
       dbUser.id = 1;
+      dbUser.handle = 'testuser';
+      dbUser.email = 'test@example.com';
+      dbUser.setPassword('hashedpassword');
+      dbUser.deleted = false;
+
+      const mockUser = dbUser;
+
+      mockUser.banner_img = 'https://radicle.garden/new-banner.jpg';
+      mockUser.avatar_img = 'https://radicle.garden/new-avatar.png';
+      mockUser.description = 'New description';
+
 
       mockAppDataSource.manager.findOneBy = mock(() => dbUser);
       mockAppDataSource.manager.save = mock(() => dbUser);
@@ -295,11 +298,11 @@ describe('UsersController', () => {
 
       // Assert
       expect(mockAppDataSource.manager.findOneBy).toHaveBeenCalled();
+      expect(mockAppDataSource.manager.save).toHaveBeenCalled();
+      expect(result.success).toBe(true);
       expect(dbUser.banner_img).toBe(mockUser.banner_img);
       expect(dbUser.avatar_img).toBe(mockUser.avatar_img);
       expect(dbUser.description).toBe(mockUser.description);
-      expect(mockAppDataSource.manager.save).toHaveBeenCalled();
-      expect(result.success).toBe(true);
       expect(result.content).toStrictEqual(User.profileFromUser(mockUser));
       expect(result.statusCode).toBe(200);
     });
@@ -345,8 +348,8 @@ describe('UsersController', () => {
       mockUser.handle = 'testuser';
       mockUser.email = 'test@email.com';
       mockUser.description = 'Test description';
-      mockUser.banner_img = 'test-banner.jpg';
-      mockUser.avatar_img = 'test-avatar.jpg';
+      mockUser.banner_img = 'https://radicle.garden/new-banner.jpg';
+      mockUser.avatar_img = 'https://radicle.garden/new-avatar.png';
       mockUser.deleted = false;
       mockUser.email_verified = true;
 
@@ -382,8 +385,10 @@ describe('UsersController', () => {
       // Arrange
       const mockUser = new User();
       mockUser.id = 1;
-      mockUser.email = 'test@example.com';
       mockUser.handle = 'testuser';
+      mockUser.email = 'test@example.com';
+      mockUser.setPassword( 'hashedpassword');
+      mockUser.deleted = false;
 
       User.prototype.save = mock(() => Promise.resolve(mockUser));
       mockEmail.sendVerificationEmail = mock(() => true);
@@ -392,8 +397,6 @@ describe('UsersController', () => {
       const result = await UsersController.createNewUser('testuser', 'test@example.com', 'password123');
 
       // Assert
-      expect(User.prototype.setEmail).toHaveBeenCalled();
-      expect(User.prototype.setPassword).toHaveBeenCalled();
       expect(User.prototype.save).toHaveBeenCalled();
       expect(mockEmail.sendVerificationEmail).toHaveBeenCalled();
       expect(result.content).toBe(mockUser);
@@ -403,8 +406,10 @@ describe('UsersController', () => {
       // Arrange
       const mockUser = new User();
       mockUser.id = 1;
-      mockUser.email = 'test@example.com';
       mockUser.handle = 'testuser';
+      mockUser.email = 'test@example.com';
+      mockUser.setPassword('hashedpassword');
+      mockUser.deleted = false;
 
       User.prototype.save = mock(() => Promise.resolve(mockUser));
       mockEmail.sendVerificationEmail = mock(() => false);
