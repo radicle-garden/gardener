@@ -270,7 +270,7 @@ class NodesController {
 
     }
 
-    static async execNodeCommand(node: Node, command: string) {
+    public static async execNodeCommand(node: Node, command: string) {
 
         let rad_binary = Config.config().radBinaryPath;
 
@@ -303,11 +303,9 @@ class NodesController {
             logger.warn(`Failed to retrieve node status: ${cliError} ${cliError.stderr ? cliError.stderr : ''}`);
             return null;
         }
-
-
     }
 
-    public static async getNodeStatusById(nodeId: string, user: User) {
+    public static async getNodeStatus(nodeId: string, user: User) {
         try{
             const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, user: user, deleted: false})
 
@@ -332,8 +330,8 @@ class NodesController {
             logger.warn(errorMessage, dbError);
             return {success: false, error: errorMessage, statusCode: 500};
         }
-
     }
+
     public static async getSeededReposForNode(nodeId: string) {
         try{
             const node = await AppDataSource.manager.findOne(
@@ -357,8 +355,7 @@ class NodesController {
             logger.warn(errorMessage, dbError);
             return {success: false, error: errorMessage, statusCode: 500};
         }
-
-}
+    }
 
     public static async getPinnedReposForNode(nodeId: string) {
         try {

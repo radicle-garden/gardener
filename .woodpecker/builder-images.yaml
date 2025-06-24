@@ -1,0 +1,35 @@
+when:
+  - path:
+      include: [ 'Containerfile.ci', '.woodpecker/builder-images.yaml' ]
+
+steps:
+
+  - name: build-image
+    image: woodpeckerci/plugin-docker-buildx:5.2.1
+    settings:
+      platforms: linux/amd64
+      repo: quay.io/radicle_garden/backend_builder
+      registry: quay.io
+      dry-run: true
+      dockerfile: Containerfile.ci
+      env_file:
+        - .env.ci
+    when:
+      - event: pull_request
+
+  - name: publish-image
+    image: woodpeckerci/plugin-docker-buildx:5.2.1
+    settings:
+      platforms: linux/amd64
+      repo: quay.io/radicle_garden/backend_builder
+      registry: quay.io
+      dockerfile: Containerfile.ci
+      env_file:
+        - .env.ci
+      username:
+        from_secret: quay_username
+      password:
+        from_secret: quay_password
+    when:
+      - event: push
+        branch: main

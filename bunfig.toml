@@ -16,6 +16,7 @@ runtime.env = "development"
 [test]
 # Configure test environment
 root = "src"  # Only scan for tests in the src directory
+preload = ["./src/controllers/NodesController.ts", "./src/controllers/UsersController.ts"]
 
 [test.reporter]
 junit = "test-report/junit.xml"

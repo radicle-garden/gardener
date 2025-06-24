@@ -1,0 +1,28 @@
+when:
+  - event: pull_request
+  - event: push
+    branch: main
+
+steps:
+  unit-tests:
+    image: quay.io/radicle_garden/backend_builder
+    entrypoint:
+      - "/bin/bash"
+      - "-c"
+      - |
+        
+        cp .env.ci .env
+        
+        bun install
+        make test-unit
+        
+  api-e2e-tests:
+    image: quay.io/radicle_garden/backend_builder
+    entrypoint:
+      - "/bin/bash"
+      - "-c"
+      - |
+        cp .env.ci .env
+        
+        bun install 
+        make test-e2e

@@ -37,7 +37,7 @@ setup('authenticate', async ({ request }) => {
         // Verify email
         const verifyResponse = await request.get(`/api/signup/verify-email?token=${verificationToken}`);
         console.log(verifyResponse.status())
-        expect(verifyResponse.ok()).toBeTruthy();
+        expect(verifyResponse.status()).toBe(200);
 
 
         // Login with the test user

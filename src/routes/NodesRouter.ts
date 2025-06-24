@@ -41,7 +41,7 @@ class NodesRouter {
     public static async getNodeStatus(req: express.Request, res: express.Response) {
         const nodeId = req.params.nodeId;
         const user = req.user as User;
-        const result = await NodesController.getNodeStatusById(nodeId, user);
+        const result = await NodesController.getNodeStatus(nodeId, user);
         res.status(result.statusCode).json(result);
 
     }

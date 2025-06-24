@@ -1,7 +1,7 @@
 .PHONY: clean
 clean:
-	rm -rf ./profiles/*
-	rm -rf ./systemd/*
+	rm -rf ./profiles/* || true
+	rm -rf ./systemd/* || true
 	rm garden_app* || true
 	for plist in ~/Library/LaunchAgents/*_seed.plist; do \
 		if [ -f "$$plist" ]; then \
@@ -14,11 +14,18 @@ clean:
 		fi \
 	done
 
+.PHONY: ci-builder
+ci-builder:
+	podman build -t bun-builder -f Containerfile.ci .
 
 .PHONY: test
 run: clean
 	bun run dev
 
-.PHONY: test
-test: clean
+.PHONY: test-e2e
+test-e2e: clean
 	bunx playwright test
+
+.PHONY: test-unit
+test-unit: clean
+	bun test
