@@ -501,48 +501,51 @@ class NodesController {
                     statusCode: 404
                 };
             }
-            logger.debug(`${action}ing repository ${repositoryId} by node ${nodeId}`);
-            const fetchOption = fetchNode ? `--from ${fetchNode}` : '';
-            const scopeOption = seedingScope ? `--scope ${seedingScope}` : '';
 
-            const result = this.execNodeCommand(node,  `${action} ${repositoryId} ${fetchOption} ${scopeOption}`);
-            if (!result) {
-                return { success: false, error: `Failed to ${action} repository ${repositoryId} by node ${nodeId}`, statusCode: 500 };
-            }
+            try {
+                let seededRepo = await AppDataSource.manager.findOneBy(SeededRadicleRepository, {
+                    repository_id: repositoryId,
+                    node: node,
+                    seeding: true
+                });
 
-            try{
+                if (action == "seed" && seededRepo) {
+                    return {
+                        success: true,
+                        message: `Repository ${repositoryId} already seeded by node ${nodeId}`,
+                        statusCode: 304
+                    }
+                } else if (action == "unseed" && !seededRepo) {
+                    return {
+                        success: false,
+                        error: `No seeding policy found for repository ${repositoryId} by node ${nodeId}`,
+                        statusCode: 404
+                    }
+                }
 
-                if (action == "seed") {
-                    const seededRepo = new SeededRadicleRepository()
+                logger.debug(`${action}ing repository ${repositoryId} by node ${nodeId}`);
+                const fetchOption = fetchNode ? `--from ${fetchNode}` : '';
+                const scopeOption = seedingScope ? `--scope ${seedingScope}` : '';
+
+                const result = this.execNodeCommand(node,  `${action} ${repositoryId} ${fetchOption} ${scopeOption}`);
+                if (!result) {
+                    return { success: false, error: `Failed to ${action} repository ${repositoryId} by node ${nodeId}`, statusCode: 500 };
+                }
+
+
+                if (action === 'seed') {
+                    seededRepo = new SeededRadicleRepository()
                     seededRepo.repository_id = repositoryId;
                     seededRepo.node = node;
                     seededRepo.seeding = true;
-
                     seededRepo.seeding_start = DateUtils.mixedDateToUtcDatetimeString(new Date());
 
                     await AppDataSource.manager.save(seededRepo);
-
-
                 } else {
-
-                    const seededRepo = await AppDataSource.manager.findOneBy(SeededRadicleRepository, {
-                        repository_id: repositoryId,
-                        node: node,
-                        seeding: true
-                    })
-
-                    if (!seededRepo) {
-                        return {
-                            success: false,
-                            error: `No seeding policy found for repository ${repositoryId} by node ${nodeId}`,
-                            statusCode: 404
-                        }
-                    }
-
                     seededRepo.seeding_end = DateUtils.mixedDateToUtcDatetimeString(new Date());
                     seededRepo.seeding = false;
-                    await AppDataSource.manager.save(seededRepo);
 
+                    await AppDataSource.manager.save(seededRepo);
                 }
                 return {
                     success: true,
