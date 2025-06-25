@@ -158,13 +158,13 @@ test.describe('API Tests', () => {
             csrfToken = await retrieveCsrfToken(request, '/profile');
         });
 
-        test('should retrieve user by ID', async ({ request }) => {
-            const response = await request.get(`/api/users/1`);
+        test('should retrieve user by username', async ({ request }) => {
+            const response = await request.get(`/api/${TEST_USER.handle}`);
 
             expect(response.ok()).toBeTruthy();
             const userData = await response.json();
             expect(userData).toHaveProperty('success', true);
-            expect(userData.content.id).toBe(1);
+            expect(userData.content.handle).toBe(TEST_USER.handle);
             NODE_ID = userData.content.nodes[0].node_id;
             console.log(JSON.stringify(userData.content.nodes))
         });

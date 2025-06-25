@@ -244,7 +244,7 @@ describe('UsersController', () => {
       // Assert
       expect(mockAppDataSource.manager.findOne).toHaveBeenCalled();
       expect(result.success).toBe(true);
-      expect(result.content).toStrictEqual(User.profileFromUser(mockUser));
+      expect(result.content).toStrictEqual(mockUser);
       expect(result.statusCode).toBe(200);
     });
 
@@ -348,8 +348,8 @@ describe('UsersController', () => {
     });
   });
 
-  describe('retrieveUserById', () => {
-    test('should retrieve a user by ID', async () => {
+  describe('retrieveUserByHandle', () => {
+    test('should retrieve a user by handle', async () => {
       // Arrange
       const mockUser = new User();
       mockUser.id = 1;
@@ -364,7 +364,7 @@ describe('UsersController', () => {
       mockAppDataSource.manager.findOne = mock(() => mockUser);
 
       // Act
-      const result = await UsersController.retrieveUserById(1);
+      const result = await UsersController.retrieveUserByHandle('testuser');
 
       // Assert
       expect(mockAppDataSource.manager.findOne).toHaveBeenCalled();
@@ -380,7 +380,7 @@ describe('UsersController', () => {
       });
 
       // Act
-      const result = await UsersController.retrieveUserById(1);
+      const result = await UsersController.retrieveUserByHandle('testuser');
 
       // Assert
       expect(result.success).toBe(false);

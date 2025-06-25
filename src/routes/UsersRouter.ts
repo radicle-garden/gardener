@@ -283,9 +283,8 @@ class UsersRouter {
 
     public static async retrieveUser(req: express.Request, res: express.Response): Promise<void> {
 
-        const user_id: number = Number(req.params.userId);
-
-        const result = await UsersController.retrieveUserById(user_id);
+        const username: string = req.params.userName;
+        const result = await UsersController.retrieveUserByHandle(username);
         res.status(result.statusCode).send(result);
     }
 

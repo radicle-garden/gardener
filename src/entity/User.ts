@@ -1,19 +1,15 @@
 import {BaseEntity, Column, Entity, OneToMany, PrimaryGeneratedColumn} from "typeorm"
 import {IsBoolean, IsDate, IsDateString, IsEmail, IsFQDN, IsInt, IsOptional, IsString, IsUrl,} from "class-validator"
-import type {Node} from "./Node";
+import type {INode, Node} from "./Node";
 import bcrypt from "bcrypt";
 import crypto from 'crypto';
 
 const EMAIL_VERIFICATION_CODE_LENGTH = 6;
 
 export interface IUser {
-    id: number
-    email: string
     handle: string
-    nodes: Node[]
+    nodes: INode[]
     created_at: Date
-    github_account_id: number
-    deleted: boolean
     description: string
     avatar_img: string
     banner_img: string
@@ -81,16 +77,12 @@ export class User extends BaseEntity implements IUser{
     public static profileFromUser(user: User): IUser{
 
         return {
-            id: user.id,
             handle: user.handle,
-            email: user.email,
-            nodes: user.nodes,
-            github_account_id: user.github_account_id,
+            nodes: (user.nodes) ? user.nodes.map(node => node.publicNodeInfo()) : [],
             description: user.description,
             avatar_img: user.avatar_img,
             banner_img: user.banner_img,
-            created_at: user.created_at,
-            deleted: user.deleted,
+            created_at: user.created_at
         }
 
     }

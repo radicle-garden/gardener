@@ -1,5 +1,6 @@
 {
   "definitions": {},
+  "host": "localhost:3000",
   "info": {
     "title": "radicle-garden",
     "version": "1.0.0",
@@ -1261,15 +1262,15 @@
         ]
       }
     },
-    "/api/users/{userId}": {
+    "/api/{userName}": {
       "get": {
-        "summary": "/api/users/{userId}",
+        "summary": "/api/{userName}",
         "consumes": [
           "application/json"
         ],
         "parameters": [
           {
-            "name": "userId",
+            "name": "userName",
             "in": "path",
             "required": true
           }
@@ -1287,17 +1288,9 @@
                 "content": {
                   "type": "object",
                   "properties": {
-                    "id": {
-                      "type": "number",
-                      "example": 1
-                    },
                     "handle": {
                       "type": "string",
                       "example": "testuser"
-                    },
-                    "email": {
-                      "type": "string",
-                      "example": "test-user@example.com"
                     },
                     "nodes": {
                       "type": "array",
@@ -1316,15 +1309,6 @@
                           "ssh_public_key": {
                             "type": "string"
                           },
-                          "deleted": {
-                            "type": "boolean"
-                          },
-                          "id": {
-                            "type": "number"
-                          },
-                          "created_at": {
-                            "type": "string"
-                          },
                           "external": {
                             "type": "boolean"
                           }
@@ -1332,20 +1316,13 @@
                       },
                       "example": [
                         {
-                          "node_id": "z6Mkn6LgwHDtaL9vBWCvP56wx3hVJj3EC7Q6HUwzucgev8BV",
-                          "did": "did:key:z6Mkn6LgwHDtaL9vBWCvP56wx3hVJj3EC7Q6HUwzucgev8BV;",
+                          "node_id": "z6MkqmFWkSbQYXtQ8vGN7Hd3CpYjoCjaa7pyPat2dn3RBHsj",
+                          "did": "did:key:z6MkqmFWkSbQYXtQ8vGN7Hd3CpYjoCjaa7pyPat2dn3RBHsj;",
                           "alias": "testuser_seed",
-                          "ssh_public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHGBjJ2TCNZ4qnny6yih037lt5Z8n1LhsM4XqxVqNUUU",
-                          "deleted": false,
-                          "id": 1,
-                          "created_at": "2025-06-05 10:46:02",
+                          "ssh_public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKgMaNUnKEhaM+C6YQMzFdd6Rwz0V6+pk0mpl7bfQ15O",
                           "external": false
                         }
                       ]
-                    },
-                    "github_account_id": {
-                      "type": "null",
-                      "example": null
                     },
                     "description": {
                       "type": "string",
@@ -1353,19 +1330,15 @@
                     },
                     "avatar_img": {
                       "type": "string",
-                      "example": "test_avatar.jpg"
+                      "example": "https://shed-dev.s3.fr-par.scw.cloud/shed-dev/avatars/test_avatar.jpg"
                     },
                     "banner_img": {
                       "type": "string",
-                      "example": "test_banner.jpg"
+                      "example": "https://shed-dev.s3.fr-par.scw.cloud/shed-dev/avatars/test_banner.jpg"
                     },
                     "created_at": {
                       "type": "string",
-                      "example": "2025-06-05 10:46:01"
-                    },
-                    "deleted": {
-                      "type": "boolean",
-                      "example": false
+                      "example": "2025-06-25 08:14:32"
                     }
                   }
                 },
@@ -2056,8 +2029,143 @@
           "application/json"
         ]
       }
+    },
+    "/api/users/{userId}": {
+      "get": {
+        "summary": "/api/users/{userId}",
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": true
+                },
+                "content": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "number",
+                      "example": 1
+                    },
+                    "handle": {
+                      "type": "string",
+                      "example": "testuser"
+                    },
+                    "email": {
+                      "type": "string",
+                      "example": "test-user@example.com"
+                    },
+                    "nodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "node_id": {
+                            "type": "string"
+                          },
+                          "did": {
+                            "type": "string"
+                          },
+                          "alias": {
+                            "type": "string"
+                          },
+                          "ssh_public_key": {
+                            "type": "string"
+                          },
+                          "deleted": {
+                            "type": "boolean"
+                          },
+                          "id": {
+                            "type": "number"
+                          },
+                          "created_at": {
+                            "type": "string"
+                          },
+                          "external": {
+                            "type": "boolean"
+                          }
+                        }
+                      },
+                      "example": [
+                        {
+                          "node_id": "z6Mkn6LgwHDtaL9vBWCvP56wx3hVJj3EC7Q6HUwzucgev8BV",
+                          "did": "did:key:z6Mkn6LgwHDtaL9vBWCvP56wx3hVJj3EC7Q6HUwzucgev8BV;",
+                          "alias": "testuser_seed",
+                          "ssh_public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHGBjJ2TCNZ4qnny6yih037lt5Z8n1LhsM4XqxVqNUUU",
+                          "deleted": false,
+                          "id": 1,
+                          "created_at": "2025-06-05 10:46:02",
+                          "external": false
+                        }
+                      ]
+                    },
+                    "github_account_id": {
+                      "type": "null",
+                      "example": null
+                    },
+                    "description": {
+                      "type": "string",
+                      "example": "Test description"
+                    },
+                    "avatar_img": {
+                      "type": "string",
+                      "example": "test_avatar.jpg"
+                    },
+                    "banner_img": {
+                      "type": "string",
+                      "example": "test_banner.jpg"
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "example": "2025-06-05 10:46:01"
+                    },
+                    "deleted": {
+                      "type": "boolean",
+                      "example": false
+                    }
+                  }
+                },
+                "statusCode": {
+                  "type": "number",
+                  "example": 200
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "string",
+              "example": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /api/users/1</pre>\n</body>\n</html>\n"
+            }
+          }
+        },
+        "tags": [],
+        "produces": [
+          "application/json",
+          "text/html"
+        ]
+      }
     }
   },
+  "schemes": [
+    "http"
+  ],
   "swagger": "2.0",
   "tags": []
 }

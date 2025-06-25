@@ -85,7 +85,7 @@ class UsersController {
                 return {success: false, error: `No user found with id: ${user.id}`, statusCode: 404};
             }
 
-            return {success: true, content: User.profileFromUser(dbUser), statusCode: 200};
+            return {success: true, content: dbUser, statusCode: 200};
         }catch (err) {
             logger.warn(`Failed to update profile for user ${user.id}:`, err);
             return {success: false, error: "Internal error: Failed to update profile.", statusCode: 500};
@@ -131,12 +131,12 @@ class UsersController {
         }
 
     }
-    public static async retrieveUserById(userId: number) {
+    public static async retrieveUserByHandle(username: string) {
         try {
             const user = await AppDataSource.manager.findOne(
                 User,
                 {
-                    where: {id: userId, deleted: false},
+                    where: {handle: username, deleted: false},
                     relations: { nodes: true }
                 }
             );
@@ -144,7 +144,7 @@ class UsersController {
             return {success: true, content: User.profileFromUser(user), statusCode: 200};
 
         } catch (err) {
-            logger.error(`Failed to retrieve user ${userId}:`, err);
+            logger.error(`Failed to retrieve user ${username}:`, err);
             return {success: false, error: "Failed to retrieve user", statusCode: 500};
         }
     }

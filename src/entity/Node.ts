@@ -4,12 +4,21 @@ import {Entity, PrimaryGeneratedColumn, Column, BaseEntity, OneToMany, ManyToOne
 import logger from "../middleware/Log"
 import {IsDate} from "class-validator";
 import Config from "../providers/Config.ts";
-import type {User} from "./User.ts";
+import {IUser, User} from "./User.ts";
 import type {SeededRadicleRepository} from "./SeededRadicleRepository.ts";
 import type {PinnedRadicleRepository} from "./PinnedRadicleRepository.ts";
 
+export interface INode {
+    node_id: string;
+    did: string;
+    alias: string
+    ssh_public_key: string;
+    external: boolean;
+}
+
+
 @Entity()
-export class Node extends BaseEntity{
+export class Node extends BaseEntity implements INode{
     @PrimaryGeneratedColumn()
     id: number
 
@@ -107,4 +116,15 @@ export class Node extends BaseEntity{
 
         return `${keyType} ${sshBuf.toString('base64')}`;
     }
+
+    public publicNodeInfo(): INode{
+        return {
+            node_id: this.node_id,
+            did: this.did,
+            alias: this.alias,
+            ssh_public_key: this.ssh_public_key,
+            external: this.external,
+        }
+    }
+
 }

@@ -116,9 +116,8 @@ router.get('/signup/verify-email',
  */
 router.post("/logout", UsersRouter.logoutUser)
 
-router.get("/users/:userId",
-    Passport.isAuthenticated,
-    param('userId', 'A User ID is required').notEmpty().escape(),
+router.get("/:userName",
+    param('userName', 'A user handle is required').notEmpty().escape(),
     UsersRouter.retrieveUser
 );
 //todo: router.post("/profile/github", UsersRouter.getGitHubUser)
