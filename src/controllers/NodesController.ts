@@ -388,7 +388,12 @@ class NodesController {
     }
     public static async pinRepoById(nodeId: string, repositoryId: string) {
         try {
-            const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, deleted: false})
+            const node = await AppDataSource.manager.findOne(Node,
+                {
+                    where: {node_id: nodeId, deleted: false},
+                    relations: { pinnedRepositories: true }
+                }
+            );
             if (!node) {
                 return {
                     success: false,
