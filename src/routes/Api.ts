@@ -146,7 +146,6 @@ router.get(`/nodes/:nodeId/delegated`,
     NodesRouter.getReposWhereDelegate
 );
 router.get(`/nodes/:nodeId/pinned`,
-    Passport.isAuthenticated,
     param('nodeId', 'A Node ID is required').notEmpty().escape(),
     NodesRouter.getPinnedRepos
 );
