@@ -391,7 +391,7 @@ class NodesController {
             const node = await AppDataSource.manager.findOne(Node,
                 {
                     where: {node_id: nodeId, deleted: false},
-                    relations: { pinnedRepositories: true }
+                    relations: {pinnedRepositories: true}
                 }
             );
             if (!node) {
