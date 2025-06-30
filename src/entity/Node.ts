@@ -59,7 +59,7 @@ export class Node extends BaseEntity implements INode{
 
         super();
         this.node_id = node_id;
-        this.did = `did:key:${node_id};`
+        this.did = `did:key:${node_id}`;
         this.alias = alias;
         this.ssh_public_key = this.extractSshPublicKeyFromDid();
         this.user = user;
