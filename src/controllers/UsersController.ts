@@ -140,6 +140,10 @@ class UsersController {
                     relations: { nodes: true }
                 }
             );
+            if (!user) {
+                logger.debug(`No user found with handle: ${username}`);
+                return {success: false, error: `No user found with handle: ${username}`, statusCode: 404};
+            }
 
             return {success: true, content: User.profileFromUser(user), statusCode: 200};
 
