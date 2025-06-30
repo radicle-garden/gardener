@@ -1,10 +1,18 @@
 import {BaseEntity, Column, Entity, OneToMany, PrimaryGeneratedColumn} from "typeorm"
-import {IsBoolean, IsDate, IsDateString, IsEmail, IsFQDN, IsInt, IsOptional, IsString, IsUrl,} from "class-validator"
+import {
+    IsBoolean,
+    IsDate,
+    IsDateString,
+    IsEmail,
+    IsFQDN,
+    IsInt,
+    IsOptional,
+    IsString,
+    IsUrl,
+    Matches,
+} from "class-validator"
 import type {INode, Node} from "./Node";
 import bcrypt from "bcrypt";
-import crypto from 'crypto';
-
-const EMAIL_VERIFICATION_CODE_LENGTH = 6;
 
 export interface IUser {
     handle: string
@@ -51,6 +59,7 @@ export class User extends BaseEntity implements IUser{
     deleted: boolean
 
     @Column("text", {unique: true})
+    @Matches(/^[a-zA-Z]+[a-zA-Z0-9_-]+$/, {message: "Username must start with a letter and can only contain letters, numbers, dashes and underscores"})
     handle: string;
 
     @Column("text", {nullable: true})
