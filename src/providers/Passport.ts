@@ -71,7 +71,7 @@ class Passport {
         if (req.user) {
             return next();
         } else {
-            return res.redirect('/login');
+            return res.status(401).send({success: false, error: "Unauthorized", statusCode: 401});
         }
     }
 }

@@ -112,7 +112,6 @@ class Express {
     }
 
     private setupRoutes (): void {
-        this.express = Routes.setupWeb(this.express) as express.Express;
         this.express = Routes.setupApi(this.express) as express.Express;
 
 

@@ -65,7 +65,7 @@ class UsersRouter {
                 logger.warn("Failed to logout:", err);
                 return err;
             }
-            res.redirect('/login');
+            res.status(200).send({success: true, message: "Successfully logged out.", statusCode: 200});
         });
     }
 
