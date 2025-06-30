@@ -22,7 +22,7 @@ class Config {
         const logLevel = process.env.LOG_LEVEL || 'info';
         const resendApiKey = process.env.RESEND_API_KEY;
         const emailSenderAddress = process.env.EMAIL_SENDER_ADDRESS;
-        const baseUrl = process.env.BASE_URL;
+        const frontendUrl = process.env.FRONTEND_URL;
         const allowedOrigins = process.env.ALLOWED_ORIGINS || ['http://localhost:5173'];
         const appSecret = process.env.APP_SECRET || 'default_secret_change_me';
         const jwtExpiresIn = process.env.JWT_EXPIRES_IN || '15m';
@@ -48,7 +48,7 @@ class Config {
             resendApiKey,
             emailSenderAddress,
             jwtExpiresIn,
-            baseUrl,
+            frontendUrl,
             allowedOrigins,
             nodeEnv,
             s3Endpoint,
@@ -57,7 +57,6 @@ class Config {
             s3SecretAccessKey,
             s3BucketName,
             s3PublicUrl
-            // isCORSEnabled,
             // maxUploadLimit,
             // maxParameterLimit,
             // queueMonitor,

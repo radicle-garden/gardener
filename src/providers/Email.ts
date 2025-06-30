@@ -46,7 +46,7 @@ class Email {
 
         const VERIFICATION_EMAIL_SUBJECT = `[Radicle Garden] Please verify your email address.`;
         const VERIFICATION_EMAIL_BODY = `
-                <html>
+                <html lang="en">
                     <body style="font-family: Arial, sans-serif; padding: 20px;">
                         <h2>Email Verification</h2>
                         <p>Hello ${recipientName} and welcome to the Radicle Garden! </p>
@@ -71,7 +71,7 @@ class Email {
     }
 
     private static buildVerificationLink(token: string) {
-        return `${Config.config().baseUrl}/${Config.config().apiPrefix}/signup/verify-email?token=${token}`;
+        return `${Config.config().frontendUrl}/email-verify/${token}`;
     }
 
 

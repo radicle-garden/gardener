@@ -58,7 +58,6 @@ class Passport {
 
         passport.deserializeUser(function (user: User, done) {
             process.nextTick(function() {
-                logger.debug(`deSerializeUser: ${user.id}`);
                 // const dbUser = AppDataSource.manager.findOneBy(User, {id: user.id})
                 return done(null, user);
             });
@@ -69,7 +68,6 @@ class Passport {
     }
 
     public static isAuthenticated (req: express.Request, res: express.Response, next: () => any): any {
-        logger.debug("auth check");
         if (req.user) {
             return next();
         } else {
