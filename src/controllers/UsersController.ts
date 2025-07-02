@@ -136,8 +136,17 @@ class UsersController {
             const user = await AppDataSource.manager.findOne(
                 User,
                 {
-                    where: {handle: username, deleted: false},
-                    relations: { nodes: true }
+                    relations: {
+                        nodes: true
+                    },
+                    where: {
+                        handle: username,
+                        deleted: false,
+                        nodes: {
+                            deleted: false,
+                        },
+                    },
+
                 }
             );
             if (!user) {

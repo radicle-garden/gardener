@@ -10,79 +10,6 @@
     "description": "Specification JSONs: [v2](/api-spec/v2), [v3](/api-spec/v3)."
   },
   "paths": {
-    "/signup": {
-      "get": {
-        "summary": "/signup",
-        "consumes": [
-          "application/json"
-        ],
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "string",
-              "example": "<!doctype html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Express • TodoMVC</title>\n    <link rel=\"stylesheet\" href=\"/css/base.css\">\n    <link rel=\"stylesheet\" href=\"/css/index.css\">\n    <link rel=\"stylesheet\" href=\"/css/login.css\">\n</head>\n<body>\n<section class=\"prompt\">\n    <h3>Radicle Garden</h3>\n    <h1>Sign up</h1>\n\n    <!-- Message containers -->\n    <div id=\"errorMessage\" class=\"message error-message\"></div>\n    <div id=\"successMessage\" class=\"message success-message\"></div>\n\n    <form id=\"signupForm\" action=\"/api/signup\" method=\"post\">\n        <section>\n            <label for=\"email\">Email</label>\n            <input id=\"email\" name=\"email\" type=\"text\" autocomplete=\"email\" required>\n        </section>\n        <section>\n            <label for=\"handle\">User Handle</label>\n            <input id=\"handle\" name=\"handle\" type=\"text\" autocomplete=\"handle\" required>\n        </section>\n        <section>\n            <label for=\"password\">Password</label>\n            <input id=\"password\" name=\"password\" type=\"password\" autocomplete=\"password\" required>\n        </section>\n        <input type=\"hidden\" name=\"_csrf\" value=\"OwOoesC8-jwZGcdZ8d4bZOuJF14TaufzcTo8\">\n        <button type=\"submit\">Sign up</button>\n    </form>\n    <hr>\n    <p class=\"help\">Already have an account? <a href=\"/login\">Sign in</a></p>\n</section>\n\n<script>\n  document.addEventListener('DOMContentLoaded', function() {\n    const form = document.getElementById('signupForm');\n    const errorMessage = document.getElementById('errorMessage');\n    const successMessage = document.getElementById('successMessage');\n\n    form.addEventListener('submit', function(event) {\n      event.preventDefault();\n\n      // Clear previous messages\n      errorMessage.style.display = 'none';\n      errorMessage.textContent = '';\n      successMessage.style.display = 'none';\n      successMessage.textContent = '';\n\n      // Get form data\n      const formData = new FormData(form);\n      const data = {};\n      formData.forEach((value, key) => {\n        data[key] = value;\n      });\n\n      // Send the request\n      fetch('/api/signup', {\n        method: 'POST',\n        headers: {\n          'Content-Type': 'application/json'\n        },\n        body: JSON.stringify(data),\n        credentials: 'same-origin'\n      }).then(data => {\n          // Handle success\n          successMessage.textContent = data.message || 'Account created successfully.\\n Please verify your email in order to be able to login.';\n          successMessage.style.display = 'block';\n\n          // Optionally redirect after successful signup\n          setTimeout(() => {\n            window.location.href = '/login?success=true&message=' + encodeURIComponent(successMessage.textContent);\n          }, 2000);\n        })\n        .catch(error => {\n          // Handle error\n          let errorText = 'An error occurred during signup.';\n\n          if (error.message) {\n            errorText = error.message;\n          } else if (error.errors && error.errors.length > 0) {\n            errorText = error.errors.map(err => err.msg).join('<br>');\n          }\n\n          errorMessage.innerHTML = errorText;\n          errorMessage.style.display = 'block';\n        });\n    });\n  });\n</script>\n</body>\n</html>"
-            }
-          }
-        },
-        "tags": [],
-        "produces": [
-          "text/html"
-        ]
-      }
-    },
-    "/login": {
-      "get": {
-        "summary": "/login",
-        "consumes": [
-          "application/json"
-        ],
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "string",
-              "example": "<!doctype html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Express • TodoMVC</title>\n    <link rel=\"stylesheet\" href=\"/css/base.css\">\n    <link rel=\"stylesheet\" href=\"/css/index.css\">\n    <link rel=\"stylesheet\" href=\"/css/login.css\">\n\n    <head>\n        <meta charset=\"utf-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n        <title>Express • TodoMVC</title>\n        <link rel=\"stylesheet\" href=\"/css/base.css\">\n        <link rel=\"stylesheet\" href=\"/css/index.css\">\n        <link rel=\"stylesheet\" href=\"/css/login.css\">\n    </head>\n</head>\n<body>\n<section class=\"prompt\">\n    <h3>Radicle Garden</h3>\n    <h1>Sign in</h1>\n\n    <!-- Message containers -->\n    <div id=\"errorMessage\" class=\"message error-message\"></div>\n    <div id=\"successMessage\" class=\"message success-message\"></div>\n\n    <form action=\"/api/login/password\" method=\"post\">\n        <section>\n            <label for=\"email\">E-mail</label>\n            <input id=\"email\" name=\"email\" type=\"text\" autocomplete=\"email\" required autofocus>\n        </section>\n        <section>\n            <label for=\"password\">Password</label>\n            <input id=\"password\" name=\"password\" type=\"password\" autocomplete=\"password\" required>\n        </section>\n        <input type=\"hidden\" name=\"_csrf\" value=\"lbp7Pp1k-PS0mhVr8somLrzkpV-IC2ikUsYA\">\n        <button type=\"submit\">Sign in</button>\n    </form>\n    <hr>\n    <p class=\"help\">Don't have an account? <a href=\"/signup\">Sign up</a></p>\n</section>\n<script>\n  document.addEventListener('DOMContentLoaded', function() {\n    const errorMessage = document.getElementById('errorMessage');\n    const successMessage = document.getElementById('successMessage');\n\n    // Parse query parameters\n    const urlParams = new URLSearchParams(window.location.search);\n\n    // Check for success message\n    if (urlParams.has('message')) {\n      const messageText = urlParams.get('message');\n      const isSuccess = urlParams.get('success') === 'true';\n\n      if (isSuccess) {\n        successMessage.textContent = messageText;\n        successMessage.style.display = 'block';\n      } else {\n        errorMessage.textContent = messageText;\n        errorMessage.style.display = 'block';\n      }\n    }\n  });\n</script>\n</body>\n</html>"
-            }
-          }
-        },
-        "tags": [],
-        "produces": [
-          "text/html"
-        ]
-      }
-    },
-    "/profile": {
-      "get": {
-        "summary": "/profile",
-        "consumes": [
-          "application/json"
-        ],
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "string",
-              "example": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>User Profile</title>\n    <style>\n      .profile-container {\n        max-width: 600px;\n        margin: 0 auto;\n        padding: 20px;\n        font-family: Arial, sans-serif;\n      }\n      .banner-img {\n        width: 100%;\n        height: 200px;\n        object-fit: cover;\n        border-radius: 8px;\n        margin-bottom: 20px;\n      }\n      .profile-header {\n        display: flex;\n        align-items: center;\n        margin-bottom: 30px;\n      }\n      .avatar {\n        width: 120px;\n        height: 120px;\n        border-radius: 50%;\n        object-fit: cover;\n        margin-right: 20px;\n      }\n      .user-info {\n        flex-grow: 1;\n      }\n      .handle {\n        font-size: 24px;\n        font-weight: bold;\n        margin-bottom: 5px;\n      }\n      .email {\n        color: #666;\n        margin-bottom: 15px;\n      }\n      .profile-details {\n        background-color: #f5f5f5;\n        padding: 20px;\n        border-radius: 8px;\n      }\n      .detail-item {\n        margin-bottom: 15px;\n      }\n      .detail-label {\n        font-weight: bold;\n        display: block;\n        margin-bottom: 5px;\n      }\n      .actions {\n        display: flex;\n        justify-content: space-between;\n        margin-top: 20px;\n      }\n      .btn {\n        padding: 8px 16px;\n        border-radius: 4px;\n        text-decoration: none;\n        font-weight: bold;\n        cursor: pointer;\n      }\n      .btn-edit {\n        background-color: #4CAF50;\n        color: white;\n        border: none;\n      }\n      .btn-logout {\n        background-color: #f44336;\n        color: white;\n        border: none;\n      }\n      .nav-top {\n        display: flex;\n        justify-content: space-between;\n        align-items: center;\n        margin-bottom: 20px;\n      }\n      .description-container {\n        position: relative;\n      }\n      .edit-description-btn {\n        position: absolute;\n        right: 0;\n        top: 0;\n        background-color: #4CAF50;\n        color: white;\n        border: none;\n        border-radius: 4px;\n        padding: 4px 8px;\n        cursor: pointer;\n        font-size: 12px;\n       }\n      .description-form {\n        display: none;\n        margin-top: 10px;\n      }\n      .description-form textarea {\n        width: 100%;\n        min-height: 80px;\n        padding: 8px;\n        margin-bottom: 10px;\n        border-radius: 4px;\n        border: 1px solid #ddd;\n      }\n      .form-buttons {\n        display: flex;\n        gap: 10px;\n      }\n      .btn-save {\n        background-color: #4CAF50;\n        color: white;\n        border: none;\n      }\n      .btn-cancel {\n        background-color: #f5f5f5;\n        color: #333;\n        border: 1px solid #ddd;\n      }\n    </style>\n</head>\n<body>\n<div class=\"profile-container\">\n    <div class=\"nav-top\">\n        <h1>User Profile</h1>\n        <form action=\"/api/logout\" method=\"post\">\n            <button type=\"submit\" class=\"btn btn-logout\">Logout</button>\n            <input type=\"hidden\" name=\"_csrf\" value=\"XlOzQOP6-W1bGxpCcMrwCf1Fi3e3KQFQaxyY\">\n        </form>\n    </div>\n\n    \n        <img src=\"https://media.istockphoto.com/id/2151094353/photo/rainbow-colored-fruits-and-vegetables-banner.jpg?s=2048x2048&w=is&k=20&c=H_LIor7qA4LgciG4vCPEedLTEhLCLMLBRWyvbRQtJ4k=\" alt=\"Default Banner\" class=\"banner-img\">\n    \n\n\n    <div class=\"profile-header\">\n        \n            <img src=\"/images/default-avatar.png\" alt=\"Default Avatar\" class=\"avatar\">\n        \n\n        <div class=\"user-info\">\n            <div class=\"handle\">@testuser</div>\n            <div class=\"email\">test-user@example.com</div>\n        </div>\n    </div>\n\n    <div class=\"profile-details\">\n        <div class=\"detail-item\">\n            <div class=\"description-container\">\n                <span class=\"detail-label\">Description:</span>\n                <button class=\"edit-description-btn\" onclick=\"toggleDescriptionEdit()\">Edit</button>\n                <div id=\"description-display\">\n                    Not provided\n                </div>\n                <div id=\"description-edit\" class=\"description-form\">\n                    <div class=\"form-content\">\n                        <textarea id=\"description-textarea\"></textarea>\n                        <div class=\"form-buttons\">\n                            <button type=\"button\" class=\"btn btn-save\" onclick=\"updateDescription()\">Save</button>\n                            <button type=\"button\" class=\"btn btn-cancel\" onclick=\"toggleDescriptionEdit()\">Cancel</button>\n                        </div>\n                    </div>\n                </div>\n            </div>\n        </div>\n\n        <div class=\"detail-item\">\n            <span class=\"detail-label\">Member Since:</span>\n            6/5/2025\n        </div>\n    </div>\n</div>\n\n<script>\n  function toggleDescriptionEdit() {\n    const displayEl = document.getElementById('description-display');\n    const editEl = document.getElementById('description-edit');\n\n    if (displayEl.style.display === 'none') {\n      displayEl.style.display = 'block';\n      editEl.style.display = 'none';\n    } else {\n      displayEl.style.display = 'none';\n      editEl.style.display = 'block';\n    }\n  }\n\n  function updateDescription() {\n    const description = document.getElementById('description-textarea').value;\n\n    fetch('/api/profile', {\n      method: 'PUT',\n      headers: {\n        'Content-Type': 'application/json',\n        'CSRF-Token': 'XlOzQOP6-W1bGxpCcMrwCf1Fi3e3KQFQaxyY'\n      },\n      body: JSON.stringify({\n        description: description\n      })\n    })\n      .then(response => {\n        if (response.ok) {\n          return response.json();\n        }\n        throw new Error('Network response was not ok');\n      })\n      .then(data => {\n        // Update the display with the new description\n        document.getElementById('description-display').textContent = description || 'Not provided';\n        toggleDescriptionEdit(); // Switch back to display mode\n      })\n      .catch(error => {\n        console.error('Error updating description:', error);\n        alert('Failed to update description. Please try again.');\n      });\n  }\n\n  // Initialize display/hide states on page load\n  document.addEventListener('DOMContentLoaded', function() {\n    document.getElementById('description-display').style.display = 'block';\n    document.getElementById('description-edit').style.display = 'none';\n  });\n</script>\n</body>\n</html>"
-            }
-          },
-          "302": {
-            "description": "Found",
-            "schema": {
-              "type": "string",
-              "example": "<p>Found. Redirecting to /login</p>"
-            }
-          }
-        },
-        "tags": [],
-        "produces": [
-          "text/html"
-        ]
-      }
-    },
     "/api/csrf-token": {
       "get": {
         "summary": "/api/csrf-token",
@@ -911,6 +838,26 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "error": {
+                  "type": "string",
+                  "example": "Internal error: Failed to associate NodeID with user."
+                },
+                "statusCode": {
+                  "type": "number",
+                  "example": 500
+                }
+              }
+            }
           }
         },
         "tags": [],
@@ -1171,6 +1118,30 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "error": {
+                  "type": "string",
+                  "example": "New user validation error: An instance of User has failed the validation:\n - property handle has failed the following constraints: matches \n"
+                },
+                "content": {
+                  "type": "null",
+                  "example": null
+                },
+                "statusCode": {
+                  "type": "number",
+                  "example": 400
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error",
             "schema": {
@@ -1222,6 +1193,26 @@
                 "statusCode": {
                   "type": "number",
                   "example": 200
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "error": {
+                  "type": "string",
+                  "example": "Failed to create node for user: 1"
+                },
+                "statusCode": {
+                  "type": "number",
+                  "example": 500
                 }
               }
             }
@@ -2027,6 +2018,79 @@
         "tags": [],
         "produces": [
           "application/json"
+        ]
+      }
+    },
+    "/signup": {
+      "get": {
+        "summary": "/signup",
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "string",
+              "example": "<!doctype html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Express • TodoMVC</title>\n    <link rel=\"stylesheet\" href=\"/css/base.css\">\n    <link rel=\"stylesheet\" href=\"/css/index.css\">\n    <link rel=\"stylesheet\" href=\"/css/login.css\">\n</head>\n<body>\n<section class=\"prompt\">\n    <h3>Radicle Garden</h3>\n    <h1>Sign up</h1>\n\n    <!-- Message containers -->\n    <div id=\"errorMessage\" class=\"message error-message\"></div>\n    <div id=\"successMessage\" class=\"message success-message\"></div>\n\n    <form id=\"signupForm\" action=\"/api/signup\" method=\"post\">\n        <section>\n            <label for=\"email\">Email</label>\n            <input id=\"email\" name=\"email\" type=\"text\" autocomplete=\"email\" required>\n        </section>\n        <section>\n            <label for=\"handle\">User Handle</label>\n            <input id=\"handle\" name=\"handle\" type=\"text\" autocomplete=\"handle\" required>\n        </section>\n        <section>\n            <label for=\"password\">Password</label>\n            <input id=\"password\" name=\"password\" type=\"password\" autocomplete=\"password\" required>\n        </section>\n        <input type=\"hidden\" name=\"_csrf\" value=\"OwOoesC8-jwZGcdZ8d4bZOuJF14TaufzcTo8\">\n        <button type=\"submit\">Sign up</button>\n    </form>\n    <hr>\n    <p class=\"help\">Already have an account? <a href=\"/login\">Sign in</a></p>\n</section>\n\n<script>\n  document.addEventListener('DOMContentLoaded', function() {\n    const form = document.getElementById('signupForm');\n    const errorMessage = document.getElementById('errorMessage');\n    const successMessage = document.getElementById('successMessage');\n\n    form.addEventListener('submit', function(event) {\n      event.preventDefault();\n\n      // Clear previous messages\n      errorMessage.style.display = 'none';\n      errorMessage.textContent = '';\n      successMessage.style.display = 'none';\n      successMessage.textContent = '';\n\n      // Get form data\n      const formData = new FormData(form);\n      const data = {};\n      formData.forEach((value, key) => {\n        data[key] = value;\n      });\n\n      // Send the request\n      fetch('/api/signup', {\n        method: 'POST',\n        headers: {\n          'Content-Type': 'application/json'\n        },\n        body: JSON.stringify(data),\n        credentials: 'same-origin'\n      }).then(data => {\n          // Handle success\n          successMessage.textContent = data.message || 'Account created successfully.\\n Please verify your email in order to be able to login.';\n          successMessage.style.display = 'block';\n\n          // Optionally redirect after successful signup\n          setTimeout(() => {\n            window.location.href = '/login?success=true&message=' + encodeURIComponent(successMessage.textContent);\n          }, 2000);\n        })\n        .catch(error => {\n          // Handle error\n          let errorText = 'An error occurred during signup.';\n\n          if (error.message) {\n            errorText = error.message;\n          } else if (error.errors && error.errors.length > 0) {\n            errorText = error.errors.map(err => err.msg).join('<br>');\n          }\n\n          errorMessage.innerHTML = errorText;\n          errorMessage.style.display = 'block';\n        });\n    });\n  });\n</script>\n</body>\n</html>"
+            }
+          }
+        },
+        "tags": [],
+        "produces": [
+          "text/html"
+        ]
+      }
+    },
+    "/login": {
+      "get": {
+        "summary": "/login",
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "string",
+              "example": "<!doctype html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Express • TodoMVC</title>\n    <link rel=\"stylesheet\" href=\"/css/base.css\">\n    <link rel=\"stylesheet\" href=\"/css/index.css\">\n    <link rel=\"stylesheet\" href=\"/css/login.css\">\n\n    <head>\n        <meta charset=\"utf-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n        <title>Express • TodoMVC</title>\n        <link rel=\"stylesheet\" href=\"/css/base.css\">\n        <link rel=\"stylesheet\" href=\"/css/index.css\">\n        <link rel=\"stylesheet\" href=\"/css/login.css\">\n    </head>\n</head>\n<body>\n<section class=\"prompt\">\n    <h3>Radicle Garden</h3>\n    <h1>Sign in</h1>\n\n    <!-- Message containers -->\n    <div id=\"errorMessage\" class=\"message error-message\"></div>\n    <div id=\"successMessage\" class=\"message success-message\"></div>\n\n    <form action=\"/api/login/password\" method=\"post\">\n        <section>\n            <label for=\"email\">E-mail</label>\n            <input id=\"email\" name=\"email\" type=\"text\" autocomplete=\"email\" required autofocus>\n        </section>\n        <section>\n            <label for=\"password\">Password</label>\n            <input id=\"password\" name=\"password\" type=\"password\" autocomplete=\"password\" required>\n        </section>\n        <input type=\"hidden\" name=\"_csrf\" value=\"lbp7Pp1k-PS0mhVr8somLrzkpV-IC2ikUsYA\">\n        <button type=\"submit\">Sign in</button>\n    </form>\n    <hr>\n    <p class=\"help\">Don't have an account? <a href=\"/signup\">Sign up</a></p>\n</section>\n<script>\n  document.addEventListener('DOMContentLoaded', function() {\n    const errorMessage = document.getElementById('errorMessage');\n    const successMessage = document.getElementById('successMessage');\n\n    // Parse query parameters\n    const urlParams = new URLSearchParams(window.location.search);\n\n    // Check for success message\n    if (urlParams.has('message')) {\n      const messageText = urlParams.get('message');\n      const isSuccess = urlParams.get('success') === 'true';\n\n      if (isSuccess) {\n        successMessage.textContent = messageText;\n        successMessage.style.display = 'block';\n      } else {\n        errorMessage.textContent = messageText;\n        errorMessage.style.display = 'block';\n      }\n    }\n  });\n</script>\n</body>\n</html>"
+            }
+          }
+        },
+        "tags": [],
+        "produces": [
+          "text/html"
+        ]
+      }
+    },
+    "/profile": {
+      "get": {
+        "summary": "/profile",
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "string",
+              "example": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>User Profile</title>\n    <style>\n      .profile-container {\n        max-width: 600px;\n        margin: 0 auto;\n        padding: 20px;\n        font-family: Arial, sans-serif;\n      }\n      .banner-img {\n        width: 100%;\n        height: 200px;\n        object-fit: cover;\n        border-radius: 8px;\n        margin-bottom: 20px;\n      }\n      .profile-header {\n        display: flex;\n        align-items: center;\n        margin-bottom: 30px;\n      }\n      .avatar {\n        width: 120px;\n        height: 120px;\n        border-radius: 50%;\n        object-fit: cover;\n        margin-right: 20px;\n      }\n      .user-info {\n        flex-grow: 1;\n      }\n      .handle {\n        font-size: 24px;\n        font-weight: bold;\n        margin-bottom: 5px;\n      }\n      .email {\n        color: #666;\n        margin-bottom: 15px;\n      }\n      .profile-details {\n        background-color: #f5f5f5;\n        padding: 20px;\n        border-radius: 8px;\n      }\n      .detail-item {\n        margin-bottom: 15px;\n      }\n      .detail-label {\n        font-weight: bold;\n        display: block;\n        margin-bottom: 5px;\n      }\n      .actions {\n        display: flex;\n        justify-content: space-between;\n        margin-top: 20px;\n      }\n      .btn {\n        padding: 8px 16px;\n        border-radius: 4px;\n        text-decoration: none;\n        font-weight: bold;\n        cursor: pointer;\n      }\n      .btn-edit {\n        background-color: #4CAF50;\n        color: white;\n        border: none;\n      }\n      .btn-logout {\n        background-color: #f44336;\n        color: white;\n        border: none;\n      }\n      .nav-top {\n        display: flex;\n        justify-content: space-between;\n        align-items: center;\n        margin-bottom: 20px;\n      }\n      .description-container {\n        position: relative;\n      }\n      .edit-description-btn {\n        position: absolute;\n        right: 0;\n        top: 0;\n        background-color: #4CAF50;\n        color: white;\n        border: none;\n        border-radius: 4px;\n        padding: 4px 8px;\n        cursor: pointer;\n        font-size: 12px;\n       }\n      .description-form {\n        display: none;\n        margin-top: 10px;\n      }\n      .description-form textarea {\n        width: 100%;\n        min-height: 80px;\n        padding: 8px;\n        margin-bottom: 10px;\n        border-radius: 4px;\n        border: 1px solid #ddd;\n      }\n      .form-buttons {\n        display: flex;\n        gap: 10px;\n      }\n      .btn-save {\n        background-color: #4CAF50;\n        color: white;\n        border: none;\n      }\n      .btn-cancel {\n        background-color: #f5f5f5;\n        color: #333;\n        border: 1px solid #ddd;\n      }\n    </style>\n</head>\n<body>\n<div class=\"profile-container\">\n    <div class=\"nav-top\">\n        <h1>User Profile</h1>\n        <form action=\"/api/logout\" method=\"post\">\n            <button type=\"submit\" class=\"btn btn-logout\">Logout</button>\n            <input type=\"hidden\" name=\"_csrf\" value=\"XlOzQOP6-W1bGxpCcMrwCf1Fi3e3KQFQaxyY\">\n        </form>\n    </div>\n\n    \n        <img src=\"https://media.istockphoto.com/id/2151094353/photo/rainbow-colored-fruits-and-vegetables-banner.jpg?s=2048x2048&w=is&k=20&c=H_LIor7qA4LgciG4vCPEedLTEhLCLMLBRWyvbRQtJ4k=\" alt=\"Default Banner\" class=\"banner-img\">\n    \n\n\n    <div class=\"profile-header\">\n        \n            <img src=\"/images/default-avatar.png\" alt=\"Default Avatar\" class=\"avatar\">\n        \n\n        <div class=\"user-info\">\n            <div class=\"handle\">@testuser</div>\n            <div class=\"email\">test-user@example.com</div>\n        </div>\n    </div>\n\n    <div class=\"profile-details\">\n        <div class=\"detail-item\">\n            <div class=\"description-container\">\n                <span class=\"detail-label\">Description:</span>\n                <button class=\"edit-description-btn\" onclick=\"toggleDescriptionEdit()\">Edit</button>\n                <div id=\"description-display\">\n                    Not provided\n                </div>\n                <div id=\"description-edit\" class=\"description-form\">\n                    <div class=\"form-content\">\n                        <textarea id=\"description-textarea\"></textarea>\n                        <div class=\"form-buttons\">\n                            <button type=\"button\" class=\"btn btn-save\" onclick=\"updateDescription()\">Save</button>\n                            <button type=\"button\" class=\"btn btn-cancel\" onclick=\"toggleDescriptionEdit()\">Cancel</button>\n                        </div>\n                    </div>\n                </div>\n            </div>\n        </div>\n\n        <div class=\"detail-item\">\n            <span class=\"detail-label\">Member Since:</span>\n            6/5/2025\n        </div>\n    </div>\n</div>\n\n<script>\n  function toggleDescriptionEdit() {\n    const displayEl = document.getElementById('description-display');\n    const editEl = document.getElementById('description-edit');\n\n    if (displayEl.style.display === 'none') {\n      displayEl.style.display = 'block';\n      editEl.style.display = 'none';\n    } else {\n      displayEl.style.display = 'none';\n      editEl.style.display = 'block';\n    }\n  }\n\n  function updateDescription() {\n    const description = document.getElementById('description-textarea').value;\n\n    fetch('/api/profile', {\n      method: 'PUT',\n      headers: {\n        'Content-Type': 'application/json',\n        'CSRF-Token': 'XlOzQOP6-W1bGxpCcMrwCf1Fi3e3KQFQaxyY'\n      },\n      body: JSON.stringify({\n        description: description\n      })\n    })\n      .then(response => {\n        if (response.ok) {\n          return response.json();\n        }\n        throw new Error('Network response was not ok');\n      })\n      .then(data => {\n        // Update the display with the new description\n        document.getElementById('description-display').textContent = description || 'Not provided';\n        toggleDescriptionEdit(); // Switch back to display mode\n      })\n      .catch(error => {\n        console.error('Error updating description:', error);\n        alert('Failed to update description. Please try again.');\n      });\n  }\n\n  // Initialize display/hide states on page load\n  document.addEventListener('DOMContentLoaded', function() {\n    document.getElementById('description-display').style.display = 'block';\n    document.getElementById('description-edit').style.display = 'none';\n  });\n</script>\n</body>\n</html>"
+            }
+          },
+          "302": {
+            "description": "Found",
+            "schema": {
+              "type": "string",
+              "example": "<p>Found. Redirecting to /login</p>"
+            }
+          }
+        },
+        "tags": [],
+        "produces": [
+          "text/html"
         ]
       }
     },

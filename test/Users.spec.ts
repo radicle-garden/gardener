@@ -169,6 +169,37 @@ test.describe('API Tests', () => {
             console.log(JSON.stringify(userData.content.nodes))
         });
 
+        // test('should not include deleted nodes when retrieving user by username', async ({ request }) => {
+        //     // First, create an external node with alias (which we'll delete later)
+        //     const createAliasResponse = await request.post(`/api/profile/externalNodes/${EXTERNAL_NODE_ID}`, {
+        //         data: {
+        //             alias: 'node-to-delete',
+        //             _csrf: csrfToken
+        //         }
+        //     });
+        //
+        //     expect(createAliasResponse.ok()).toBeTruthy();
+        //
+        //     // Get the user to verify the node was added
+        //     const initialResponse = await request.get(`/api/${TEST_USER.handle}`);
+        //     expect(initialResponse.ok()).toBeTruthy();
+        //     const initialUserData = await initialResponse.json();
+        //
+        //     // Find the node we just created
+        //     const createdNode = initialUserData.content.nodes.find(node => node.alias === 'node-to-delete');
+        //     expect(createdNode).toBeTruthy();
+        //
+        //     // Now mark the node as deleted (we'll use the API endpoint to remove it)
+        //     const deleteResponse = await request.delete(`/api/profile/externalNodes/${EXTERNAL_NODE_ID}`, {
+        //         data: {
+        //             _csrf: csrfToken
+        //         }
+        //     });
+        //
+        //     expect(deleteResponse.ok()).toBeTruthy();
+        //
+        // });
+
         test('should create and remove node alias', async ({ request }) => {
             // Create node alias
             const createAliasResponse = await request.post(`/api/profile/externalNodes/${EXTERNAL_NODE_ID}`, {
@@ -194,6 +225,16 @@ test.describe('API Tests', () => {
             expect(removeAliasResponse.status()).toBe(200);
             const removeAliasData = await removeAliasResponse.json();
             expect(removeAliasData).toHaveProperty('success', true);
+
+            // Now get the user again and verify the deleted node is not included
+            const finalResponse = await request.get(`/api/${TEST_USER.handle}`);
+            expect(finalResponse.status()).toBe(200);
+            const finalUserData = await finalResponse.json();
+
+            // Verify the deleted node is not included in the response
+            const deletedNode = finalUserData.content.nodes.find(node => node.alias === 'test-alias');
+            expect(deletedNode).toBeUndefined();
+
 
         });
 
