@@ -78,7 +78,7 @@ class UsersRouter {
 
     public static async removeUserAlias(req: express.Request, res: express.Response): Promise<void> {
         const user = req.user as User;
-        const nodeId = req.body.nodeId as string;
+        const nodeId = req.params.nodeId as string;
 
         const result = await UsersController.removeExternalNodeFrom(nodeId, user);
         res.status(result.statusCode).send(result);
