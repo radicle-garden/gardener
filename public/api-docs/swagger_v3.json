@@ -2292,7 +2292,84 @@
             }
           }
         ],
-        "responses": {},
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "repository_id": {
+                            "type": "string"
+                          },
+                          "seeding": {
+                            "type": "boolean"
+                          },
+                          "seeding_start": {
+                            "type": "string"
+                          },
+                          "seeding_end": {
+                            "nullable": true
+                          }
+                        }
+                      },
+                      "example": [
+                        {
+                          "id": 1,
+                          "repository_id": "zYpmqtrbkt2Die7c1T1kY7wE3ytD",
+                          "seeding": true,
+                          "seeding_start": "2025-07-02 14:10:50.355",
+                          "seeding_end": null
+                        }
+                      ]
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "example": 200
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "No active node found with node_id: z6Mko9uYxDPk2BetRRziLz1xHN8nR5zQWdNjytKNDPcygHJP"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "example": 404
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "tags": []
       }
     },

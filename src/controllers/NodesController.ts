@@ -337,8 +337,14 @@ class NodesController {
             const node = await AppDataSource.manager.findOne(
                 Node,
                 {
-                    where: {node_id: nodeId, deleted: false},
-                    relations: { seededRepositories: true }
+                    relations: { seededRepositories: true },
+                    where: {
+                        node_id: nodeId,
+                        deleted: false,
+                        seededRepositories: {
+                            seeding: true
+                        }
+                    }
                 }
             );
             if (!node) {

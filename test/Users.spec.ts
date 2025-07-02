@@ -1,6 +1,7 @@
 import {expect, test} from "@playwright/test";
 import {retrieveCsrfToken} from "./retrieveCsrfToken";
 import Config from "../src/providers/Config";
+import {SeededRadicleRepository} from "../src/entity/SeededRadicleRepository";
 
 const TEST_USER = {
     email: 'test-user@example.com',
@@ -274,6 +275,14 @@ test.describe('API Tests', () => {
             const seedBody = await seedResponse.json();
             expect(seedBody).toHaveProperty('success', true);
 
+            // verify seeded repository is returned in list
+            let getSeededResponse = await request.get(`/api/nodes/${NODE_ID}/seeded`);
+            expect(getSeededResponse.status()).toBe(200);
+            let seededRepos = await getSeededResponse.json();
+            expect(seededRepos).toHaveProperty('success', true);
+            expect(seededRepos.content.some((repo: SeededRadicleRepository) => repo.repository_id === REPO_ID)).toBeTruthy();
+
+
             // Unseed repository
             const unseedResponse = await request.delete(`/api/nodes/${NODE_ID}/seeded/${REPO_ID}`, {
                 data: {
@@ -286,6 +295,9 @@ test.describe('API Tests', () => {
             const unseedBody = await unseedResponse.json();
             expect(unseedBody).toHaveProperty('success', true);
 
+            // verify unseeded repository is not returned in list
+            getSeededResponse = await request.get(`/api/nodes/${NODE_ID}/seeded`);
+            expect(getSeededResponse.status()).toBe(404);
 
         });
 
