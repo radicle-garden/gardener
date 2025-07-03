@@ -14,6 +14,7 @@ export interface INode {
     alias: string
     ssh_public_key: string;
     external: boolean;
+    connect_address: string;
 }
 
 
@@ -54,6 +55,9 @@ export class Node extends BaseEntity implements INode{
 
     @Column("boolean", {default: false})
     external: boolean;
+
+    @Column("text", {nullable: true})
+    connect_address: string;
 
     constructor(node_id: string, alias: string, user?: User, deleted?: boolean) {
 
@@ -124,6 +128,7 @@ export class Node extends BaseEntity implements INode{
             alias: this.alias,
             ssh_public_key: this.ssh_public_key,
             external: this.external,
+            connect_address: (this.external) ? `` : this.connect_address
         }
     }
 

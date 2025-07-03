@@ -52,11 +52,27 @@ class NodesController {
                 const node = new Node(node_id, nodeAlias, user, false)
                 const persistedNode = await AppDataSource.manager.save(node);
 
-                const radicle_identity = persistedNode.id;
-                const rad_port = String(7000 + Number(radicle_identity))
+                const rad_port = await NodesController.assignAvailablePort(persistedNode);
 
                 fs.mkdirSync(node.getRadHome(), { recursive: true });
                 await execAsync(`mv ${temporary_rad_home}/* ${node.getRadHome()}/`);
+
+                //update node config to include external address
+                const configResult = await NodesController.getConfigForNode(node.node_id);
+                if (!configResult.success) {
+                    logger.warn(`Failed to retrieve default node config for node ${node.node_id}`);
+                    return null;
+                }
+                const currentConfig = configResult.content
+
+                logger.debug(`Updating node config for ${node.node_id}: ${JSON.stringify(currentConfig)}`);
+                currentConfig.node.externalAddresses.push(node.connect_address)
+
+                const nodeConfigResult = await NodesController.updateNodeConfig(user, node.node_id, currentConfig);
+                if (!nodeConfigResult.success) {
+                    logger.warn(`Failed to update node config for node ${node.node_id}`);
+                    return null;
+                }
 
                 let templateResult: { success: boolean; error?: undefined; } | { success: boolean; error: any; };
 
@@ -76,7 +92,7 @@ class NodesController {
                         script_path: Config.config().systemdUnitsPath + '/run_node.sh',
                         rad_user: nodeAlias,
                         rad_home: node.getRadHome(),
-                        rad_port: rad_port
+                        rad_port: String(rad_port)
                     });
 
                     if (!templateResult.success) {
@@ -104,7 +120,7 @@ class NodesController {
                     templateResult = await NodesController.writeTemplateToFile('./radicle-node_quadlet.container.template', Config.config().systemdUnitsPath + `/${nodeAlias}.container`, {
                         rad_home: node.getRadHome(),
                         rad_user: nodeAlias,
-                        rad_port: rad_port
+                        rad_port: String(rad_port)
                     });
 
                     if (!templateResult.success) {
@@ -651,6 +667,14 @@ class NodesController {
                 statusCode: 500
             };
         }
+    }
+
+    public static async assignAvailablePort(node: Node) {
+        const node_entry_id = node.id;
+        const external_port = 7000 + Number(node_entry_id);
+        node.connect_address = `${Config.config().nodesConnectFQDN}:${external_port}`
+        await AppDataSource.manager.save(node);
+        return external_port;
     }
 }
 

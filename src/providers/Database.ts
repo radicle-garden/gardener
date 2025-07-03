@@ -14,6 +14,8 @@ export const AppDataSource = new DataSource({
         PinnedRadicleRepository,
         User
     ],
+    migrations: ['src/db/migrations/*{.ts,.js}'],
+    migrationsTableName: "migrations",
 });
 
 
