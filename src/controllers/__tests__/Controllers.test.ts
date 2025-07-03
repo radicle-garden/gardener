@@ -239,7 +239,7 @@ describe('UsersController', () => {
       mockAppDataSource.manager.findOne = mock(() => mockUser);
 
       // Act
-      const result = await UsersController.retrieveProfileOf(mockUser);
+      const result = await UsersController.retrieveUserByHandle(mockUser.handle, false);
 
       // Assert
       expect(mockAppDataSource.manager.findOne).toHaveBeenCalled();
@@ -256,7 +256,7 @@ describe('UsersController', () => {
       mockAppDataSource.manager.findOne = mock(() => null);
 
       // Act
-      const result = await UsersController.retrieveProfileOf(mockUser);
+      const result = await UsersController.retrieveUserByHandle(mockUser.handle, false);
 
       // Assert
       expect(result.success).toBe(false);
@@ -273,7 +273,7 @@ describe('UsersController', () => {
       });
 
       // Act
-      const result = await UsersController.retrieveProfileOf(mockUser);
+      const result = await UsersController.retrieveUserByHandle(mockUser.handle, false);
 
       // Assert
       expect(result.success).toBe(false);
@@ -364,7 +364,7 @@ describe('UsersController', () => {
       mockAppDataSource.manager.findOne = mock(() => mockUser);
 
       // Act
-      const result = await UsersController.retrieveUserByHandle('testuser');
+      const result = await UsersController.retrieveUserByHandle('testuser', true);
 
       // Assert
       expect(mockAppDataSource.manager.findOne).toHaveBeenCalled();
@@ -380,7 +380,7 @@ describe('UsersController', () => {
       });
 
       // Act
-      const result = await UsersController.retrieveUserByHandle('testuser');
+      const result = await UsersController.retrieveUserByHandle('testuser', true);
 
       // Assert
       expect(result.success).toBe(false);

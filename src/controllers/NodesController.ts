@@ -191,7 +191,6 @@ class NodesController {
 
             const nodeConfig = JSON.parse(await readFile(`${node.getRadHome()}/config.json`, 'utf8'));
 
-            logger.debug(`Node config for ${nodeId}: ${JSON.stringify(nodeConfig)}`);
             return {success: true, content: nodeConfig, statusCode: 200};
 
         } catch (error) {
@@ -300,7 +299,7 @@ class NodesController {
             return {stdout: command_stdout, stderr: command_stderr};
 
         } catch (cliError) {
-            logger.warn(`Failed to retrieve node status: ${cliError} ${cliError.stderr ? cliError.stderr : ''}`);
+            logger.warn(`Failed to run command: ${cliError} ${cliError.stderr ? cliError.stderr : ''}`);
             return null;
         }
     }

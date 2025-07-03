@@ -88,7 +88,7 @@ class UsersRouter {
     public static async getProfile(req: express.Request, res: express.Response): Promise<void> {
         const user = req.user as User;
 
-        const result = await UsersController.retrieveProfileOf(user);
+        const result = await UsersController.retrieveUserByHandle(user.handle, false);
         res.status(result.statusCode).send(result);
 
     }
@@ -280,7 +280,7 @@ class UsersRouter {
     public static async retrieveUser(req: express.Request, res: express.Response): Promise<void> {
 
         const username: string = req.params.userName;
-        const result = await UsersController.retrieveUserByHandle(username);
+        const result = await UsersController.retrieveUserByHandle(username, true);
         res.status(result.statusCode).send(result);
     }
 

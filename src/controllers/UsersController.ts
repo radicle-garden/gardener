@@ -71,27 +71,6 @@ class UsersController {
         }
     }
 
-    public static async retrieveProfileOf(user: User) {
-        try {
-            const dbUser = await AppDataSource.manager.findOne(
-                User,
-                {
-                    where: {id: user.id, deleted: false},
-                    relations: {nodes: true}
-                }
-            );
-            if (!dbUser) {
-                logger.debug(`No user found with id: ${user.id}`);
-                return {success: false, error: `No user found with id: ${user.id}`, statusCode: 404};
-            }
-
-            return {success: true, content: dbUser, statusCode: 200};
-        }catch (err) {
-            logger.warn(`Failed to update profile for user ${user.id}:`, err);
-            return {success: false, error: "Internal error: Failed to update profile.", statusCode: 500};
-        }
-    }
-
     public static async updateProfileFor(user: User) {
         try {
             const dbUser = await AppDataSource.manager.findOneBy(User, {id: user.id, deleted: false});
@@ -131,7 +110,7 @@ class UsersController {
         }
 
     }
-    public static async retrieveUserByHandle(username: string) {
+    public static async retrieveUserByHandle(username: string, publicProfile: boolean) {
         try {
             const user = await AppDataSource.manager.findOne(
                 User,
@@ -154,7 +133,7 @@ class UsersController {
                 return {success: false, error: `No user found with handle: ${username}`, statusCode: 404};
             }
 
-            return {success: true, content: User.profileFromUser(user), statusCode: 200};
+            return {success: true, content: (publicProfile) ? User.profileFromUser(user) : user, statusCode: 200};
 
         } catch (err) {
             logger.error(`Failed to retrieve user ${username}:`, err);

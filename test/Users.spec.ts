@@ -15,6 +15,24 @@ const REPO_ID = 'zYpmqtrbkt2Die7c1T1kY7wE3ytD';
 const EXTERNAL_NODE_ID = 'z6MkrnXJWPndzPBxpBUaE3L3BnMeWpaQdT1V1FvkoCPFSFS3';
 const NON_EXISTENT_NODE_ID = 'z6MkrnXJWPndzPBxpBUaE3L3BnMeWpaQdT1V1FvkoCPFSFS4';
 
+async function checkNodeStatus(request) {
+    let statusOk = false;
+    let statusResponse;
+    for (let i = 0; i < 5; i++) {
+        statusResponse = await request.get(`/api/nodes/${NODE_ID}/status`);
+        if (statusResponse.status() === 200) {
+            statusOk = true;
+            break;
+        }
+        await new Promise(resolve => setTimeout(resolve, 5000));
+    }
+
+    if (!statusOk) {
+        throw new Error('Node status check failed after 5 attempts');
+    }
+    return statusResponse;
+}
+
 // Define a test fixture for authenticated context
 test.describe('API Tests', () => {
 
@@ -250,19 +268,7 @@ test.describe('API Tests', () => {
 
         test('should seed and unseed a repository', async ({ request }) => {
             // Wait for node to be running
-            let statusOk = false;
-            for (let i = 0; i < 5; i++) {
-                const statusResponse = await request.get(`/api/nodes/${NODE_ID}/status`);
-                if (statusResponse.status() === 200) {
-                    statusOk = true;
-                    break;
-                }
-                await new Promise(resolve => setTimeout(resolve, 5000));
-            }
-
-            if (!statusOk) {
-                throw new Error('Node status check failed after 5 attempts');
-            }
+            await checkNodeStatus(request);
 
             // Seed repository
             const seedResponse = await request.post(`/api/nodes/${NODE_ID}/seeded/${REPO_ID}`, {
@@ -354,8 +360,7 @@ test.describe('API Tests', () => {
                 test.skip();
                 return;
             }
-
-            const response = await request.get(`/api/nodes/${NODE_ID}/status`);
+            const response = await checkNodeStatus(request);
 
             expect(response.status()).toBe(200);
             const data = await response.json();
