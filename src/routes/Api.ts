@@ -164,7 +164,7 @@ router.delete(`/nodes/:nodeId/pinned/:repositoryId`,
     NodesRouter.unpinRepo
 );
 
-router.get("/nodes/:nodeId/seeded", Passport.isAuthenticated, NodesRouter.getSeededRepos);
+router.get("/nodes/:nodeId/seeded", NodesRouter.getSeededRepos);
 
 router.post("/nodes/:nodeId/seeded/:repositoryId",
     Passport.isAuthenticated,
