@@ -1,4 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
+import path from "path";
+import * as dotenv from "dotenv";
+const __dirname = path.resolve();
+dotenv.config({ path: path.join(__dirname, './.env') });
 
 /**
  * Read environment variables from file.
@@ -27,7 +31,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: `http://${process.env.HOST}:${process.env.PORT}`,
+    baseURL: (process.env.HOST && process.env.PORT) ? `http://${process.env.HOST}:${process.env.PORT}` : 'http://localhost:3001',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
