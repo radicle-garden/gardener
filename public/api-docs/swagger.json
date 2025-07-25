@@ -145,6 +145,26 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "error": {
+                  "type": "string",
+                  "example": "No user found with handle: yorgo"
+                },
+                "statusCode": {
+                  "type": "number",
+                  "example": 404
+                }
+              }
+            }
           }
         },
         "tags": [],
@@ -1056,6 +1076,13 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "string",
+              "example": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>ForbiddenError: invalid csrf token<br> &nbsp; &nbsp;at csrf (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/csurf/index.js:112:19)<br> &nbsp; &nbsp;at handle (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/layer.js:95:5)<br> &nbsp; &nbsp;at trim_prefix (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:328:13)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:286:9)<br> &nbsp; &nbsp;at next (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:280:10)<br> &nbsp; &nbsp;at cors (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/cors/lib/index.js:188:7)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/cors/lib/index.js:224:17)<br> &nbsp; &nbsp;at originCallback (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/cors/lib/index.js:214:15)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/cors/lib/index.js:219:13)<br> &nbsp; &nbsp;at optionsCallback (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/cors/lib/index.js:199:9)<br> &nbsp; &nbsp;at corsMiddleware (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/cors/lib/index.js:204:7)<br> &nbsp; &nbsp;at handle (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/layer.js:95:5)<br> &nbsp; &nbsp;at trim_prefix (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:328:13)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:286:9)<br> &nbsp; &nbsp;at next (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:280:10)<br> &nbsp; &nbsp;at urlencodedParser (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/body-parser/lib/types/urlencoded.js:85:7)<br> &nbsp; &nbsp;at handle (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/layer.js:95:5)<br> &nbsp; &nbsp;at trim_prefix (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:328:13)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:286:9)<br> &nbsp; &nbsp;at next (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:280:10)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/body-parser/lib/read.js:137:5)<br> &nbsp; &nbsp;at runInAsyncScope (node:async_hooks:140:23)<br> &nbsp; &nbsp;at invokeCallback (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/raw-body/index.js:238:16)<br> &nbsp; &nbsp;at done (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/raw-body/index.js:227:7)<br> &nbsp; &nbsp;at onEnd (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/raw-body/index.js:287:7)<br> &nbsp; &nbsp;at emit (node:events:90:22)<br> &nbsp; &nbsp;at endReadableNT (internal:streams/readable:862:50)<br> &nbsp; &nbsp;at processTicksAndRejections (native:7:39)</pre>\n</body>\n</html>\n"
+            }
           }
         },
         "tags": [],
@@ -1142,6 +1169,13 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "string",
+              "example": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>ForbiddenError: invalid csrf token<br> &nbsp; &nbsp;at csrf (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/csurf/index.js:112:19)<br> &nbsp; &nbsp;at handle (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/layer.js:95:5)<br> &nbsp; &nbsp;at trim_prefix (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:328:13)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:286:9)<br> &nbsp; &nbsp;at next (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:280:10)<br> &nbsp; &nbsp;at cors (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/cors/lib/index.js:188:7)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/cors/lib/index.js:224:17)<br> &nbsp; &nbsp;at originCallback (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/cors/lib/index.js:214:15)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/cors/lib/index.js:219:13)<br> &nbsp; &nbsp;at optionsCallback (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/cors/lib/index.js:199:9)<br> &nbsp; &nbsp;at corsMiddleware (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/cors/lib/index.js:204:7)<br> &nbsp; &nbsp;at handle (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/layer.js:95:5)<br> &nbsp; &nbsp;at trim_prefix (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:328:13)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:286:9)<br> &nbsp; &nbsp;at next (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:280:10)<br> &nbsp; &nbsp;at urlencodedParser (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/body-parser/lib/types/urlencoded.js:85:7)<br> &nbsp; &nbsp;at handle (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/layer.js:95:5)<br> &nbsp; &nbsp;at trim_prefix (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:328:13)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:286:9)<br> &nbsp; &nbsp;at next (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:280:10)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/body-parser/lib/read.js:137:5)<br> &nbsp; &nbsp;at runInAsyncScope (node:async_hooks:140:23)<br> &nbsp; &nbsp;at invokeCallback (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/raw-body/index.js:238:16)<br> &nbsp; &nbsp;at done (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/raw-body/index.js:227:7)<br> &nbsp; &nbsp;at onEnd (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/raw-body/index.js:287:7)<br> &nbsp; &nbsp;at emit (node:events:90:22)<br> &nbsp; &nbsp;at endReadableNT (internal:streams/readable:862:50)<br> &nbsp; &nbsp;at processTicksAndRejections (native:7:39)</pre>\n</body>\n</html>\n"
+            }
+          },
           "500": {
             "description": "Internal Server Error",
             "schema": {
@@ -1165,7 +1199,8 @@
         },
         "tags": [],
         "produces": [
-          "application/json"
+          "application/json",
+          "text/html"
         ]
       }
     },
@@ -1347,6 +1382,191 @@
         ]
       }
     },
+    "/api/repositories/{repositoryId}/webhooks": {
+      "get": {
+        "summary": "/api/repositories/{repositoryId}/webhooks",
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "repositoryId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": true
+                },
+                "content": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "repo_id": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      },
+                      "secret": {
+                        "type": "string"
+                      },
+                      "content_type": {
+                        "type": "string"
+                      },
+                      "triggers": {
+                        "type": "string"
+                      },
+                      "deleted": {
+                        "type": "boolean"
+                      },
+                      "id": {
+                        "type": "number"
+                      },
+                      "created_at": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "repo_id",
+                      "url",
+                      "secret",
+                      "content_type",
+                      "triggers",
+                      "deleted",
+                      "id",
+                      "created_at"
+                    ]
+                  },
+                  "example": [
+                    {
+                      "repo_id": "z2hCUNw2T1qU31LyGy7VPEiS7BkxW",
+                      "url": "http://localhost:4444/my_webhook_receiver",
+                      "secret": "supersecret",
+                      "content_type": "[{\"event\":\"Patch Created\",\"branch\":\"main\"},{\"event\":\"Patch Updated\"}]",
+                      "triggers": "application/json",
+                      "deleted": false,
+                      "id": 3,
+                      "created_at": "2025-07-25 15:31:41"
+                    }
+                  ]
+                },
+                "statusCode": {
+                  "type": "number",
+                  "example": 200
+                }
+              }
+            }
+          }
+        },
+        "tags": [],
+        "produces": [
+          "application/json"
+        ]
+      },
+      "put": {
+        "summary": "/api/repositories/{repositoryId}/webhooks",
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "repositoryId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": true
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Webhooks updated for repository z2hCUNw2T1qU31LyGy7VPEiS7BkxW"
+                },
+                "statusCode": {
+                  "type": "number",
+                  "example": 200
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "string",
+              "example": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>SyntaxError: JSON Parse error: Expected &#39;]&#39;<br> &nbsp; &nbsp;at &lt;parse&gt; (:0)<br> &nbsp; &nbsp;at parse (unknown)<br> &nbsp; &nbsp;at parse (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/body-parser/lib/types/json.js:92:19)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/body-parser/lib/read.js:128:18)<br> &nbsp; &nbsp;at runInAsyncScope (node:async_hooks:140:23)<br> &nbsp; &nbsp;at invokeCallback (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/raw-body/index.js:238:16)<br> &nbsp; &nbsp;at done (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/raw-body/index.js:227:7)<br> &nbsp; &nbsp;at onEnd (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/raw-body/index.js:287:7)<br> &nbsp; &nbsp;at emit (node:events:90:22)<br> &nbsp; &nbsp;at endReadableNT (internal:streams/readable:862:50)<br> &nbsp; &nbsp;at processTicksAndRejections (native:7:39)</pre>\n</body>\n</html>\n"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "error": {
+                  "type": "string",
+                  "example": "Unauthorized"
+                },
+                "statusCode": {
+                  "type": "number",
+                  "example": 401
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "string",
+              "example": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>ForbiddenError: invalid csrf token<br> &nbsp; &nbsp;at csrf (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/csurf/index.js:112:19)<br> &nbsp; &nbsp;at handle (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/layer.js:95:5)<br> &nbsp; &nbsp;at trim_prefix (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:328:13)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:286:9)<br> &nbsp; &nbsp;at next (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:280:10)<br> &nbsp; &nbsp;at cors (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/cors/lib/index.js:188:7)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/cors/lib/index.js:224:17)<br> &nbsp; &nbsp;at originCallback (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/cors/lib/index.js:214:15)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/cors/lib/index.js:219:13)<br> &nbsp; &nbsp;at optionsCallback (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/cors/lib/index.js:199:9)<br> &nbsp; &nbsp;at corsMiddleware (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/cors/lib/index.js:204:7)<br> &nbsp; &nbsp;at handle (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/layer.js:95:5)<br> &nbsp; &nbsp;at trim_prefix (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:328:13)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:286:9)<br> &nbsp; &nbsp;at next (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:280:10)<br> &nbsp; &nbsp;at urlencodedParser (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/body-parser/lib/types/urlencoded.js:85:7)<br> &nbsp; &nbsp;at handle (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/layer.js:95:5)<br> &nbsp; &nbsp;at trim_prefix (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:328:13)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:286:9)<br> &nbsp; &nbsp;at next (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/express/lib/router/index.js:280:10)<br> &nbsp; &nbsp;at &lt;anonymous&gt; (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/body-parser/lib/read.js:137:5)<br> &nbsp; &nbsp;at runInAsyncScope (node:async_hooks:140:23)<br> &nbsp; &nbsp;at invokeCallback (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/raw-body/index.js:238:16)<br> &nbsp; &nbsp;at done (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/raw-body/index.js:227:7)<br> &nbsp; &nbsp;at onEnd (/Users/yorgos/dev/radicle/projects/radicle-gardener/node_modules/raw-body/index.js:287:7)<br> &nbsp; &nbsp;at emit (node:events:90:22)<br> &nbsp; &nbsp;at endReadableNT (internal:streams/readable:862:50)<br> &nbsp; &nbsp;at processTicksAndRejections (native:7:39)</pre>\n</body>\n</html>\n"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "error": {
+                  "type": "string",
+                  "example": "Failed to update webhooks"
+                },
+                "statusCode": {
+                  "type": "number",
+                  "example": 500
+                }
+              }
+            }
+          }
+        },
+        "tags": [],
+        "produces": [
+          "text/html",
+          "application/json"
+        ]
+      }
+    },
     "/api/nodes/{nodeId}": {
       "get": {
         "summary": "/api/nodes/{nodeId}",
@@ -1360,8 +1580,89 @@
             "required": true
           }
         ],
-        "responses": {},
-        "tags": []
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": true
+                },
+                "content": {
+                  "type": "object",
+                  "properties": {
+                    "node_id": {
+                      "type": "string",
+                      "example": "z6Mko9uYxDPk2BetRRziLz1xHN8nR5zQWdNjytKNDPcygHJP"
+                    },
+                    "did": {
+                      "type": "string",
+                      "example": "did:key:z6Mko9uYxDPk2BetRRziLz1xHN8nR5zQWdNjytKNDPcygHJP"
+                    },
+                    "alias": {
+                      "type": "string",
+                      "example": "yorgo_seed"
+                    },
+                    "ssh_public_key": {
+                      "type": "string",
+                      "example": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIFHIt5xxbFOdI3/Mirn98QVzuVYdmSVKSzWxMCmqd8o"
+                    },
+                    "deleted": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "id": {
+                      "type": "number",
+                      "example": 1
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "example": "2025-07-25 07:50:18"
+                    },
+                    "external": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "connect_address": {
+                      "type": "string",
+                      "example": "127.0.0.1:7001"
+                    }
+                  }
+                },
+                "statusCode": {
+                  "type": "number",
+                  "example": 200
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "error": {
+                  "type": "string",
+                  "example": "Unauthorized"
+                },
+                "statusCode": {
+                  "type": "number",
+                  "example": 401
+                }
+              }
+            }
+          }
+        },
+        "tags": [],
+        "produces": [
+          "application/json"
+        ]
       }
     },
     "/api/nodes/{nodeId}/status": {

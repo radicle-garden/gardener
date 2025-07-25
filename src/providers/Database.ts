@@ -1,5 +1,6 @@
 import Config from "./Config.ts";
 import { DataSource } from "typeorm"
+import {Webhook} from "../entity/RepositoryWebhook.ts";
 import {User} from "../entity/User.ts";
 import {Node} from "../entity/Node.ts";
 import {SeededRadicleRepository} from "../entity/SeededRadicleRepository.ts";
@@ -9,6 +10,7 @@ export const AppDataSource = new DataSource({
     type: "sqlite",
     database: Config.config().databaseStoragePath + "/garden_app.sqlite",
     entities: [
+        // Webhook,
         Node,
         SeededRadicleRepository,
         PinnedRadicleRepository,

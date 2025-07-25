@@ -6,6 +6,7 @@ import passport from "passport";
 import NodesRouter from "./NodesRouter.ts";
 import UsersRouter from "./UsersRouter.ts";
 import {body, param, query} from "express-validator";
+import RepositoriesRouter from "./RepositoriesRouter.ts";
 
 
 // import RegisterController from '../controllers/Api/Auth/Register';
@@ -122,6 +123,22 @@ router.get("/:userName",
 );
 //todo: router.post("/profile/github", UsersRouter.getGitHubUser)
 
+/************************* REPOSITORIES *****************************************/
+router.get("/repositories/:repositoryId/webhooks",
+    Passport.isAuthenticated,
+    param('repositoryId', 'A repository ID is required').notEmpty().escape(),
+    RepositoriesRouter.retrieveWebhooks
+)
+
+router.put("/repositories/:repositoryId/webhooks",
+    Passport.isAuthenticated,
+    param('repositoryId', 'A repository ID is required').notEmpty().escape(),
+    RepositoriesRouter.updateWebhooks
+)
+
+
+
+/************************* NODES *****************************************/
 
 router.get(`/nodes/:nodeId`,
     Passport.isAuthenticated,
