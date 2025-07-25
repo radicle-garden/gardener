@@ -10,7 +10,7 @@ export const AppDataSource = new DataSource({
     type: "sqlite",
     database: Config.config().databaseStoragePath + "/garden_app.sqlite",
     entities: [
-        // Webhook,
+        Webhook,
         Node,
         SeededRadicleRepository,
         PinnedRadicleRepository,
