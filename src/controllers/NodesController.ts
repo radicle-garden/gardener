@@ -268,6 +268,7 @@ class NodesController {
             const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, deleted: false})
 
             if (!node) {
+                logger.warn(`No active node found with node_id: ${nodeId}`);
                 return {
                     success: false,
                     error: `No active node found with node_id: ${nodeId}`,
@@ -325,6 +326,7 @@ class NodesController {
             const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, user: user, deleted: false})
 
             if (!node) {
+                logger.warn(`No active node found with node_id: ${nodeId}`);
                 return {
                     success: false,
                     error: `No active node found with node_id: ${nodeId}`,
@@ -363,9 +365,10 @@ class NodesController {
                 }
             );
             if (!node) {
+                logger.warn(`No seeded repositories found for node with node_id: ${nodeId}`);
                 return {
                     success: false,
-                    error: `No active node found with node_id: ${nodeId}`,
+                    error: `No seeded repositories found for node with node_id: ${nodeId}`,
                     statusCode: 404
                 };
             }
@@ -416,6 +419,7 @@ class NodesController {
                 }
             );
             if (!node) {
+                logger.warn(`No active node found with node_id: ${nodeId}`);
                 return {
                     success: false,
                     error: `No active node found with node_id: ${nodeId}`,
@@ -624,6 +628,7 @@ class NodesController {
         const node = await AppDataSource.manager.findOneBy(Node, {node_id: nodeId, deleted: false})
 
         if (!node) {
+            logger.warn(`No active node found with node_id: ${nodeId}`);
             return {
                 success: false,
                 error: `No active node found with node_id: ${nodeId}`,
