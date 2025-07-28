@@ -1,5 +1,4 @@
-import express, { Router } from 'express';
-// import * as expressJwt from 'express-jwt';
+import { Router } from 'express';
 
 import Passport from "../providers/Passport.ts";
 import passport from "passport";
@@ -130,10 +129,16 @@ router.get("/repositories/:repositoryId/webhooks",
     RepositoriesRouter.retrieveWebhooks
 )
 
-router.put("/repositories/:repositoryId/webhooks",
+router.post("/repositories/:repositoryId/webhooks",
     Passport.isAuthenticated,
     param('repositoryId', 'A repository ID is required').notEmpty().escape(),
-    RepositoriesRouter.updateWebhooks
+    RepositoriesRouter.createWebhooks
+)
+
+router.delete("/repositories/:repositoryId/webhooks/:webhookId",
+    Passport.isAuthenticated,
+    param('repositoryId', 'A repository ID is required').notEmpty().escape(),
+    RepositoriesRouter.deleteWebhook
 )
 
 

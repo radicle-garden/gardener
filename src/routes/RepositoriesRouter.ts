@@ -14,13 +14,23 @@ class RepositoriesRouter {
         res.status(result.statusCode).json(result);
     }
 
-    public static async updateWebhooks(req: express.Request, res: express.Response): Promise<void> {
+    public static async createWebhooks(req: express.Request, res: express.Response): Promise<void> {
 
         const repositoryId = req.params.repositoryId;
         const payload = req.body;
-        logger.debug(`Updating webhooks for repository: ${repositoryId}`);
+        logger.debug(`Creating webhooks for repository: ${repositoryId}`);
 
-        const result = await RepositoriesController.updateWebhooks(repositoryId, payload);
+        const result = await RepositoriesController.createWebhooks(repositoryId, payload);
+        res.status(result.statusCode).json(result);
+    }
+
+    public static async deleteWebhook(req: express.Request, res: express.Response): Promise<void> {
+
+        const repositoryId = req.params.repositoryId;
+        const webhookId = req.params.webhookId;
+        logger.debug(`Deleting webhook ${webhookId} for repository: ${repositoryId}`);
+
+        const result = await RepositoriesController.deleteWebhook(repositoryId, webhookId);
         res.status(result.statusCode).json(result);
     }
 }

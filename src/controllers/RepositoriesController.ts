@@ -1,24 +1,6 @@
-import fs from "fs";
-import Ajv from 'ajv/dist/2020'
-import addFormats from "ajv-formats"
-
-import {exec} from "child_process";
-import util from "util";
-import {readFile, writeFile} from 'fs/promises';
-import Config from "../providers/Config.ts";
-import {AppDataSource} from "../providers/Database"
-import {Node} from "../entity/Node";
-import logger from "../middleware/Log"
-import {SeededRadicleRepository} from "../entity/SeededRadicleRepository.ts";
-import {DateUtils} from "typeorm/util/DateUtils.js";
-import {User} from "../entity/User.ts";
-import {PinnedRadicleRepository} from "../entity/PinnedRadicleRepository.ts";
+import {AppDataSource} from "../providers/Database";
+import logger from "../middleware/Log";
 import {Webhook} from "../entity/RepositoryWebhook.ts";
-
-const execAsync = util.promisify(exec);
-
-// import {App} from "octokit";
-
 
 class RepositoriesController {
 
@@ -31,7 +13,6 @@ class RepositoriesController {
                 {
                     where:{
                         repo_id: repositoryId,
-                        deleted:false
                     }
                 }
             );
@@ -59,35 +40,12 @@ class RepositoriesController {
         }    }
 
 
-    public static async updateWebhooks(repositoryId: string, payload) {
-        //         enum WebhookTriggerEvent {
-        //             PATCH_CREATED = 'Patch Created',
-        //             PATCH_UPDATED = 'Patch Updated',
-        //             BRANCH_UPDATED = 'Branch Updated',
-        //             BRANCH_DELETED = 'Branch Deleted',
-        //             TAG_CREATED = 'Tag Created',
-        //             TAG_UPDATED = 'Tag Updated',
-        //             TAG_DELETED = 'Tag Deleted',
-        //         }
-        //
-        //         request body:
-        //         {
-        //             "webhooks": [{
-        //             "location": string,
-        //             "secret": string,
-        //             "triggers": [{
-        //                 "event": WebhookTrigger,
-        //                 "branch": string?
-        //             }
-        //         }]
-        //         }
+    public static async createWebhooks(repositoryId: string, payload) {
 
         try {
             const webhooks = payload.webhooks;
 
             await AppDataSource.manager.transaction(async (transactionalEntityManager) => {
-
-                await transactionalEntityManager.delete(Webhook, {repo_id: repositoryId});
 
                 for (const webhook of webhooks) {
                     const webhookEntity = new Webhook(
@@ -96,7 +54,6 @@ class RepositoriesController {
                         webhook.secret,
                         'application/json',
                         JSON.stringify(webhook.triggers),
-                        false
                     );
                     await transactionalEntityManager.save(webhookEntity);
                 }
@@ -113,6 +70,27 @@ class RepositoriesController {
             return {
                 success: false,
                 error: `Failed to update webhooks`,
+                statusCode: 500
+            };
+        }
+    }
+
+    public static async deleteWebhook(repositoryId: string, webhookId: string) {
+        try {
+
+            await AppDataSource.manager.softDelete(Webhook, {uuid: webhookId});
+
+            return {
+                success: true,
+                message: `Webhook ${webhookId} deleted for repository ${repositoryId}`,
+                statusCode: 200
+            };
+
+        } catch (error) {
+            logger.error(`Failed to delete webhook ${webhookId} for repository ${repositoryId}:`, error);
+            return {
+                success: false,
+                error: `Failed to delete webhook ${webhookId}`,
                 statusCode: 500
             };
         }

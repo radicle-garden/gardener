@@ -1,4 +1,4 @@
-import {Entity, PrimaryGeneratedColumn, Column, BaseEntity, ManyToOne, Timestamp} from "typeorm"
+import {Entity, PrimaryGeneratedColumn, Column, BaseEntity, ManyToOne, Timestamp, CreateDateColumn} from "typeorm"
 import type { Node } from "./Node"
 import {IsDate, IsString} from "class-validator";
 

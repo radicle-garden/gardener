@@ -1,4 +1,13 @@
-import {Entity, PrimaryGeneratedColumn, Column, BaseEntity, OneToMany, ManyToOne} from "typeorm"
+import {
+    Entity,
+    PrimaryGeneratedColumn,
+    Column,
+    BaseEntity,
+    OneToMany,
+    ManyToOne,
+    Generated,
+    CreateDateColumn, DeleteDateColumn
+} from "typeorm"
 import {IsDate, IsUrl} from "class-validator";
 import {INode} from "./Node.ts";
 
@@ -7,7 +16,8 @@ export interface IWebhook {
     url: string;
     content_type: string;
     triggers: string;
-    created_at: Date;
+    created_date: Date;
+    uuid: string;
 }
 
 @Entity()
@@ -28,28 +38,29 @@ export class Webhook extends BaseEntity implements IWebhook{
     @Column("text", { nullable: true })
     secret: string;
 
-    @Column("text", { nullable: true })
+    @Column("json", { nullable: true })
     triggers: string;
 
+    @Column()
+    @Generated("uuid")
+    uuid: string
+
+    @CreateDateColumn()
+    created_date: Date
+
+    @DeleteDateColumn()
+    deleted_date: Date
 
     // @ManyToOne("Repository", "webhooks", {createForeignKeyConstraints:true})
     // repository: Repository;
 
-    @Column("date", { default: () => "datetime('now')"})
-    @IsDate()
-    created_at: Date;
-
-    @Column("boolean", {default: false})
-    deleted: boolean;
-
-    constructor(repo_id: string, url: string, secret: string, content_type: string, triggers: string, deleted?: boolean) {
+    constructor(repo_id: string, url: string, secret: string, content_type: string, triggers: string ) {
         super();
         this.repo_id = repo_id;
         this.url = url;
         this.secret = secret;
         this.content_type = content_type;
         this.triggers = triggers;
-        this.deleted = deleted;
     }
 
     public publicWebhookInfo(): IWebhook{
@@ -58,7 +69,8 @@ export class Webhook extends BaseEntity implements IWebhook{
             url: this.url,
             content_type: this.content_type,
             triggers: this.triggers,
-            created_at: this.created_at,
+            created_date: this.created_date,
+            uuid: this.uuid
         }
     }
 
