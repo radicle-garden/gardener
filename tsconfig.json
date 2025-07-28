@@ -10,8 +10,19 @@
     "forceConsistentCasingInFileNames": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
+    "noUnusedLocals": true,
     "emitDecoratorMetadata": true,
-    "experimentalDecorators": true
+    "experimentalDecorators": true,
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@controllers/*": ["src/controllers/*"],
+      "@db/*": ["src/db/*"],
+      "@entity/*": ["src/entity/*"],
+      "@middleware/*": ["src/middleware/*"],
+      "@providers/*": ["src/providers/*"],
+      "@routes/*": ["src/routes/*"]
+    }
   },
   "include": ["./src/**/*"]
 }

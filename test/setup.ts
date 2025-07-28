@@ -7,4 +7,4 @@
 // In bun:test, we don't need to set up global mocks in the setup file
 // Each test file should handle its own mocks
 
-console.log('Test setup complete');
+console.log("Test setup complete");
