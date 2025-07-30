@@ -56,7 +56,7 @@ class RepositoriesController {
                         webhook.secret,
                         'application/json',
                         JSON.stringify(webhook.triggers),
-                        user
+                        user.id
                     );
                     await transactionalEntityManager.save(webhookEntity);
                 }

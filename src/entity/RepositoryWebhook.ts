@@ -58,14 +58,14 @@ export class Webhook extends BaseEntity implements IWebhook{
     // @ManyToOne("Repository", "webhooks", {createForeignKeyConstraints:true})
     // repository: Repository;
 
-    constructor(repo_id: string, url: string, secret: string, content_type: string, triggers: string , user: User) {
+    constructor(repo_id: string, url: string, secret: string, content_type: string, triggers: string , user_id: number) {
         super();
         this.repo_id = repo_id;
         this.url = url;
         this.secret = secret;
         this.content_type = content_type;
         this.triggers = triggers;
-        this.user_id = user.id;
+        this.user_id = user_id;
     }
 
     public publicWebhookInfo(): IWebhook{
