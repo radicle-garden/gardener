@@ -1,10 +1,11 @@
 import {WebhooksDataSource} from "../providers/Database";
 import logger from "../middleware/Log";
 import {Webhook} from "../entity/RepositoryWebhook.ts";
+import {User} from "../entity/User.ts";
 
 class RepositoriesController {
 
-    public static async retrieveWebhooks(repositoryId: string) {
+    public static async retrieveWebhooks(repositoryId: string, user: User) {
 
         try{
 
@@ -13,6 +14,7 @@ class RepositoriesController {
                 {
                     where:{
                         repo_id: repositoryId,
+                        user_id: user.id,
                     }
                 }
             );
@@ -40,7 +42,7 @@ class RepositoriesController {
         }    }
 
 
-    public static async createWebhooks(repositoryId: string, payload) {
+    public static async createWebhooks(repositoryId: string, user: User, payload) {
 
         try {
             const webhooks = payload.webhooks;
@@ -54,6 +56,7 @@ class RepositoriesController {
                         webhook.secret,
                         'application/json',
                         JSON.stringify(webhook.triggers),
+                        user
                     );
                     await transactionalEntityManager.save(webhookEntity);
                 }
@@ -75,8 +78,26 @@ class RepositoriesController {
         }
     }
 
-    public static async deleteWebhook(repositoryId: string, webhookId: string) {
+    public static async deleteWebhook(repositoryId: string, user: User, webhookId: string) {
         try {
+
+            const repoWebhooks = await WebhooksDataSource.manager.find(
+                Webhook,
+                {
+                    where:{
+                        repo_id: repositoryId,
+                        user_id: user.id,
+                        uuid: webhookId,
+                    }
+                }
+            );
+            if (!repoWebhooks) {
+                return {
+                    success: false,
+                    error: `Webhook with ${webhookId} not found for repository ${repositoryId}`,
+                    statusCode: 404
+                };
+            }
 
             await WebhooksDataSource.manager.softDelete(Webhook, {uuid: webhookId});
 

@@ -8,8 +8,8 @@ import {
     Generated,
     CreateDateColumn, DeleteDateColumn
 } from "typeorm"
-import {IsDate, IsUrl} from "class-validator";
-import {INode} from "./Node.ts";
+import {IsInt, IsUrl} from "class-validator";
+import {User} from "./User.ts";
 
 export interface IWebhook {
     repo_id: string;
@@ -45,6 +45,10 @@ export class Webhook extends BaseEntity implements IWebhook{
     @Generated("uuid")
     uuid: string
 
+    @Column()
+    @IsInt()
+    user_id: number;
+
     @CreateDateColumn()
     created_date: Date
 
@@ -54,13 +58,14 @@ export class Webhook extends BaseEntity implements IWebhook{
     // @ManyToOne("Repository", "webhooks", {createForeignKeyConstraints:true})
     // repository: Repository;
 
-    constructor(repo_id: string, url: string, secret: string, content_type: string, triggers: string ) {
+    constructor(repo_id: string, url: string, secret: string, content_type: string, triggers: string , user: User) {
         super();
         this.repo_id = repo_id;
         this.url = url;
         this.secret = secret;
         this.content_type = content_type;
         this.triggers = triggers;
+        this.user_id = user.id;
     }
 
     public publicWebhookInfo(): IWebhook{
