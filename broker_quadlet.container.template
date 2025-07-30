@@ -38,15 +38,3 @@ WantedBy=default.target
 [Service]
 RestartSec=5
 Restart=always
-
-
-
-#        workdir: /tmp
-        volumes:
-        network: radicle.network
-        annotation:
-          org.systemd.property.KillMode: "'none'"
-        quadlet_options:
-          - "AutoUpdate=local"
-#          - "Pull=newer"
-          - |
