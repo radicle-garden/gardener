@@ -162,7 +162,7 @@ class NodesController {
                     // write broker config file
                     fs.copyFileSync('./scripts/broker-config.yaml', `${node.getRadHome()}/broker/broker-config.yaml`)
 
-                    templateResult = await NodesController.writeTemplateToFile('./broker_quadlet.container.template', Config.config().systemdUnitsPath + `/${nodeAlias}.container`, {
+                    templateResult = await NodesController.writeTemplateToFile('./broker_quadlet.container.template', Config.config().systemdUnitsPath + `/${nodeAlias}-broker.container`, {
                         rad_home: node.getRadHome(),
                         rad_user: nodeAlias,
                     });
