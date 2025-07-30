@@ -1,7 +1,7 @@
 [Container]
 Volume=${rad_home}:/radicle
 Volume=${rad_home}/broker/data:/data
-Volume=${rad_home}/broker/webhooks.yml:/home/radicle/broker-config.yml
+Volume=${rad_home}/broker/broker-config.yaml:/home/radicle/broker-config.yaml
 
 #HealthCmd=CMD-SHELL /usr/local/bin/radicle-healthcheck
 #HealthInterval=10s
@@ -17,7 +17,7 @@ Environment=GIT_TRACE_PACKET=1
 Environment=RAD_HOME=/radicle
 Environment=RAD_BROWSE_URL="{{ rad_browse_url }}"
 Environment=RAD_PASSPHRASE=
-Exec=--config /home/radicle/broker-config.yml --log-level debug process-events
+Exec=--config /home/radicle/broker-config.yaml --log-level debug process-events
 Image=quay.io/radicle_in_containers/radicle-broker:0.14.0
 LogDriver=journald
 Network=radicle.network
@@ -26,9 +26,9 @@ PodmanArgs=--restart on-failure
 AutoUpdate=local
 
 [Unit]
-Requires=${rad_user}-node.service
-After=podman-user-wait-network-online.service ${rad_user}-node.service
-StopPropagatedFrom=${rad_user}-node.service
+Requires=${rad_user}.service
+After=podman-user-wait-network-online.service ${rad_user}.service
+StopPropagatedFrom=${rad_user}.service
 StartLimitIntervalSec=30
 StartLimitBurst=5
 
