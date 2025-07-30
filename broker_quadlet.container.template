@@ -1,0 +1,52 @@
+[Container]
+Volume=${rad_home}:/radicle
+Volume=${rad_home}/broker/data:/data
+Volume=${rad_home}/broker/webhooks.yml:/home/radicle/broker-config.yml
+
+#HealthCmd=CMD-SHELL /usr/local/bin/radicle-healthcheck
+#HealthInterval=10s
+#HealthRetries=10
+#HealthTimeout=5s
+
+Annotation=org.systemd.property.KillMode='none'
+ContainerName=${rad_user}-broker
+Environment=RUST_LOG=debug
+Environment=RUST_BACKTRACE=1
+Environment=GIT_TRACE=1
+Environment=GIT_TRACE_PACKET=1
+Environment=RAD_HOME=/radicle
+Environment=RAD_BROWSE_URL="{{ rad_browse_url }}"
+Environment=RAD_PASSPHRASE=
+Exec=--config /home/radicle/broker-config.yml --log-level debug process-events
+Image=quay.io/radicle_in_containers/radicle-broker:0.14.0
+LogDriver=journald
+Network=radicle.network
+UserNS=keep-id:uid=11011,gid=11011
+PodmanArgs=--restart on-failure
+AutoUpdate=local
+
+[Unit]
+Requires=${rad_user}-node.service
+After=podman-user-wait-network-online.service ${rad_user}-node.service
+StopPropagatedFrom=${rad_user}-node.service
+StartLimitIntervalSec=30
+StartLimitBurst=5
+
+[Install]
+WantedBy=default.target
+
+[Service]
+RestartSec=5
+Restart=always
+
+
+
+#        workdir: /tmp
+        volumes:
+        network: radicle.network
+        annotation:
+          org.systemd.property.KillMode: "'none'"
+        quadlet_options:
+          - "AutoUpdate=local"
+#          - "Pull=newer"
+          - |

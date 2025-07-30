@@ -10,13 +10,22 @@ export const AppDataSource = new DataSource({
     type: "sqlite",
     database: Config.config().databaseStoragePath + "/garden_app.sqlite",
     entities: [
-        Webhook,
         Node,
         SeededRadicleRepository,
         PinnedRadicleRepository,
         User
     ],
-    migrations: ['src/db/migrations/*{.ts,.js}'],
+    migrations: ['src/db/app/migrations/*{.ts,.js}'],
+    migrationsTableName: "migrations",
+});
+
+export const WebhooksDataSource = new DataSource({
+    type: "sqlite",
+    database: Config.config().databaseStoragePath + "/webhooks.sqlite",
+    entities: [
+        Webhook,
+    ],
+    migrations: ['src/db/webhooks/migrations/*{.ts,.js}'],
     migrationsTableName: "migrations",
 });
 

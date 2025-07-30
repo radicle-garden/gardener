@@ -20,7 +20,7 @@ export interface IWebhook {
     uuid: string;
 }
 
-@Entity()
+@Entity("webhooks")
 export class Webhook extends BaseEntity implements IWebhook{
     @PrimaryGeneratedColumn()
     id: number

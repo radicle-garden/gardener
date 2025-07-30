@@ -1,4 +1,4 @@
-import {AppDataSource} from "../providers/Database";
+import {WebhooksDataSource} from "../providers/Database";
 import logger from "../middleware/Log";
 import {Webhook} from "../entity/RepositoryWebhook.ts";
 
@@ -8,7 +8,7 @@ class RepositoriesController {
 
         try{
 
-            const repoWebhooks = await AppDataSource.manager.find(
+            const repoWebhooks = await WebhooksDataSource.manager.find(
                 Webhook,
                 {
                     where:{
@@ -45,7 +45,7 @@ class RepositoriesController {
         try {
             const webhooks = payload.webhooks;
 
-            await AppDataSource.manager.transaction(async (transactionalEntityManager) => {
+            await WebhooksDataSource.manager.transaction(async (transactionalEntityManager) => {
 
                 for (const webhook of webhooks) {
                     const webhookEntity = new Webhook(
@@ -78,7 +78,7 @@ class RepositoriesController {
     public static async deleteWebhook(repositoryId: string, webhookId: string) {
         try {
 
-            await AppDataSource.manager.softDelete(Webhook, {uuid: webhookId});
+            await WebhooksDataSource.manager.softDelete(Webhook, {uuid: webhookId});
 
             return {
                 success: true,

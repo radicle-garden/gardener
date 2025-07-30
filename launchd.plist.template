@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>xyz.radicle.node.${rad_user}</string>
+    <string>${label}</string>
     <key>ProgramArguments</key>
     <array>
         <string>${script_path}</string>
@@ -12,7 +12,11 @@
         <string>${rad_port}</string>
     </array>
     <key>WorkingDirectory</key>
-    <string>${rad_home}</string>
+    <string>${working_dir}</string>
+    <key>StandardOutPath</key>
+    <string>${rad_home}/${label}.log</string>
+    <key>StandardErrorPath</key>
+    <string>${rad_home}/${label}.err</string>
     <key>RunAtLoad</key>
     <true/>
     <key>KeepAlive</key>

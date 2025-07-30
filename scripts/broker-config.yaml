@@ -1,0 +1,25 @@
+default_adapter: webhooks
+db: /data/broker-db.sqlite
+report_dir: /data/reports
+max_run_time: 5m
+adapters:
+  webhooks:
+    command: /usr/local/bin/radicle-webhooks-adapter
+    env:
+      RAD_HOME: /radicle
+      RAD_HTTPD_URL: iris.radicle.xyz
+      LOG_LEVEL: debug
+      WEBHOOKS_RESULTS_DB_PATH: /data/webhook-results.sqlite
+      WEBHOOKS_SETTINGS_DB_PATH: /data/webhooks.sqlite
+    sensitive_env:
+      RAD_PASSPHRASE: ""
+filters:
+  - !Or
+    - !BranchCreated
+    - !BranchUpdated
+    - !PatchCreated
+    - !PatchUpdated
+# available from broker 0.16.0
+#    - !TagCreated
+#    - !TagUpdated
+#    - !TagDeleted

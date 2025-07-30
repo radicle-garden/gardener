@@ -5,7 +5,7 @@
 import Config from "./providers/Config.ts";
 import Express from "./providers/Express.ts";
 import "reflect-metadata"
-import {AppDataSource} from "./providers/Database.ts";
+import {AppDataSource, WebhooksDataSource} from "./providers/Database.ts";
 import logger from "./middleware/Log"
 import Email from "./providers/Email.ts";
 
@@ -39,6 +39,19 @@ function loadDatabase() {
         })
         .catch((err) => {
             logger.error("Error during Data Source initialization", err)
+        })
+
+    WebhooksDataSource.initialize()
+        .then(() => {
+            logger.info("Webhooks Data Source has been initialized!")
+            WebhooksDataSource.synchronize(false).then(() => {
+                logger.info("Webhooks Data Source has been synchronised!")
+            }).catch((err) => {
+                logger.error("Error during Webhooks Data Source synchronization", err)
+            })
+        })
+        .catch((err) => {
+            logger.error("Error during Webhooks Data Source initialization", err)
         })
 
 }

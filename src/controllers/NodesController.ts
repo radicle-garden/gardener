@@ -82,27 +82,52 @@ class NodesController {
                     // For macOS, we need to place the plist in ~/Library/LaunchAgents/ for a user-level service
                     const launchAgentsDir = `${process.env.HOME}/Library/LaunchAgents`;
 
-                    // Ensure log directories exist
-                    fs.mkdirSync(`${node.getRadHome()}`, { recursive: true });
+                    // Ensure expected directories exist
+                    fs.mkdirSync(`${node.getRadHome()}/broker/data/reports`, { recursive: true });
 
                     //ensure script that actually runs the node is copied over in some known (to the app) location
                     fs.copyFileSync('./scripts/run_node.sh', Config.config().systemdUnitsPath + '/run_node.sh')
+                    templateResult = await NodesController.writeTemplateToFile('./scripts/run_broker.sh', Config.config().systemdUnitsPath + '/run_broker.sh', {
+                        db_path: Config.config().databaseStoragePath + '/webhooks.sqlite'
+                    })
 
-                    templateResult = await NodesController.writeTemplateToFile('./radicle-node_launchd.plist.template', `${launchAgentsDir}/${nodeAlias}.plist`, {
+                    templateResult = await NodesController.writeTemplateToFile('./launchd.plist.template', `${launchAgentsDir}/${nodeAlias}.plist`, {
+                        label: `xyz.radicle.node.${nodeAlias}`,
                         script_path: Config.config().systemdUnitsPath + '/run_node.sh',
                         rad_user: nodeAlias,
                         rad_home: node.getRadHome(),
-                        rad_port: String(rad_port)
+                        rad_port: String(rad_port),
+                        working_dir: node.getRadHome()
                     });
 
                     if (!templateResult.success) {
-                        logger.warn(`failed to write launchd plist file`);
+                        logger.warn(`failed to write node launchd plist file`);
                         return null;
                     }
 
+                    templateResult = await NodesController.writeTemplateToFile('./launchd.plist.template', `${launchAgentsDir}/${nodeAlias}-broker.plist`, {
+                        label: `xyz.radicle.broker.${nodeAlias}`,
+                        script_path: Config.config().systemdUnitsPath + '/run_broker.sh',
+                        rad_user: nodeAlias,
+                        rad_home: node.getRadHome(),
+                        rad_port: String(rad_port),
+                        working_dir: `${node.getRadHome()}/broker`
+                    });
+
+                    if (!templateResult.success) {
+                        logger.warn(`failed to write broker launchd plist file`);
+                        return null;
+                    }
+
+                    // write broker config file
+                    fs.copyFileSync('./scripts/broker-config.yaml', `${node.getRadHome()}/broker/broker-config.yaml`);
+
+
                     // Set proper permissions for the plist file (644) - this is (surprisingly!!) important for launchd to be able to launch it correctly
                     try {
+                        await execAsync(`chmod 755 ${Config.config().systemdUnitsPath}/run_broker.sh`);
                         await execAsync(`chmod 644 ${launchAgentsDir}/${nodeAlias}.plist`);
+                        await execAsync(`chmod 644 ${launchAgentsDir}/${nodeAlias}-broker.plist`);
                     } catch (chmodErr) {
                         logger.warn(`failed to set permissions on plist file: ${chmodErr}`);
                     }
@@ -111,11 +136,17 @@ class NodesController {
                     try {
                         await execAsync(`launchctl load ${launchAgentsDir}/${nodeAlias}.plist`);
                         logger.info(`Successfully loaded launchd service for ${nodeAlias}`);
+                        await execAsync(`launchctl load ${launchAgentsDir}/${nodeAlias}-broker.plist`);
+                        logger.info(`Successfully loaded launchd service for ${nodeAlias}-broker`);
                     } catch (loadErr) {
                         logger.warn(`Failed to load launchd service: ${loadErr}`);
                         return null;
                     }
                 } else {
+
+                    // Ensure expected directories exist
+                    fs.mkdirSync(`${node.getRadHome()}/broker/data/reports`, { recursive: true });
+
                     // Linux - use quadlet template
                     templateResult = await NodesController.writeTemplateToFile('./radicle-node_quadlet.container.template', Config.config().systemdUnitsPath + `/${nodeAlias}.container`, {
                         rad_home: node.getRadHome(),
@@ -124,7 +155,20 @@ class NodesController {
                     });
 
                     if (!templateResult.success) {
-                        logger.warn(`failed to write quadlet file`);
+                        logger.warn(`failed to write node quadlet file`);
+                        return null;
+                    }
+
+                    // write broker config file
+                    fs.copyFileSync('./scripts/broker-config.yaml', `${node.getRadHome()}/broker/broker-config.yaml`)
+
+                    templateResult = await NodesController.writeTemplateToFile('./broker_quadlet.container.template', Config.config().systemdUnitsPath + `/${nodeAlias}.container`, {
+                        rad_home: node.getRadHome(),
+                        rad_user: nodeAlias,
+                    });
+
+                    if (!templateResult.success) {
+                        logger.warn(`failed to write broker quadlet file`);
                         return null;
                     }
                 }
