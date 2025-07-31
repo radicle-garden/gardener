@@ -142,6 +142,26 @@ class UsersController {
     }
     public static async createNewUser(handle: string, email: string, password: string) {
         try {
+            const existingUser = await AppDataSource.manager.findOne(
+                User,
+                {
+                    where: [
+                        {handle: handle, deleted: false},
+                        {email: email, deleted: false}
+                    ]
+                }
+            );
+
+            if (existingUser) {
+                const field = existingUser.handle === handle ? 'handle' : 'email';
+                logger.warn(`${field} already exists: ${existingUser[field]}`);
+                return {
+                    success: false,
+                    error: `This ${field} is already registered`,
+                    content: null,
+                    statusCode: 409
+                };
+            }
 
             const newUser = new User();
             newUser.handle = handle;
@@ -162,7 +182,7 @@ class UsersController {
                 }
                 const user_id = savedUser.id;
 
-            logger.info(`New user: ${savedUser.email} signed up with id: ${user_id}`);
+                logger.info(`New user: ${savedUser.email} signed up with id: ${user_id}`);
 
                 if (!await Email.sendVerificationEmail(savedUser.id.toString(), savedUser.email, savedUser.handle)) {
                     logger.warn(`Failed to send email verification code to ${savedUser.email}`);

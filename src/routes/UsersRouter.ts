@@ -21,15 +21,15 @@ class UsersRouter {
             return;
         }
 
-        const createdUser = await UsersController.createNewUser(req.body.handle, req.body.email, req.body.password);
-        if(!createdUser.success) {
-            res.status(createdUser.statusCode).send(createdUser);
+        const creationResult = await UsersController.createNewUser(req.body.handle, req.body.email, req.body.password);
+        if(!creationResult.success) {
+            res.status(creationResult.statusCode).send(creationResult);
             return;
         }
 
         res.status(201).send({
             success: true,
-            content: User.profileFromUser(createdUser.content),
+            content: User.profileFromUser(creationResult.content),
             statusCode: 201
         });
 
