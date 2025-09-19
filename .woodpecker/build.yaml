@@ -2,6 +2,9 @@
 when:
   - event: [pull_request, push, manual]
 
+variables:
+  - &builder_image "quay.io/yorgos/rust-git-builder:rust-1.88"
+
 clone:
  - name: git
    image: woodpeckerci/plugin-git
@@ -10,7 +13,7 @@ clone:
 
 steps:
   - name: Test
-    image: quay.io/yorgos/rust-git-builder:rust-1.85
+    image: *builder_image
     directory: heartwood
     commands:
       - | 
@@ -21,7 +24,7 @@ steps:
         RUST_BACKTRACE=1 cargo test --all --no-fail-fast
 
   - name: extract-version
-    image: quay.io/yorgos/rust-git-builder:rust-1.85
+    image: *builder_image
     directory: heartwood
     commands:
       - |
