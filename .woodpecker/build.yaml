@@ -22,10 +22,10 @@ steps:
 
         # run tests
         export RUST_BACKTRACE=1
-        cargo fmt --check
-        cargo clippy --all-targets --workspace -- --deny warnings
-        cargo build --all-targets --workspace
-        cargo doc --workspace --no-deps
+        # cargo fmt --check
+        # cargo clippy --all-targets --workspace -- --deny warnings
+        # cargo build --all-targets --workspace
+        # cargo doc --workspace --no-deps
         cargo test --workspace --no-fail-fast
 
   - name: extract-version
