@@ -44,7 +44,7 @@ steps:
         cargo install --locked cargo-nextest
 
         # Run tests with the generated config
-        cargo nextest run --config-file .config.nextest.toml
+        cargo nextest run --config-file .config.nextest.toml --profile ci
         # cargo fmt --check
         # cargo clippy --all-targets --workspace -- --deny warnings
         # cargo build --all-targets --workspace
