@@ -22,9 +22,26 @@ steps:
         . "$HOME/.cargo/env"
         cargo --version
 
+        cat > .config.nextest.toml <<'EOF'
+        
+        [profile.ci]
+        # Show failing test output immediately and at the end
+        failure-output = "immediate-final"
+        
+        # Keep status line visible for failures
+        status-level = "fail"
+
+        slow-timeout = { period = "120s", terminate-after = 2, grace-period = "10s" }
+        
+        # Limit threads to reduce flakiness on shared runners (tweak as needed)
+        # test-threads = 2
+        EOF
+  
         # run tests
         cargo install --locked cargo-nextest
-        cargo nextest run
+
+        # Run tests with the generated config
+        cargo nextest run --config-file .config.nextest.toml
         # cargo fmt --check
         # cargo clippy --all-targets --workspace -- --deny warnings
         # cargo build --all-targets --workspace
