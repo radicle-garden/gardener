@@ -22,6 +22,8 @@ steps:
         . "$HOME/.cargo/env"
         cargo --version
 
+        cargo build --all-targets --workspace
+        
         cat > .config.nextest.toml <<'EOF'
         
         [profile.ci]
