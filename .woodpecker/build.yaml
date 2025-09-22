@@ -32,6 +32,7 @@ steps:
         
         # Keep status line visible for failures
         status-level = "fail"
+        test-threads = 1
 
         slow-timeout = { period = "120s", terminate-after = 2, grace-period = "10s" }
         
