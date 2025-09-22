@@ -15,18 +15,20 @@ steps:
   - name: Test
     image: *builder_image
     directory: heartwood
+    environment:
+      RUST_BACKTRACE: 1
     commands:
       - | 
         . "$HOME/.cargo/env"
         cargo --version
 
         # run tests
-        export RUST_BACKTRACE=1
+        cargo install --locked cargo-nextest
+        cargo nextest run
         # cargo fmt --check
         # cargo clippy --all-targets --workspace -- --deny warnings
         # cargo build --all-targets --workspace
         # cargo doc --workspace --no-deps
-        cargo test --workspace --no-fail-fast
 
   - name: extract-version
     image: *builder_image
@@ -58,7 +60,7 @@ steps:
     settings:
 #      platforms: linux/386,linux/amd64,linux/arm/v6,linux/arm64/v8,linux/ppc64le,linux/riscv64,linux/s390x
       platforms: linux/amd64
-      repo: quay.io/radicle_in_containers/heartwood
+      repo: quay.io/radicle_garden/heartwood
       registry: quay.io
       dry-run: true
       tags_file: tags
@@ -77,7 +79,7 @@ steps:
     image: woodpeckerci/plugin-docker-buildx:5.2.1
     settings:
       platforms: linux/amd64
-      repo: quay.io/radicle_in_containers/radicle-node
+      repo: quay.io/radicle_garden/radicle-node
       registry: quay.io
       dry-run: true
       tags_file: tags
