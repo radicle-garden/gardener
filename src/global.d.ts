@@ -8,9 +8,3 @@ declare module "express-session" {
     userId: Number;
   }
 }
-
-declare global {
-  namespace Express {
-    interface User extends User {}
-  }
-}

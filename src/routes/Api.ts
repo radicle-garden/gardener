@@ -2,7 +2,6 @@ import { Router } from "express";
 import { body, param, query } from "express-validator";
 import passport from "passport";
 
-import { generateCsrfToken } from "@providers/Express";
 import Passport from "@providers/Passport";
 import NodesRouter from "@routes/NodesRouter";
 import UsersRouter from "@routes/UsersRouter";
@@ -10,7 +9,7 @@ import UsersRouter from "@routes/UsersRouter";
 const router = Router();
 
 router.get("/csrf-token", (req, res) => {
-  res.json({ csrfToken: generateCsrfToken(req, res) });
+  res.json({ csrfToken: req.csrfToken() });
 });
 
 router.get("/profile", Passport.isAuthenticated, UsersRouter.getProfile);

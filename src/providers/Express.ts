@@ -1,7 +1,7 @@
 import SQLiteStore from "connect-sqlite3";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import { doubleCsrf } from "csrf-csrf";
+import csrf from "csurf";
 import express from "express";
 import session from "express-session";
 
@@ -12,22 +12,6 @@ import Routes from "@providers/Routes";
 
 const SQLiteStoreSession = SQLiteStore(session);
 const databaseStoragePath = Config.config().databaseStoragePath;
-
-const { generateCsrfToken, doubleCsrfProtection } = doubleCsrf({
-  getSecret: () => Config.config().appSecret,
-  getSessionIdentifier: req => req.session?.id || "",
-  cookieName: "__Host-csrf",
-  cookieOptions: {
-    httpOnly: true,
-    sameSite: "strict",
-    secure: Config.config().nodeEnv === "production",
-    path: "/",
-  },
-  getCsrfTokenFromRequest: req =>
-    req.body?._csrf || (req.headers["x-csrf-token"] as string),
-});
-
-export { generateCsrfToken };
 
 class Express {
   public express: express.Express;
@@ -68,12 +52,12 @@ class Express {
         credentials: true,
       }),
     );
-    this.express.use(doubleCsrfProtection);
+    this.express.use(csrf());
 
     this.express = Passport.setup(this.express) as express.Express;
 
     this.express.use(function (req, res, next) {
-      res.locals.csrfToken = generateCsrfToken(req, res);
+      res.locals.csrfToken = req.csrfToken();
       next();
     });
   }
