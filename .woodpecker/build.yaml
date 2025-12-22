@@ -14,7 +14,7 @@ clone:
 steps:
   - name: Test
     image: *builder_image
-    directory: heartwood
+    directory: infra/containers/radicle-node/heartwood
     environment:
       RUST_BACKTRACE: 1
       RUST_LOG: debug
@@ -45,7 +45,7 @@ steps:
 
   - name: extract-version
     image: *builder_image
-    directory: heartwood
+    directory: infra/containers/radicle-node/heartwood
     commands:
       - |
         git --version
@@ -77,8 +77,8 @@ steps:
       registry: quay.io
       dry-run: true
       tags_file: tags
-      context: heartwood
-      dockerfile: heartwood/build/Dockerfile
+      context: infra/containers/radicle-node/heartwood
+      dockerfile: infra/containers/radicle-node/heartwood/build/Dockerfile
       build_args: LC_ALL=C,TZ=UTC0
       build_args_from_env:
         - RADICLE_VERSION
@@ -96,7 +96,8 @@ steps:
       registry: quay.io
       dry-run: true
       tags_file: tags
-      dockerfile: Containerfile
+      dockerfile: infra/containers/radicle-node/Containerfile
+      context: infra/containers/radicle-node
       build_args: LC_ALL=C,TZ=UTC0,PLATFORM=x86_64-unknown-linux-musl
       build_args_from_env:
         - RADICLE_VERSION
@@ -112,8 +113,8 @@ steps:
       repo: quay.io/radicle_garden/heartwood
       registry: quay.io
       tags_file: tags
-      context: heartwood
-      dockerfile: heartwood/build/Dockerfile
+      context: infra/containers/radicle-node/heartwood
+      dockerfile: infra/containers/radicle-node/heartwood/build/Dockerfile
       build_args: LC_ALL=C,TZ=UTC0
       build_args_from_env:
         - RADICLE_VERSION
@@ -137,7 +138,8 @@ steps:
       repo: quay.io/radicle_garden/radicle-node
       registry: quay.io
       tags_file: tags
-      dockerfile: Containerfile
+      dockerfile: infra/containers/radicle-node/Containerfile
+      context: infra/containers/radicle-node
       build_args: LC_ALL=C,TZ=UTC0,PLATFORM=x86_64-unknown-linux-musl
       build_args_from_env:
         - RADICLE_VERSION
