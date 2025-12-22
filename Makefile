@@ -1,5 +1,5 @@
 
-RADICLE_VERSION := 1.1.0
+RADICLE_VERSION := 1.5.0
 
 .PHONY: build
 build:
