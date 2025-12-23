@@ -16,7 +16,7 @@ on:
       radicle_httpd_version:
         description: 'Radicle HTTPD version'
         required: true
-        default: '0.20.0'
+        default: '0.21.0'
       alpine_version:
         description: 'Version of Alpine base image'
         required: true
@@ -25,7 +25,7 @@ on:
 env:
   REGISTRY: quay.io
   IMAGE_NAME: radicle_garden/radicle-httpd
-  RADICLE_HTTPD_VERSION: '0.20.0'
+  RADICLE_HTTPD_VERSION: '0.21.0'
   ALPINE_VERSION: '3.23'
 
 jobs:
