@@ -2,12 +2,6 @@ name: Build and Push radicle-httpd Container
 
 on:
   push:
-    branches:
-      - main
-    paths:
-      - 'infra/containers/radicle-httpd/**'
-      - '.github/workflows/build-radicle-httpd.yml'
-  pull_request:
     paths:
       - 'infra/containers/radicle-httpd/**'
       - '.github/workflows/build-radicle-httpd.yml'
