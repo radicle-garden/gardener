@@ -1,79 +1,24 @@
-import { afterAll, describe, expect, mock, test } from "bun:test";
 import jwt from "jsonwebtoken";
 
-import { beforeAll } from "@jest/globals";
+import { afterAll, describe, expect, jest, test } from "@jest/globals";
 
 import { Node } from "../../entity/Node";
 import { User } from "../../entity/User";
+import { AppDataSource } from "../../providers/Database";
+import Email from "../../providers/Email";
 import NodesController from "../NodesController";
 import UsersController from "../UsersController";
 
 const VALID_NODE_ID = "z6MkrnXJWPndzPBxpBUaE3L3BnMeWpaQdT1V1FvkoCPFSFS3";
 
-const mockLogger = {
-  debug: mock(() => {}),
-  info: mock(() => {}),
-  warn: mock(() => {}),
-  error: mock(() => {}),
-};
+jest.mock("../../entity/Node");
+jest.mock("../../middleware/Log");
+jest.mock("../../providers/Database");
+jest.mock("../../providers/Email");
+jest.mock("../../providers/Config");
 
-const mockAppDataSource = {
-  manager: {
-    findOneBy: mock(() => {}),
-    findOne: mock(() => {}),
-    save: mock(() => {}),
-  },
-};
-
-const mockEmail = {
-  sendVerificationEmail: mock(() => {}),
-};
-
-const mockConfig = {
-  config: () => ({
-    appSecret: "test-secret",
-  }),
-};
-
-class MockNode {
-  node_id: string;
-  did: string;
-  alias: string;
-  ssh_public_key: string;
-  user: any;
-  deleted: boolean;
-  external: boolean;
-
-  constructor(node_id: string, alias: string, user?: any, deleted?: boolean) {
-    this.node_id = node_id;
-    this.did = `did:key:${node_id}`;
-    this.alias = alias;
-    this.ssh_public_key = "ssh-ed25519 MOCK_KEY";
-    this.user = user;
-    this.deleted = deleted || false;
-    this.external = false;
-  }
-}
-
-mock.module("../../entity/Node", () => ({
-  Node: MockNode,
-}));
-
-mock.module("../../middleware/Log", () => ({
-  default: mockLogger,
-}));
-
-mock.module("../../providers/Database", () => ({
-  AppDataSource: mockAppDataSource,
-}));
-
-mock.module("../../providers/Email.ts", () => ({
-  default: mockEmail,
-}));
-
-mock.module("../../providers/Config.ts", () => ({
-  default: mockConfig,
-}));
+const mockAppDataSource = AppDataSource as any;
+const mockEmail = Email as any;
 
 const originalUserSave = User.prototype.save;
 const originalUserSetEmail = User.prototype.setEmail;
@@ -83,23 +28,13 @@ const originalUserProfileFromUser = User.profileFromUser;
 const originalNodeStatus = NodesController.getNodeStatus;
 
 const originalJwtVerify = jwt.verify;
-jwt.verify = mock(() => ({
+jwt.verify = jest.fn(() => ({
   header: {},
   payload: {},
   signature: "",
 })) as unknown as typeof jwt.verify;
 
 describe("UsersController", () => {
-  const mockNodesController = {
-    createNode: mock(() => {}),
-  };
-
-  beforeAll(() => {
-    mock.module("../NodesController.ts", () => ({
-      default: mockNodesController,
-    }));
-  });
-
   describe("retrieveProfileOf", () => {
     test("should retrieve a non-deleted user profile", async () => {
       const mockUser = new User();
@@ -107,7 +42,7 @@ describe("UsersController", () => {
       mockUser.handle = "testuser";
       mockUser.deleted = false;
 
-      mockAppDataSource.manager.findOne = mock(() => mockUser);
+      mockAppDataSource.manager.findOne = jest.fn(() => mockUser);
 
       const result = await UsersController.retrieveUserByHandle(
         mockUser.handle,
@@ -124,7 +59,7 @@ describe("UsersController", () => {
       const mockUser = new User();
       mockUser.id = 1;
 
-      mockAppDataSource.manager.findOne = mock(() => null);
+      mockAppDataSource.manager.findOne = jest.fn(() => null);
 
       const result = await UsersController.retrieveUserByHandle(
         mockUser.handle,
@@ -139,7 +74,7 @@ describe("UsersController", () => {
       const mockUser = new User();
       mockUser.id = 1;
 
-      mockAppDataSource.manager.findOne = mock(() => {
+      mockAppDataSource.manager.findOne = jest.fn(() => {
         throw new Error("Database error");
       });
 
@@ -163,7 +98,7 @@ describe("UsersController", () => {
       mockUser.deleted = false;
       mockUser.email_verified = true;
 
-      mockAppDataSource.manager.findOne = mock(() => mockUser);
+      mockAppDataSource.manager.findOne = jest.fn(() => mockUser);
 
       const result = await UsersController.retrieveUserByHandle(
         "testuser",
@@ -177,7 +112,7 @@ describe("UsersController", () => {
     });
 
     test("should handle errors", async () => {
-      mockAppDataSource.manager.findOne = mock(() => {
+      mockAppDataSource.manager.findOne = jest.fn(() => {
         throw new Error("Database error");
       });
 
@@ -200,8 +135,10 @@ describe("UsersController", () => {
       mockUser.setPassword("hashedpassword");
       mockUser.deleted = false;
 
-      User.prototype.save = mock(() => Promise.resolve(mockUser));
-      mockEmail.sendVerificationEmail = mock(() => true);
+      User.prototype.save = jest.fn(() =>
+        Promise.resolve(mockUser),
+      ) as typeof User.prototype.save;
+      mockEmail.sendVerificationEmail = jest.fn(() => true);
 
       const result = await UsersController.createNewUser(
         "testuser",
@@ -222,8 +159,10 @@ describe("UsersController", () => {
       mockUser.setPassword("hashedpassword");
       mockUser.deleted = false;
 
-      User.prototype.save = mock(() => Promise.resolve(mockUser));
-      mockEmail.sendVerificationEmail = mock(() => false);
+      User.prototype.save = jest.fn(() =>
+        Promise.resolve(mockUser),
+      ) as typeof User.prototype.save;
+      mockEmail.sendVerificationEmail = jest.fn(() => false);
 
       const result = await UsersController.createNewUser(
         "testuser",
@@ -235,13 +174,13 @@ describe("UsersController", () => {
       expect(result.success).toBe(false);
       expect(result.content).toBeNull();
       expect(result.statusCode).toBe(500);
-      expect(result.error).toBeString();
+      expect(typeof result.error).toBe("string");
     });
 
     test("should handle errors", async () => {
-      User.prototype.save = mock(() => {
+      User.prototype.save = jest.fn(() => {
         return Promise.reject(new Error("Database error"));
-      });
+      }) as typeof User.prototype.save;
 
       const result = await UsersController.createNewUser(
         "testuser",
@@ -252,7 +191,7 @@ describe("UsersController", () => {
       expect(result.content).toBeNull();
       expect(result.success).toBe(false);
       expect(result.statusCode).toBe(500);
-      expect(result.error).toBeString();
+      expect(typeof result.error).toBe("string");
     });
   });
 
@@ -262,16 +201,18 @@ describe("UsersController", () => {
       mockUser.id = 1;
       mockUser.email_verified = false;
 
-      jwt.verify = mock(() => ({
+      jwt.verify = jest.fn(() => ({
         header: {},
         payload: { id: 1 },
         signature: "",
       })) as unknown as typeof jwt.verify;
-      mockAppDataSource.manager.findOneBy = mock(() => mockUser);
-      mockAppDataSource.manager.save = mock(() => mockUser);
-      mockNodesController.createNode = mock(
-        () => new Node(VALID_NODE_ID, "test-alias", mockUser, false),
-      );
+      mockAppDataSource.manager.findOneBy = jest.fn(() => mockUser);
+      mockAppDataSource.manager.save = jest.fn(() => mockUser);
+      const createNodeSpy = jest
+        .spyOn(NodesController, "createNode")
+        .mockReturnValue(
+          new Node(VALID_NODE_ID, "test-alias", mockUser, false) as any,
+        );
 
       const result = await UsersController.verifyEmailAddress("test-token");
 
@@ -279,7 +220,8 @@ describe("UsersController", () => {
       expect(mockAppDataSource.manager.findOneBy).toHaveBeenCalled();
       expect(mockUser.email_verified).toBe(true);
       expect(mockAppDataSource.manager.save).toHaveBeenCalled();
-      expect(mockNodesController.createNode).toHaveBeenCalled();
+      expect(createNodeSpy).toHaveBeenCalled();
+      createNodeSpy.mockRestore();
       expect(result.success).toBe(true);
       expect(result.statusCode).toBe(200);
     });
@@ -289,12 +231,12 @@ describe("UsersController", () => {
       mockUser.id = 1;
       mockUser.email_verified = true;
 
-      jwt.verify = mock(() => ({
+      jwt.verify = jest.fn(() => ({
         header: {},
         payload: { id: 1 },
         signature: "",
       })) as unknown as typeof jwt.verify;
-      mockAppDataSource.manager.findOneBy = mock(() => mockUser);
+      mockAppDataSource.manager.findOneBy = jest.fn(() => mockUser);
 
       const result = await UsersController.verifyEmailAddress("test-token");
 
@@ -304,12 +246,12 @@ describe("UsersController", () => {
     });
 
     test("should return error when user not found", async () => {
-      jwt.verify = mock(() => ({
+      jwt.verify = jest.fn(() => ({
         header: {},
         payload: { id: 1 },
         signature: "",
       })) as unknown as typeof jwt.verify;
-      mockAppDataSource.manager.findOneBy = mock(() => null);
+      mockAppDataSource.manager.findOneBy = jest.fn(() => null);
 
       const result = await UsersController.verifyEmailAddress("test-token");
 
@@ -322,23 +264,26 @@ describe("UsersController", () => {
       mockUser.id = 1;
       mockUser.email_verified = false;
 
-      jwt.verify = mock(() => ({
+      jwt.verify = jest.fn(() => ({
         header: {},
         payload: { id: 1 },
         signature: "",
       })) as unknown as typeof jwt.verify;
-      mockAppDataSource.manager.findOneBy = mock(() => mockUser);
-      mockAppDataSource.manager.save = mock(() => mockUser);
-      mockNodesController.createNode = mock(() => null);
+      mockAppDataSource.manager.findOneBy = jest.fn(() => mockUser);
+      mockAppDataSource.manager.save = jest.fn(() => mockUser);
+      const createNodeSpy = jest
+        .spyOn(NodesController, "createNode")
+        .mockReturnValue(null as any);
 
       const result = await UsersController.verifyEmailAddress("test-token");
 
       expect(result.success).toBe(false);
       expect(result.statusCode).toBe(500);
+      createNodeSpy.mockRestore();
     });
 
     test("should handle general errors", async () => {
-      jwt.verify = mock(() => {
+      jwt.verify = jest.fn(() => {
         throw new Error("Invalid token");
       });
 
@@ -362,9 +307,9 @@ describe("UsersController", () => {
 describe("NodesController", () => {
   describe("getNodeStatus", () => {
     const originalExecNodeCommand = NodesController.execNodeCommand;
-    NodesController.execNodeCommand = mock(() =>
+    NodesController.execNodeCommand = jest.fn(() =>
       Promise.resolve({ stdout: "Node is running", stderr: "" }),
-    );
+    ) as typeof NodesController.execNodeCommand;
 
     afterAll(() => {
       NodesController.execNodeCommand = originalExecNodeCommand;
@@ -374,14 +319,9 @@ describe("NodesController", () => {
       const mockUser = new User();
       mockUser.id = 1;
 
-      const mockNode = new MockNode(
-        VALID_NODE_ID,
-        "test-alias",
-        mockUser,
-        false,
-      );
+      const mockNode = new Node(VALID_NODE_ID, "test-alias", mockUser, false);
 
-      mockAppDataSource.manager.findOneBy = mock(() => mockNode);
+      mockAppDataSource.manager.findOneBy = jest.fn(() => mockNode);
 
       const result = await NodesController.getNodeStatus(
         VALID_NODE_ID,
@@ -406,7 +346,7 @@ describe("NodesController", () => {
       const mockUser = new User();
       mockUser.id = 1;
 
-      mockAppDataSource.manager.findOneBy = mock(() => null);
+      mockAppDataSource.manager.findOneBy = jest.fn(() => null);
 
       const result = await NodesController.getNodeStatus(
         VALID_NODE_ID,
@@ -427,17 +367,14 @@ describe("NodesController", () => {
       const mockUser = new User();
       mockUser.id = 1;
 
-      const mockNode = new MockNode(
-        VALID_NODE_ID,
-        "test-alias",
-        mockUser,
-        false,
-      );
+      const mockNode = new Node(VALID_NODE_ID, "test-alias", mockUser, false);
 
-      mockAppDataSource.manager.findOneBy = mock(() => mockNode);
+      mockAppDataSource.manager.findOneBy = jest.fn(() => mockNode);
 
       const tempMock = NodesController.execNodeCommand;
-      NodesController.execNodeCommand = mock(() => Promise.resolve(null));
+      NodesController.execNodeCommand = jest.fn(() =>
+        Promise.resolve(null),
+      ) as typeof NodesController.execNodeCommand;
 
       const result = await NodesController.getNodeStatus(
         VALID_NODE_ID,
@@ -455,7 +392,7 @@ describe("NodesController", () => {
       const mockUser = new User();
       mockUser.id = 1;
 
-      mockAppDataSource.manager.findOneBy = mock(() => {
+      mockAppDataSource.manager.findOneBy = jest.fn(() => {
         throw new Error("Database error");
       });
 

@@ -19,16 +19,16 @@ clean:
 
 .PHONY: ci-builder
 ci-builder:
-	podman build -t bun-builder -f Containerfile.ci .
+	podman build -t pnpm-builder -f Containerfile.ci .
 
-.PHONY: test
+.PHONY: run
 run: clean
-	bun run dev
+	pnpm run dev
 
 .PHONY: test-e2e
 test-e2e: clean
-	bunx playwright test
+	pnpm exec playwright test
 
 .PHONY: test-unit
 test-unit: clean
-	bun test
+	pnpm test

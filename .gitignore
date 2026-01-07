@@ -143,7 +143,4 @@ dist/
 /playwright/.cache/
 /playwright/.auth/
 
-# Bun tests
-/test-report/
-
 storage

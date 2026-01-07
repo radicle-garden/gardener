@@ -10,12 +10,12 @@ steps:
       - "/bin/bash"
       - "-c"
       - |
-        
+
         cp .env.ci .env
-        
-        bun install
+
+        pnpm install
         make test-unit
-        
+
   api-e2e-tests:
     image: quay.io/radicle_garden/backend_builder
     entrypoint:
@@ -23,6 +23,6 @@ steps:
       - "-c"
       - |
         cp .env.ci .env
-        
-        bun install 
+
+        pnpm install
         make test-e2e

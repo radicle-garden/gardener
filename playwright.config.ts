@@ -68,7 +68,7 @@ export default defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: 'bun run dev',
+    command: 'pnpm run dev',
     url: 'http://localhost:3001/api/csrf-token',
     reuseExistingServer: !process.env.CI,
     stdout: 'pipe',
