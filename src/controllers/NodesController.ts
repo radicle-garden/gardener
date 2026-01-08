@@ -6,6 +6,7 @@ import { readFile, writeFile } from "fs/promises";
 import { DateUtils } from "typeorm/util/DateUtils.js";
 import util from "util";
 
+import { DockerClient } from "@docker/node-sdk";
 import { Node } from "@entity/Node";
 import { SeededRadicleRepository } from "@entity/SeededRadicleRepository";
 import { User } from "@entity/User";
@@ -63,7 +64,6 @@ class NodesController {
         fs.mkdirSync(radHome, { recursive: true });
         await execAsync(`mv ${temporary_rad_home}/* ${radHome}/`);
 
-        //update node config to include external address
         const configResult = await NodesController.getConfigForNode(
           node.node_id,
         );
@@ -90,147 +90,91 @@ class NodesController {
           return null;
         }
 
-        let templateResult:
-          | { success: boolean; error?: undefined }
-          | { success: boolean; error: any };
+        const docker = await DockerClient.fromDockerHost(
+          Config.config().dockerHost,
+        );
 
-        // Check if running on macOS or Linux
-        if (process.platform === "darwin") {
-          // macOS - use launchd template
-          // For macOS, we need to place the plist in ~/Library/LaunchAgents/ for a user-level service
-          const launchAgentsDir = `${process.env.HOME}/Library/LaunchAgents`;
+        const nodeImage = Config.config().radicleNodeContainer;
+        const httpdImage = Config.config().radicleHttpdContainer;
+        const [nodeImageName, nodeImageTag] = nodeImage.split(":");
+        const [httpdImageName, httpdImageTag] = httpdImage.split(":");
 
-          // Ensure expected directories exist
-          fs.mkdirSync(`${radHome}/broker/data/reports`, {
-            recursive: true,
-          });
+        logger.debug(`Pulling container images for ${nodeAlias}...`);
 
-          //ensure script that actually runs the node is copied over in some known (to the app) location
-          fs.copyFileSync(
-            "./scripts/run_node.sh",
-            Config.config().systemdUnitsPath + "/run_node.sh",
-          );
-          templateResult = await NodesController.writeTemplateToFile(
-            "./scripts/run_broker.sh",
-            Config.config().systemdUnitsPath + "/run_broker.sh",
-            {
-              db_path: Config.config().databaseStoragePath + "/webhooks.sqlite",
+        const nodeImagePull = docker.imageCreate({
+          fromImage: nodeImageName,
+          tag: nodeImageTag,
+          platform: "linux/amd64",
+        });
+        const httpdImagePull = docker.imageCreate({
+          fromImage: httpdImageName,
+          tag: httpdImageTag,
+          platform: "linux/amd64",
+        });
+
+        await nodeImagePull.wait();
+        await httpdImagePull.wait();
+
+        logger.debug(`Images pulled successfully for ${nodeAlias}`);
+
+        const nodeContainerName = `${nodeAlias}-node`;
+        const nodeContainer = await docker.containerCreate(
+          {
+            Image: nodeImage,
+            Env: [
+              "RUST_LOG=debug",
+              "RUST_BACKTRACE=1",
+              "GIT_TRACE=1",
+              "GIT_TRACE_PACKET=1",
+              "RAD_HOME=/radicle",
+              "RAD_PASSPHRASE=",
+            ],
+            Cmd: ["--log", "debug", "--listen", "0.0.0.0:8776"],
+            ExposedPorts: {
+              "8776/tcp": {},
             },
-          );
-
-          templateResult = await NodesController.writeTemplateToFile(
-            "./launchd.plist.template",
-            `${launchAgentsDir}/${nodeAlias}.plist`,
-            {
-              label: `xyz.radicle.node.${nodeAlias}`,
-              script_path: Config.config().systemdUnitsPath + "/run_node.sh",
-              rad_user: nodeAlias,
-              rad_home: radHome,
-              rad_port: String(rad_port),
-              working_dir: radHome,
+            HostConfig: {
+              Binds: [`${radHome}:/radicle`],
+              PortBindings: {
+                "8776/tcp": [{ HostPort: String(rad_port) }],
+              },
+              RestartPolicy: {
+                Name: "always",
+              },
             },
-          );
+          },
+          { name: nodeContainerName, platform: "linux/amd64" },
+        );
 
-          if (!templateResult.success) {
-            logger.warn(`failed to write node launchd plist file`);
-            return null;
-          }
+        logger.debug(
+          `Created node container ${nodeContainerName} with ID: ${nodeContainer.Id}`,
+        );
 
-          templateResult = await NodesController.writeTemplateToFile(
-            "./launchd.plist.template",
-            `${launchAgentsDir}/${nodeAlias}-broker.plist`,
-            {
-              label: `xyz.radicle.broker.${nodeAlias}`,
-              script_path: Config.config().systemdUnitsPath + "/run_broker.sh",
-              rad_user: nodeAlias,
-              rad_home: radHome,
-              rad_port: String(rad_port),
-              working_dir: `${radHome}/broker`,
+        const httpdContainerName = `${nodeAlias}-httpd`;
+        const httpdContainer = await docker.containerCreate(
+          {
+            Image: httpdImage,
+            Env: ["RUST_LOG=debug", "RUST_BACKTRACE=1", "RAD_HOME=/radicle"],
+            Cmd: ["--listen", "/radicle/radicle.httpd.sock"],
+            HostConfig: {
+              Binds: [`${radHome}:/radicle`],
+              RestartPolicy: {
+                Name: "always",
+              },
             },
-          );
+          },
+          { name: httpdContainerName, platform: "linux/amd64" },
+        );
 
-          if (!templateResult.success) {
-            logger.warn(`failed to write broker launchd plist file`);
-            return null;
-          }
+        logger.debug(
+          `Created httpd container ${httpdContainerName} with ID: ${httpdContainer.Id}`,
+        );
 
-          // write broker config file
-          fs.copyFileSync(
-            "./scripts/broker-config.yaml",
-            `${radHome}/broker/broker-config.yaml`,
-          );
+        await docker.containerStart(nodeContainer.Id);
+        logger.info(`Started node container ${nodeContainerName}`);
 
-          // Set proper permissions for the plist file (644) - this is (surprisingly!!) important for launchd to be able to launch it correctly
-          try {
-            await execAsync(
-              `chmod 755 ${Config.config().systemdUnitsPath}/run_broker.sh`,
-            );
-            await execAsync(`chmod 644 ${launchAgentsDir}/${nodeAlias}.plist`);
-            await execAsync(
-              `chmod 644 ${launchAgentsDir}/${nodeAlias}-broker.plist`,
-            );
-          } catch (chmodErr) {
-            logger.warn(`failed to set permissions on plist file: ${chmodErr}`);
-          }
-
-          // Load the plist file with launchctl - this is what actually starts the node
-          try {
-            await execAsync(
-              `launchctl load ${launchAgentsDir}/${nodeAlias}.plist`,
-            );
-            logger.info(`Successfully loaded launchd service for ${nodeAlias}`);
-            await execAsync(
-              `launchctl load ${launchAgentsDir}/${nodeAlias}-broker.plist`,
-            );
-            logger.info(
-              `Successfully loaded launchd service for ${nodeAlias}-broker`,
-            );
-          } catch (loadErr) {
-            logger.warn(`Failed to load launchd service: ${loadErr}`);
-            return null;
-          }
-        } else {
-          // Ensure expected directories exist
-          fs.mkdirSync(`${radHome}/broker/data/reports`, {
-            recursive: true,
-          });
-
-          // Linux - use quadlet template
-          templateResult = await NodesController.writeTemplateToFile(
-            "./radicle-node_quadlet.container.template",
-            Config.config().systemdUnitsPath + `/${nodeAlias}.container`,
-            {
-              rad_home: radHome,
-              rad_user: nodeAlias,
-              rad_port: String(rad_port),
-            },
-          );
-
-          if (!templateResult.success) {
-            logger.warn(`failed to write node quadlet file`);
-            return null;
-          }
-
-          // write broker config file
-          fs.copyFileSync(
-            "./scripts/broker-config.yaml",
-            `${radHome}/broker/broker-config.yaml`,
-          );
-
-          templateResult = await NodesController.writeTemplateToFile(
-            "./broker_quadlet.container.template",
-            Config.config().systemdUnitsPath + `/${nodeAlias}-broker.container`,
-            {
-              rad_home: radHome,
-              rad_user: nodeAlias,
-            },
-          );
-
-          if (!templateResult.success) {
-            logger.warn(`failed to write broker quadlet file`);
-            return null;
-          }
-        }
+        await docker.containerStart(httpdContainer.Id);
+        logger.info(`Started httpd container ${httpdContainerName}`);
 
         return node;
       } catch (nodeInsertErr) {
@@ -269,7 +213,6 @@ class NodesController {
     }
 
     try {
-      // validate input against config schema
       const schema = JSON.parse(
         await readFile("./public/node-config-schema.json", "utf8"),
       );
@@ -291,7 +234,6 @@ class NodesController {
         };
       }
 
-      // write the configuration to file
       await writeFile(
         `${node.getRadHome()}/config.json`,
         JSON.stringify(nodeConfig, null, 2),
@@ -362,35 +304,52 @@ class NodesController {
   }
 
   public static async execNodeCommand(node: Node, command: string) {
-    let rad_binary = Config.config().radBinaryPath;
-
-    let env = {
-      ...process.env,
-      RAD_PASSPHRASE: "",
-      RAD_HOME: node.getRadHome(),
-    };
-    if (process.platform === "darwin") {
-      rad_binary = "podman exec " + node.alias + "-node " + rad_binary;
-
-      env = {
-        ...process.env,
-        RAD_PASSPHRASE: "",
-        RAD_HOME: "/radicle",
-      };
-    }
+    const containerName = `${node.alias}-node`;
 
     try {
-      const { stdout: command_stdout, stderr: command_stderr } =
-        await execAsync(`${rad_binary} ${command}`, { env, timeout: 360000 });
+      const docker = await DockerClient.fromDockerHost(
+        Config.config().dockerHost,
+      );
 
-      if (command_stdout)
-        logger.debug(`Node command output:\n${command_stdout}`);
-      if (command_stderr) logger.warn(`Node command err:\n${command_stderr}`);
+      const { Writable } = await import("stream");
+      let stdoutData = "";
+      let stderrData = "";
 
-      return { stdout: command_stdout, stderr: command_stderr };
+      const stdoutStream = new Writable({
+        write(chunk, _encoding, callback) {
+          stdoutData += chunk.toString();
+          callback();
+        },
+      });
+
+      const stderrStream = new Writable({
+        write(chunk, _encoding, callback) {
+          stderrData += chunk.toString();
+          callback();
+        },
+      });
+
+      const execInstance = await docker.containerExec(containerName, {
+        Cmd: ["rad", ...command.split(" ")],
+        AttachStdout: true,
+        AttachStderr: true,
+        Env: ["RAD_PASSPHRASE=", "RAD_HOME=/radicle"],
+      });
+
+      await docker.execStart(execInstance.Id, stdoutStream, stderrStream, {
+        Detach: false,
+      });
+
+      logger.debug(`Node command output:\n${stdoutData}`);
+      if (stderrData) {
+        logger.warn(`Node command stderr:\n${stderrData}`);
+      }
+
+      return { stdout: stdoutData, stderr: stderrData };
     } catch (cliError: unknown) {
-      const stderr = (cliError as { stderr?: string }).stderr ?? "";
-      logger.warn(`Failed to run command: ${cliError} ${stderr}`);
+      const errorMessage =
+        cliError instanceof Error ? cliError.message : String(cliError);
+      logger.warn(`Failed to run command in container: ${errorMessage}`);
       return null;
     }
   }
@@ -567,28 +526,6 @@ class NodesController {
       message: `Successfully unseeded repository ${repositoryId} by node ${nodeId}`,
       statusCode: 200,
     };
-  }
-
-  public static async writeTemplateToFile(
-    templatePath: fs.PathLike,
-    outputPath: fs.PathLike,
-    data: { [x: string]: string },
-  ) {
-    try {
-      let template = await readFile(templatePath, "utf8");
-
-      for (const key in data) {
-        const regex = new RegExp(`\\$\\{${key}\\}`, "g");
-        template = template.replaceAll(regex, data[key]);
-      }
-
-      await writeFile(outputPath, template, "utf8");
-      logger.debug("Service configuration file written successfully!");
-      return { success: true };
-    } catch (err) {
-      logger.error("Error writing service configuration template:", err);
-      return { success: false, error: err };
-    }
   }
 
   public static async assignAvailablePort(node: Node) {

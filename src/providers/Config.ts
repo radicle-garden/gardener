@@ -9,7 +9,6 @@ class Config {
     dotenv.config({ path: path.join(__dirname, "./.env") });
 
     const profileStoragePath = process.env.PROFILE_STORAGE_PATH;
-    const systemdUnitsPath = process.env.SYSTEMD_UNITS_PATH;
     const databaseStoragePath = process.env.DATABASE_STORAGE_PATH;
     const radBinaryPath = process.env.RAD_BINARY_PATH || "rad";
     const host = process.env.HOST || "0.0.0.0";
@@ -26,6 +25,13 @@ class Config {
     const appSecret = process.env.APP_SECRET || "default_secret_change_me";
     const jwtExpiresIn = process.env.JWT_EXPIRES_IN || "15m";
     const nodeEnv = process.env.NODE_ENV || "production";
+    const dockerHost = process.env.DOCKER_HOST || "unix:///var/run/docker.sock";
+    const radicleNodeContainer =
+      process.env.RADICLE_NODE_CONTAINER ||
+      "quay.io/radicle_garden/radicle-node:1.5.0";
+    const radicleHttpdContainer =
+      process.env.RADICLE_HTTPD_CONTAINER ||
+      "quay.io/radicle_garden/radicle-httpd:0.22.0";
 
     return {
       appSecret,
@@ -35,7 +41,6 @@ class Config {
       port,
       profileStoragePath,
       radBinaryPath,
-      systemdUnitsPath,
       logLevel,
       resendApiKey,
       emailSenderAddress,
@@ -44,6 +49,9 @@ class Config {
       nodesConnectFQDN,
       allowedOrigins,
       nodeEnv,
+      dockerHost,
+      radicleNodeContainer,
+      radicleHttpdContainer,
     };
   }
 

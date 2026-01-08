@@ -4,18 +4,10 @@ clean:
 	rm -rf ./systemd/* || true
 	rm garden_app* || true
 	rm webhooks.sqlite || true
-	for plist in ~/Library/LaunchAgents/*_seed.plist; do \
-		if [ -f "$$plist" ]; then \
-			echo "Unloading $$plist"; \
-			launchctl unload "$$plist" || true; \
-			basename=$$(basename "$$plist" .plist); \
-			launchctl unload "$$basename-broker.plist" || true; \
-			echo "Removing container $$basename-node"; \
-			podman rm -v "$$basename-node" || true; \
-			podman rm -v "$$basename-broker" || true; \
-			rm $$plist; \
-		fi \
-	done
+	echo "Removing _seed-node containers..."
+	docker rm -f $$(docker ps -aq --filter "name=_seed-node") 2>/dev/null || true
+	echo "Removing _seed-httpd containers..."
+	docker rm -f $$(docker ps -aq --filter "name=_seed-httpd") 2>/dev/null || true
 
 .PHONY: ci-builder
 ci-builder:
