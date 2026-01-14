@@ -1,6 +1,7 @@
 ARG RADICLE_VERSION
 ARG ALPINE_VERSION
-FROM quay.io/radicle_garden/heartwood:$RADICLE_VERSION as heartwood
+ARG PLATFORM
+FROM --platform=linux/amd64 quay.io/radicle_garden/heartwood:$RADICLE_VERSION as heartwood
 
 FROM alpine:${ALPINE_VERSION}
 RUN apk add git
